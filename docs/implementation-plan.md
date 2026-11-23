@@ -14,10 +14,26 @@
 
 | ID | Area | Proposed task | Brief |
 |---|---|---|---|
-| FE-001 | Frontend | Public room browser | [handoff/FE-001-room-browser.md](../handoff/FE-001-room-browser.md) |
-| BE-001 | Backend | Room availability read model | [handoff/BE-001-room-availability.md](../handoff/BE-001-room-availability.md) |
-| FE-002 | Frontend | Role-based schedule workflows | [handoff/FE-002-schedule-workflows.md](../handoff/FE-002-schedule-workflows.md) |
-| BE-002 | Backend | Schedule rules and approval workflow | [handoff/BE-002-schedule-workflows.md](../handoff/BE-002-schedule-workflows.md) |
+| FE-001 | Frontend | Public room browser | [Brief](../handoff/FE-001-room-browser.md) |
+| BE-001 | Backend | Room availability read model | [Brief](../handoff/BE-001-room-availability.md) |
+| FE-002 | Frontend | Sign-in and session screens | [Brief](../handoff/FE-002-sign-in-and-session.md) |
+| BE-002 | Backend | Authentication and role authorization | [Brief](../handoff/BE-002-authentication-and-roles.md) |
+| FE-003 | Frontend | Professor schedule management | [Brief](../handoff/FE-003-professor-schedules.md) |
+| BE-003 | Backend | Professor schedule API | [Brief](../handoff/BE-003-professor-schedules.md) |
+| FE-004 | Frontend | Beadle assignment screens | [Brief](../handoff/FE-004-beadle-assignments.md) |
+| BE-004 | Backend | Beadle assignment permissions | [Brief](../handoff/BE-004-beadle-assignments.md) |
+| FE-005 | Frontend | Beadle change proposals | [Brief](../handoff/FE-005-beadle-change-proposals.md) |
+| BE-005 | Backend | Beadle change proposal handling | [Brief](../handoff/BE-005-beadle-change-proposals.md) |
+| FE-006 | Frontend | Professor proposal approvals | [Brief](../handoff/FE-006-professor-approvals.md) |
+| BE-006 | Backend | Approval decisions and schedule updates | [Brief](../handoff/BE-006-professor-approvals.md) |
+| FE-007 | Frontend | Utility room administration | [Brief](../handoff/FE-007-utility-room-administration.md) |
+| BE-007 | Backend | Utility room and maintenance operations | [Brief](../handoff/BE-007-utility-room-administration.md) |
+| FE-008 | Frontend | Utility account and room-use approvals | [Brief](../handoff/FE-008-utility-approvals.md) |
+| BE-008 | Backend | Utility account and room-use approvals | [Brief](../handoff/BE-008-utility-approvals.md) |
+| FE-009 | Frontend | Schedule change history view | [Brief](../handoff/FE-009-change-history.md) |
+| BE-009 | Backend | Schedule change history | [Brief](../handoff/BE-009-change-history.md) |
+| FE-010 | Frontend | Semester schedule clearing flow | [Brief](../handoff/FE-010-semester-reset.md) |
+| BE-010 | Backend | Semester schedule clearing operation | [Brief](../handoff/BE-010-semester-reset.md) |
 
 ## Readiness rule
 

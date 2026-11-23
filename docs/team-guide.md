@@ -71,7 +71,7 @@ Use one canonical home for each kind of information. Link to it instead of copyi
 | `docs/team-guide.md` | Roles, ownership, collaboration, and document map. | Team. |
 | `docs/product-spec.md` | Accepted requirements, priorities, and acceptance criteria derived from the FSD. Create when the team starts implementation planning. | Team; backend lead coordinates. |
 | `docs/implementation-plan.md` | Proposed sequence, task index, dependencies, status, and verification evidence. Keep task status here; detailed task scope belongs in linked handoff briefs. | You coordinate; each owner updates their task evidence. |
-| `handoff/FE-xxx-*.md`, `handoff/BE-xxx-*.md` | Scoped frontend/backend task requirements, dependencies, acceptance criteria, and handoff evidence. Keep these proposal-derived until the team confirms priorities. | Relevant frontend/backend owner. |
+| `handoff/FE-xxx-*.md`, `handoff/BE-xxx-*.md` | Placeholder feature briefs covering the proposed frontend/backend scope, dependencies, acceptance criteria, and handoff evidence. Keep these proposal-derived until the team confirms priorities. | Relevant frontend/backend owner. |
 | `docs/design-brief.md` | Approved UI/UX direction, design references, and design decisions. Create when Harvey has design material to record. | Harvey. |
 | `docs/api-contract.md` | Agreed frontend/backend requests, responses, permissions, and errors. Create once the API boundary is agreed. | You and John Rafael. |
 | `docs/architecture.md` | Chosen stack, components, data ownership, and deployment overview. Create after the team selects the technical direction. | You, with frontend input from John Rafael. |
