@@ -6,9 +6,10 @@ Use this guide to find the right source of truth as the project grows. Update th
 |---|---|
 | Team responsibilities, handoffs, or document ownership | [Team guide](docs/team-guide.md) |
 | Product purpose, audience, scope, or unresolved requirements | [Project brief](docs/project-brief.md) |
-| Proposal-derived requirements and acceptance criteria | [Product specification](docs/product-spec.md) |
+| Accepted product scope and acceptance criteria | [Product specification](docs/product-spec.md) and [requirements traceability](docs/requirements-traceability.md) |
 | Design references, screen flows, visual direction, and UI states | [Design brief](docs/design-brief.md) |
-| Task status, owners, dependencies, and verification evidence | [Implementation plan](docs/implementation-plan.md) and its linked task briefs |
+| Task priority, status, owners, and dependencies | [Implementation plan](docs/implementation-plan.md) and its linked task briefs |
+| Stack options for team discussion | [Technical options](docs/technical-options.md) |
 | Repository-wide contribution expectations | [AGENTS.md](AGENTS.md) |
 | Planning, implementation, and handoff workflow | [Playbook.md](Playbook.md) |
 | Application behavior or architecture | Inspect the relevant source and its nearest `AGENTS.md`; document settled architecture when one exists |

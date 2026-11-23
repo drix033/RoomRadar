@@ -7,6 +7,11 @@
 - Students can view room status and schedule details without signing in. Professors, beadles, and utility personnel have role-based schedule and approval permissions described in the proposal.
 - The proposal calls for blocking overlapping schedules, reflecting room status from schedules and current time, and recording schedule-change history.
 - Initial delivery is web-only and limited to the named wing and floor. Mobile applications and other building areas are out of scope in the proposal.
+- Utility staff and administrators supply and maintain room and class data.
+- All room and schedule details described in the FSD are public, including room status, professor, year/section, subject, and time range.
+- Schedules use Philippine time (`Asia/Manila`) and must fall within 7:30 AM–9:00 PM.
+- Broken or Unusable overrides schedule-derived room status. The affected scheduler receives a red alert and a reschedule path if the room remains unrepaired; exact trigger timing and notification channel remain open.
+- The team will implement FSD Must requirements first. Should and Could requirements remain recorded for future updates.
 - The team has four role owners: you handle backend, Harvey handles UI/UX, John Rafael handles frontend, and Lowen handles pitching.
 - No application source or technical stack is present in this checkout yet.
 
@@ -16,8 +21,10 @@ Treat the supplied proposal as the working functional scope. Confirm any ambigui
 
 Capture concise answers here as they are confirmed:
 
-- **Operational details:** Confirm the room inventory and the source/owner of professor, subject, year, section, and schedule data.
-- **Time rules:** Confirm timezone, class-time granularity, schedule boundaries, and how status behaves when a room has both a schedule and a maintenance state.
+- **Operational details:** Utility staff and administrators own the initial room/class data. Confirm the actual inventory, required fields, and update procedure.
+- **Time rules:** Philippine time and a 7:30 AM–9:00 PM schedule window are confirmed. Confirm allowed increments and boundary handling.
+- **Maintenance alerts:** Broken/Unusable overrides schedule status; affected schedulers receive a red alert and reschedule path if repair is pending. Confirm alert timing/channel, what qualifies as unrepaired, and the reschedule state flow.
+- **Account lifecycle:** Confirm who fulfils the FSD's project-team/system-administrator verification of utility accounts and how approved PUP accounts are provisioned.
 - **Delivery details:** Confirm the target hosting environment, team deadline, and any school review or access requirements.
 
 ## Technical direction to establish
@@ -27,7 +34,7 @@ Capture concise answers here as they are confirmed:
 - External services and integrations: not yet confirmed.
 - Development, build, and verification commands: not yet available in this checkout.
 
-Choose technical direction after reviewing confirmed product needs and the repository's actual constraints. Document the settled architecture separately if it grows beyond this brief.
+See [technical options](technical-options.md) for a proposal to discuss. No stack has been approved. Document the settled architecture after the team chooses it.
 
 ## Decision log
 
@@ -35,10 +42,16 @@ Choose technical direction after reviewing confirmed product needs and the repos
 |---|---|---|---|
 | 2026-11-23 | Establish foundational repository guidance while keeping unknown product and stack details explicit. | Recorded | At the time, the checkout contained no application files; the supplied proposal now provides the functional scope baseline. |
 | 2026-11-23 | Use the supplied RoomRadar FSD proposal v0.1 as the working functional scope reference and document team responsibilities. | Working baseline | Proposal supplied by the project owner; technical design and implementation are not yet present in this checkout. |
+| 2026-11-23 | Preserve the original FSD unchanged in `docs/reference/` for shared team access. | Approved by project owner | Owner approved the PDF copy; its SHA-256 was checked against the supplied file. |
+| 2026-11-23 | Utility staff and administrators supply and maintain room/class data. | Approved by project owner | The actual inventory and record fields still need to be provided. |
+| 2026-11-23 | Use `Asia/Manila`; schedules must fit within 7:30 AM–9:00 PM. | Approved by project owner | Increment and endpoint handling remain to be specified. |
+| 2026-11-23 | Make FSD room/schedule details public; Broken/Unusable overrides schedule status and triggers a red alert/reschedule path for the affected scheduler if unresolved. | Approved by project owner | Alert channel, trigger timing, and reschedule transitions remain open. |
+| 2026-11-23 | Prioritize all FSD Must requirements first; retain Should and Could requirements for future updates. | Approved by project owner | See the requirements traceability matrix and task tracker. |
 
 ## Open questions
 
-- What is the authoritative source for the initial room and class data, and who supplies it?
-- How should maintenance status interact with the automatically derived Available/In Use status?
-- Which proposal requirements are Must, Should, and Could for the team’s delivery timeline?
-- Which stack, API shape, database, and deployment target fit the agreed delivery constraints?
+- What are the exact room inventory and class-record fields, and how are updates supplied?
+- What schedule increments and boundary behavior apply within the approved daily window?
+- When and how is a red maintenance alert delivered, and what status transitions define repaired versus still unusable?
+- Who verifies utility-personnel accounts under the FSD's project-team/system-administrator requirement?
+- Which stack, API shape, database, email delivery provider, and deployment target will the team approve?

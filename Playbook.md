@@ -6,7 +6,7 @@ This playbook describes a lightweight workflow while RoomRadar's product and tec
 
 - Read the repository guidance and inspect relevant files.
 - Identify the intended user, outcome, constraints, and acceptance criteria from confirmed project context.
-- Separate known facts from assumptions. Record important unresolved decisions in [the project brief](docs/project-brief.md).
+- Separate proposal requirements, owner/team decisions, assumptions, and verified implementation. Record decisions and open questions in [the project brief](docs/project-brief.md); preserve source requirement IDs in the [traceability matrix](docs/requirements-traceability.md).
 
 ## 2. Plan the change
 
@@ -28,4 +28,4 @@ This playbook describes a lightweight workflow while RoomRadar's product and tec
 
 ## Decisions
 
-Record decisions that affect future work in `docs/project-brief.md` or a focused document linked from it. Include the decision, its status, and enough context to explain why it was made. Do not treat an open question or proposal as an approved requirement.
+Record product decisions in `docs/project-brief.md` and use focused linked documents for detailed requirements, architecture, or API effects. Include decision status and context. Do not treat an open question or proposal as an approved requirement.

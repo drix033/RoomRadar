@@ -12,4 +12,4 @@ Allow a signed-in professor to view and manage their own class schedules, with v
 - [ ] Show current schedules, create/edit forms, validation, conflict, loading, and success states.
 - [ ] Prevent UI from implying a rejected or pending change is active.
 
-**Depends on:** BE-003, BE-004, approved design and schedule rules.
+**Depends on:** BE-003, approved design and schedule rules. Assignment management is handled in FE-004 unless the team explicitly expands this feature.

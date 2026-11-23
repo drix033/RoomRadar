@@ -13,4 +13,4 @@ Support authorized professors managing their own class schedules, with server-si
 - [ ] Reject room/time conflicts according to the confirmed overlap rule.
 - [ ] Specify validation and conflict responses in the shared API contract.
 
-**Depends on:** BE-002, confirmed schedule model/time rules, BE-004 conflict rules.
+**Depends on:** BE-002 and confirmed schedule model/time rules. Does not depend on BE-004; assignment authorization consumes the schedule/subject model.

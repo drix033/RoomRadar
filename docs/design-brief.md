@@ -17,6 +17,9 @@ Add references the team has actually reviewed. For each item, record its source 
 ## Design direction to decide
 
 - **Audience and context:** students checking room availability; professors, beadles, and utility personnel managing schedules and approvals.
+- **Public information:** owner confirmed room and schedule details described in the FSD are public, including professor, year/section, subject, and time range.
+- **Schedule display:** show times in `Asia/Manila`; allowed schedule window is 7:30 AM–9:00 PM. Exact increments and boundary behavior remain open.
+- **Maintenance precedence:** Broken/Unusable overrides Available/In Use. Show a red alert to the affected scheduler and a reschedule path if the room remains unrepaired; timing, delivery channel, and repair transitions remain open.
 - **Visual direction:** _To be proposed by Harvey and reviewed by the team._
 - **Branding and assets:** _Confirm whether PUP/RoomRadar colors, marks, or other approved assets are available and permitted._
 - **Responsive behavior:** _Define supported browser widths and any layout changes for smaller screens._
@@ -29,13 +32,13 @@ Map screens to the feature briefs in the [implementation plan](implementation-pl
 | Screen/flow | Primary user | Related feature | Design artifact | Status |
 |---|---|---|---|---|
 | Public room list and room details | Student | FE-001 | _Not supplied_ | To design |
-| Sign-in and code verification | Professor / utility personnel | FE-002 | _Not supplied_ | To design |
+| Sign-in and code verification | Professor / beadle / utility personnel | FE-002 | _Not supplied_ | To design |
 | Professor schedule management | Professor | FE-003 | _Not supplied_ | To design |
 | Beadle assignment and change proposal | Professor / beadle | FE-004, FE-005 | _Not supplied_ | To design |
 | Proposal review | Professor | FE-006 | _Not supplied_ | To design |
 | Room administration and maintenance status | Utility personnel | FE-007 | _Not supplied_ | To design |
 | Account and room-use request review | Utility personnel | FE-008 | _Not supplied_ | To design; confirm room-use request priority |
-| Schedule change history | Utility personnel | FE-009 | _Not supplied_ | To design |
+| Schedule change history | Professor / utility personnel | FE-009 | _Not supplied_ | To design |
 | Semester schedule clearing | Utility personnel | FE-010 | _Not supplied_ | To design; confirm recovery behavior |
 
 ## Shared interaction states

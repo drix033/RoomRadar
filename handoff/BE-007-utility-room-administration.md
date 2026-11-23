@@ -13,4 +13,4 @@ Allow authorized utility personnel to administer room schedules and set/clear Br
 - [ ] Apply overlap validation to schedule changes.
 - [ ] Record each material change in the agreed history model.
 
-**Depends on:** BE-002, BE-003, BE-008, confirmed maintenance and conflict rules.
+**Depends on:** BE-002, BE-003, confirmed maintenance and conflict rules. Account approvals and room-use requests are separate workflows.

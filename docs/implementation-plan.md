@@ -1,40 +1,50 @@
-# RoomRadar implementation plan
+# RoomRadar implementation tracker
 
-**Status:** Proposed task breakdown from the FSD v0.1. No item is implementation-ready until the product priorities and the linked open decisions are confirmed. Task identifiers are stable references for team discussion, not estimates or commitments.
+**Status:** Planning only. All tasks are **Not Started**; this repository contains planning documents, not application code. Priorities follow the FSD and owner-approved Must-first direction. `Must` tasks define the first release; `Should` and `Could` tasks are retained for future updates. The maintenance alert is an owner-approved addition beyond the FSD.
 
-## Proposed sequence
+## Working sequence
 
-1. **Confirm requirements:** settle product priorities, room and schedule data ownership, timezone, schedule/status rules, roles, and the sign-in policy. Update the [product specification](product-spec.md).
-2. **Agree the contract and design:** Harvey maps the student browsing flow and role-specific states; the backend lead and John Rafael agree on the room/schedule API, permissions, and errors. Record the settled API in `docs/api-contract.md` and approved design in `docs/design-brief.md`.
-3. **Build the public read slice:** backend supplies room data and derived status; frontend renders the inventory and current schedule details.
-4. **Build protected workflows:** implement sign-in, role permissions, schedule management, beadle proposals and approvals, utility administration, and history according to confirmed priority.
-5. **Verify and rehearse:** record evidence for normal, overlap, pending/rejected, maintenance, and permission paths before making demo or readiness claims.
+1. Confirm remaining product rules listed in the [project brief](project-brief.md).
+2. Select a stack after reviewing [technical options](technical-options.md); agree UI and API contracts.
+3. Build and verify the public room availability slice.
+4. Add protected Must workflows and role checks.
+5. Revisit Should/Could work after the Must scope is complete.
 
-## Task briefs
+## Task tracker
 
-| ID | Area | Proposed task | Brief |
-|---|---|---|---|
-| FE-001 | Frontend | Public room browser | [Brief](../handoff/FE-001-room-browser.md) |
-| BE-001 | Backend | Room availability read model | [Brief](../handoff/BE-001-room-availability.md) |
-| FE-002 | Frontend | Sign-in and session screens | [Brief](../handoff/FE-002-sign-in-and-session.md) |
-| BE-002 | Backend | Authentication and role authorization | [Brief](../handoff/BE-002-authentication-and-roles.md) |
-| FE-003 | Frontend | Professor schedule management | [Brief](../handoff/FE-003-professor-schedules.md) |
-| BE-003 | Backend | Professor schedule API | [Brief](../handoff/BE-003-professor-schedules.md) |
-| FE-004 | Frontend | Beadle assignment screens | [Brief](../handoff/FE-004-beadle-assignments.md) |
-| BE-004 | Backend | Beadle assignment permissions | [Brief](../handoff/BE-004-beadle-assignments.md) |
-| FE-005 | Frontend | Beadle change proposals | [Brief](../handoff/FE-005-beadle-change-proposals.md) |
-| BE-005 | Backend | Beadle change proposal handling | [Brief](../handoff/BE-005-beadle-change-proposals.md) |
-| FE-006 | Frontend | Professor proposal approvals | [Brief](../handoff/FE-006-professor-approvals.md) |
-| BE-006 | Backend | Approval decisions and schedule updates | [Brief](../handoff/BE-006-professor-approvals.md) |
-| FE-007 | Frontend | Utility room administration | [Brief](../handoff/FE-007-utility-room-administration.md) |
-| BE-007 | Backend | Utility room and maintenance operations | [Brief](../handoff/BE-007-utility-room-administration.md) |
-| FE-008 | Frontend | Utility account and room-use approvals | [Brief](../handoff/FE-008-utility-approvals.md) |
-| BE-008 | Backend | Utility account and room-use approvals | [Brief](../handoff/BE-008-utility-approvals.md) |
-| FE-009 | Frontend | Schedule change history view | [Brief](../handoff/FE-009-change-history.md) |
-| BE-009 | Backend | Schedule change history | [Brief](../handoff/BE-009-change-history.md) |
-| FE-010 | Frontend | Semester schedule clearing flow | [Brief](../handoff/FE-010-semester-reset.md) |
-| BE-010 | Backend | Semester schedule clearing operation | [Brief](../handoff/BE-010-semester-reset.md) |
+| Task ID | Description | Priority | Owner | Status | Dependencies |
+|---|---|---|---|---|---|
+| FE-001 | Public room browser | Must (FR-008–012); maintenance alert addition | John Rafael | Not Started | BE-001; shared read contract |
+| BE-001 | Room availability read model | Must (FR-008–012); maintenance alert addition | Backend lead | Not Started | Room inventory and schedule/status rules; coordinate public fields with FE-001 via shared contract |
+| FE-002 | Sign-in and session screens | Must (FR-001–004, 006–007); Should (FR-005) future | John Rafael | Not Started | BE-002; verified auth flow |
+| BE-002 | Authentication and role authorization | Must (FR-001–004, 006–007); Should (FR-005) future | Backend lead | Not Started | Selected auth approach; account-verification actor decision |
+| FE-003 | Professor schedule management | Must (FR-015–019); maintenance alert addition | John Rafael | Not Started | BE-003; schedule rules and API contract |
+| BE-003 | Professor schedule API | Must (FR-015–019); maintenance alert addition | Backend lead | Not Started | BE-002; confirmed schedule rules; does not depend on BE-004 |
+| FE-004 | Beadle assignment screens | Must (FR-020–021, 025) | John Rafael | Not Started | BE-004; subject/year/section lists |
+| BE-004 | Beadle assignment permissions | Must (FR-020–021, 025) | Backend lead | Not Started | BE-002, BE-003; identity and subject model |
+| FE-005 | Beadle change proposals | Must (FR-017–018, 021–024) | John Rafael | Not Started | BE-005; BE-004 authorization rules |
+| BE-005 | Beadle change proposal handling | Must (FR-017–024) | Backend lead | Not Started | BE-002, BE-003, BE-004 |
+| FE-006 | Professor proposal approvals | Must (FR-019, 022–024, 029) | John Rafael | Not Started | BE-006; proposal state contract |
+| BE-006 | Approval decisions and schedule updates | Must (FR-018–019, 022–024, 029) | Backend lead | Not Started | BE-002, BE-003, BE-005; audit policy |
+| FE-007 | Utility room administration | Must (FR-013–014); maintenance alert addition | John Rafael | Not Started | BE-007; maintenance rules |
+| BE-007 | Utility room and maintenance operations | Must (FR-013–014); maintenance alert addition | Backend lead | Not Started | BE-002, BE-003; does not depend on account/room-use approvals |
+| FE-008 | Utility account approvals (Must); room-use approvals (Should, future) | Must FR-007; Should FR-028 future | John Rafael | Not Started | BE-008; account approval policy |
+| BE-008 | Utility account approvals (Must); room-use requests (Should, future) | Must FR-007; Should FR-028 future | Backend lead | Not Started | BE-002; verifier identity; room-use request flow only when scheduled as future work |
+| FE-009 | Schedule change history view | Must (FR-029–030) | John Rafael | Not Started | BE-009; professor/utility permissions |
+| BE-009 | Schedule change history | Must (FR-023, 029–030) | Backend lead | Not Started | BE-002, BE-003, BE-006, BE-007, BE-008; agreed audit fields; history follows originating workflows |
+| FE-010 | Semester schedule clearing flow | Should (FR-032–033), future | John Rafael | Not Started | BE-010; future recovery behavior decision |
+| BE-010 | Semester schedule clearing operation | Should (FR-032–033), future | Backend lead | Not Started | Future scope approval; recovery behavior decision |
+
+Handoff details and acceptance notes live in the linked [`handoff/`](../handoff/) briefs. The [traceability matrix](requirements-traceability.md) maps every FSD ID and calls out partial coverage. Keep implementation status here; add a dated evidence link when work is verified.
+
+## Dependency notes
+
+- BE-003 and BE-004 are sequential by domain: the schedule/identity model informs assignments, so BE-004 depends on BE-003; BE-003 does not depend on assignments.
+- Maintenance administration does not depend on account approval or room-use request workflows. History consumes events from schedule and utility workflows and does not gate them.
+- FE-003 consumes the schedule contract and has no separate dependency on BE-004 unless the team explicitly adds assignment management to that screen.
+- FE-001 and BE-001 are parallel contract collaborators; agree the public read shape before either declares integration complete.
+- Any remaining task relationship should be updated here and in its brief together. Recheck the graph when scope changes.
 
 ## Readiness rule
 
-Before a task is assigned for implementation, confirm its priority, dependencies, acceptance criteria, and the API/design decisions it depends on. Keep status and verification evidence here; the task briefs explain scope and handoff expectations, not a second task tracker.
+Before implementation, confirm priority, owner, acceptance criteria, dependencies, and required product/API/design decisions. Mark a task ready only when its open requirements are resolved; never represent a proposal, mockup, or API stub as verified implementation.

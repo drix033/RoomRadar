@@ -4,11 +4,12 @@
 
 ## Feature
 
-Give authorized utility personnel a readable history of schedule changes and approval outcomes.
+Give authorized professors and utility personnel a readable history of schedule changes and approval outcomes.
 
 ## Acceptance placeholders
 
-- [ ] Confirm which roles can view history, which fields are shown, and required filters.
+- [ ] Permit professors and utility personnel; deny students and beadles.
+- [ ] Confirm required filters.
 - [ ] Display actor, event time, affected room/schedule, and before/after details as approved.
 - [ ] Represent empty, loading, and error states; history is read-only unless separately specified.
 
