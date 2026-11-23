@@ -9,6 +9,7 @@ Start with the [project brief](docs/project-brief.md) for the known scope and op
 - [Project brief](docs/project-brief.md): known context, open questions, and decisions to confirm.
 - [Team guide](docs/team-guide.md): responsibilities, handoffs, and a tidy home for project records.
 - [Product specification](docs/product-spec.md): proposal-derived requirements and acceptance criteria, pending team prioritization.
+- [Design brief](docs/design-brief.md): design references, UI/UX direction, screen flows, and interaction states.
 - [Implementation plan](docs/implementation-plan.md): proposed frontend/backend work items and their linked task briefs.
 - [Contributor guidance](AGENTS.md): shared expectations for changes in this repository.
 - [Agent routing](AGENT_ROUTING.md): where to look and how to approach different work.
