@@ -1,0 +1,64 @@
+@model IReadOnlyList<RoomRadar.Models.ViewModels.RoomCardViewModel>
+@{
+    ViewData["Title"] = "Room availability";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Room availability</h1>
+        <p class="text-muted mb-0">South Wing, 5th floor · Philippine time</p>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-secondary" role="status">
+        No rooms are configured yet.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        @foreach (var card in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h2 class="h5 mb-0">
+                                <a asp-action="Details" asp-route-id="@card.Room.Id">@card.Room.Name</a>
+                            </h2>
+                            <span class="badge @RoomRadar.Services.RoomStatusRules.BadgeClass(card.Status)">@card.Status</span>
+                        </div>
+
+                        <p class="text-muted small mt-2 mb-3">
+                            @card.Room.Code · @card.Room.Capacity seats
+                        </p>
+
+                        @if (card.CurrentSchedule is { } schedule)
+                        {
+                            <dl class="row small mb-0">
+                                <dt class="col-4">Subject</dt>
+                                <dd class="col-8">@schedule.Subject</dd>
+                                <dt class="col-4">Professor</dt>
+                                <dd class="col-8">@schedule.Professor</dd>
+                                <dt class="col-4">Section</dt>
+                                <dd class="col-8">@schedule.YearSection</dd>
+                                <dt class="col-4">Time</dt>
+                                <dd class="col-8">@schedule.StartTime.ToString("HH:mm")–@schedule.EndTime.ToString("HH:mm")</dd>
+                            </dl>
+                        }
+                        else if (card.Status == RoomRadar.Services.RoomStatusRules.Available)
+                        {
+                            <p class="text-muted small mb-0">No class scheduled right now.</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">Room is not available for classes.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
