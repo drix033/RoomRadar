@@ -1,7 +1,37 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using Room_Radar_App.Controllers
 @{
-    var roleBadge = ViewData["HeaderEyebrow"]?.ToString() ?? "PUP STA. MESA \u00B7 SOUTH WING 5F";
-    var headerTitle = ViewData["HeaderTitle"]?.ToString() ?? "Room Availability Tracker";
-    var subtitle = ViewData["HeaderSubtitle"]?.ToString();
+    var roleBadge = ViewData["HeaderEyebrow"]?.ToString() ?? "ROOM AVAILABILITY TRACKER";
+    var headerTitle = ViewData["HeaderTitle"]?.ToString() ?? "PUP RoomRadar";
+    var subtitle = ViewData["HeaderSubtitle"]?.ToString() ?? "PUP Sta. Mesa \u00B7 Main Building \u00B7 South Wing 5th Floor";
+
+    var isAuthenticated = User?.Identity?.IsAuthenticated == true;
+    var accountName = User?.Identity?.Name
+        ?? User?.FindFirst(ClaimTypes.Name)?.Value
+        ?? "Authenticated User";
+    var accountEmail = User?.FindFirst(ClaimTypes.Email)?.Value
+        ?? User?.FindFirst("email")?.Value;
+    var accountRole = User?.FindFirst(ClaimTypes.Role)?.Value
+        ?? User?.FindFirst("role")?.Value;
+
+    if (!isAuthenticated &&
+        Context.Request.Cookies.TryGetValue(AuthController.StaffSessionCookie, out var staffRaw) &&
+        !string.IsNullOrWhiteSpace(staffRaw))
+    {
+        try
+        {
+            var staff = JsonSerializer.Deserialize<AuthController.StaffSessionInfo>(staffRaw);
+            if (staff is not null && !string.IsNullOrWhiteSpace(staff.Email))
+            {
+                isAuthenticated = true;
+                accountName = staff.DisplayName;
+                accountEmail = staff.Email;
+                accountRole = staff.Role;
+            }
+        }
+        catch { }
+    }
 }
 
 <header class="art-header px-4 py-2.5 sm:px-6 lg:px-8 sm:py-3 z-30 shrink-0">
@@ -15,7 +45,7 @@
     </div>
 
     <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3 relative z-10">
-        <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5 min-w-0 no-underline text-inherit">
+        <a asp-controller="Student" asp-action="Index" class="flex items-center gap-2.5 min-w-0 no-underline text-inherit" aria-label="PUP RoomRadar public floor map">
             <svg class="hidden sm:block w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                 <circle cx="18" cy="18" r="16.5" fill="#7B0D1E" stroke="#F5B82E" stroke-width="1.8" />
                 <circle cx="18" cy="18" r="13" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" stroke-dasharray="2 2" />
@@ -35,45 +65,160 @@
             </div>
         </a>
 
-        <div class="relative z-40 shrink-0 ml-auto">
-            <button type="button"
-                    data-header-menu-toggle
-                    aria-expanded="false"
-                    aria-controls="rr-header-menu"
-                    aria-label="Open menu"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white shadow-sm">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <line x1="4" y1="7" x2="20" y2="7" />
-                    <line x1="4" y1="12" x2="20" y2="12" />
-                    <line x1="4" y1="17" x2="20" y2="17" />
-                </svg>
-                <span>Menu</span>
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9" />
-                </svg>
-            </button>
-
-            <div id="rr-header-menu" data-header-menu role="menu" class="hidden absolute right-0 top-full mt-2 w-64 art-card rounded-2xl p-1.5 shadow-2xl border art-border z-50 text-left">
+        @if (isAuthenticated)
+        {
+            <div class="relative z-40 shrink-0 ml-auto">
                 <button type="button"
-                        data-theme-toggle
-                        aria-pressed="false"
-                        role="menuitem"
-                        class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold art-text hover:bg-black/5">
-                    <span class="inline-flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center" style="background-color: var(--art-crimson-soft); color: var(--art-crimson-text);">
-                            <svg class="w-3.5 h-3.5 rr-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                            </svg>
-                            <svg class="w-3.5 h-3.5 rr-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <circle cx="12" cy="12" r="4" />
-                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                            </svg>
-                        </span>
-                        <span data-theme-label>Dark mode</span>
-                    </span>
-                    <span data-theme-state class="text-[10px] font-bold px-2 py-0.5 rounded-full art-elevated art-text-muted">Off</span>
+                        data-header-menu-toggle
+                        aria-expanded="false"
+                        aria-controls="rr-header-menu"
+                        aria-label="Open menu"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="17" x2="20" y2="17" />
+                    </svg>
+                    <span>Menu</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9" />
+                    </svg>
                 </button>
+
+                <div id="rr-header-menu" data-header-menu role="menu" class="hidden absolute right-0 top-full mt-2 w-72 art-card rounded-2xl p-2 shadow-2xl border art-border z-50 text-left space-y-2">
+                    <div class="px-2.5 py-2 rounded-xl art-subtle">
+                        <div class="text-[10px] font-bold uppercase tracking-[0.1em] art-text-muted mb-1">
+                            Authenticated Account
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold art-text truncate">@accountName</span>
+                            @if (!string.IsNullOrWhiteSpace(accountRole))
+                            {
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 capitalize" style="background-color: var(--art-crimson-soft); color: var(--art-crimson-text);">
+                                    @accountRole
+                                </span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(accountEmail) && !string.Equals(accountEmail, accountName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <div class="text-[11px] art-text-muted truncate mt-0.5">@accountEmail</div>
+                        }
+                        <form method="post" asp-controller="Auth" asp-action="Logout" class="mt-2 pt-2 border-t art-border">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold btn-outline text-center cursor-pointer">
+                                Sign out
+                            </button>
+                        </form>
+                    </div>
+
+                    <nav aria-label="Workspace navigation" class="px-1 py-1 space-y-1">
+                        @if (string.Equals(accountRole, "professor", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <a asp-controller="Instructor" asp-action="Dashboard" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Instructor dashboard</a>
+                        }
+                        else if (string.Equals(accountRole, "beadle", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <a asp-controller="Beadle" asp-action="Dashboard" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Beadle dashboard</a>
+                        }
+                        else if (string.Equals(accountRole, "utility", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <a asp-controller="Utility" asp-action="Dashboard" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Utility dashboard</a>
+                        }
+                        <a asp-controller="Student" asp-action="Index" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Public floor map</a>
+                    </nav>
+
+                    <div class="px-1.5 py-1">
+                        <div class="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] art-text-muted">
+                            Appearance
+                        </div>
+                        <div role="group" aria-label="Theme selection" class="grid grid-cols-3 gap-1 p-1 rounded-xl art-subtle">
+                            <button type="button"
+                                    data-theme-option="light"
+                                    aria-pressed="false"
+                                    class="rr-theme-option flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="4" />
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                                </svg>
+                                <span>Light</span>
+                            </button>
+                            <button type="button"
+                                    data-theme-option="dark"
+                                    aria-pressed="false"
+                                    class="rr-theme-option flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                                </svg>
+                                <span>Dark</span>
+                            </button>
+                            <button type="button"
+                                    data-theme-option="midnight"
+                                    aria-pressed="false"
+                                    class="rr-theme-option flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+                                </svg>
+                                <span>Midnight</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="flex items-center gap-2 shrink-0 ml-auto">
+                <div role="group" aria-label="Color theme" class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-white/10 border border-white/20">
+                    <button type="button"
+                            data-theme-option="light"
+                            aria-pressed="false"
+                            title="Light theme"
+                            aria-label="Light theme"
+                            class="rr-header-theme-option inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                        </svg>
+                        <span class="hidden md:inline">Light</span>
+                    </button>
+                    <button type="button"
+                            data-theme-option="dark"
+                            aria-pressed="false"
+                            title="Dark theme"
+                            aria-label="Dark theme"
+                            class="rr-header-theme-option inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                        </svg>
+                        <span class="hidden md:inline">Dark</span>
+                    </button>
+                    <button type="button"
+                            data-theme-option="midnight"
+                            aria-pressed="false"
+                            title="Midnight theme"
+                            aria-label="Midnight theme"
+                            class="rr-header-theme-option inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+                        </svg>
+                        <span class="hidden md:inline">Midnight</span>
+                    </button>
+                </div>
+
+                <a asp-controller="Auth"
+                   asp-action="Login"
+                   aria-label="Log in as staff or beadle"
+                   class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white shadow-sm no-underline whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                    <span>Log in</span>
+                </a>
+            </div>
+        }
     </div>
 </header>

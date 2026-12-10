@@ -3,22 +3,22 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? "PUP Room Availability Tracker" : $"{ViewData["Title"]} - PUP Room Availability Tracker")</title>
+    <title>@(string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? "PUP RoomRadar" : $"{ViewData["Title"]} - PUP RoomRadar")</title>
 
     <script>
         (function () {
             try {
                 var saved = localStorage.getItem("rr-theme");
                 var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-                var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+                var theme = (saved === "light" || saved === "dark" || saved === "midnight")
+                    ? saved
+                    : (prefersDark ? "dark" : "light");
                 var root = document.documentElement;
                 root.setAttribute("data-theme", theme);
-                if (theme === "dark") {
-                    root.classList.add("theme-dark", "dark");
-                    root.classList.remove("theme-light");
-                } else {
-                    root.classList.add("theme-light");
-                    root.classList.remove("theme-dark", "dark");
+                root.classList.remove("theme-light", "theme-dark", "theme-midnight", "dark");
+                root.classList.add("theme-" + theme);
+                if (theme === "dark" || theme === "midnight") {
+                    root.classList.add("dark");
                 }
             } catch (e) { }
         })();
@@ -71,10 +71,21 @@
             </div>
         }
 
+        @if (TempData["Notice"] is string noticeMsg && !string.IsNullOrWhiteSpace(noticeMsg))
+        {
+            <div data-alert role="status" aria-live="polite" class="status-info mb-5 flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium shadow-sm">
+                <span>@noticeMsg</span>
+                <button type="button" data-dismiss-alert aria-label="Dismiss notice" class="opacity-75 hover:opacity-100 font-bold px-1.5 py-0.5 rounded">
+                    &times;
+                </button>
+            </div>
+        }
+
         @RenderBody()
     </main>
 
     <script src="~/js/ui.js" asp-append-version="true"></script>
+    <partial name="_ConfirmModal" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

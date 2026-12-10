@@ -20,4 +20,4 @@ Start with the [project brief](docs/project-brief.md) for the known scope and op
 
 ## Current state
 
-This checkout contains project guidance, but no application source, dependency manifest, or build/test commands yet. Add setup and verification instructions when the implementation stack is selected.
+RoomRadar is an ASP.NET Core MVC application targeting .NET 11. Razor views serve a public six-room floor map and role dashboards for instructors, beadles, and utility staff. Authentication, invitation acceptance, schedules, requests, maintenance state, and audit entries currently use in-memory placeholder implementations; they are not persistent across application restarts. Build with `dotnet build`.

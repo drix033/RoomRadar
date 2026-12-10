@@ -13,7 +13,9 @@
 - Broken or Unusable overrides schedule-derived room status. The affected scheduler receives a red alert and a reschedule path if the room remains unrepaired; exact trigger timing and notification channel remain open.
 - The team will implement FSD Must requirements first. Should and Could requirements remain recorded for future updates.
 - The team has four role owners: you handle backend, Harvey handles UI/UX, John Rafael handles frontend, and Lowen handles pitching.
-- No application source or technical stack is present in this checkout yet.
+- The current implementation is an ASP.NET Core MVC application targeting .NET 11, with Razor views and C# view models. Authentication, invitations, schedules, requests, maintenance state, and audit entries use in-memory placeholder stores.
+- Role dashboards are available for instructors, beadles, and utility staff. Role sessions and invitation acceptance remain placeholder flows and are not backed by persistent identity or storage.
+- The public landing page is the six-room South Wing floor map (S501–S506); students do not need to sign in to view room status. Staff and beadles use the login flow.
 
 Treat the supplied proposal as the working functional scope. Confirm any ambiguity or change with the team and record the decision before changing downstream requirements.
 
@@ -47,6 +49,9 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-11-23 | Use `Asia/Manila`; schedules must fit within 7:30 AM–9:00 PM. | Approved by project owner | Increment and endpoint handling remain to be specified. |
 | 2026-11-23 | Make FSD room/schedule details public; Broken/Unusable overrides schedule status and triggers a red alert/reschedule path for the affected scheduler if unresolved. | Approved by project owner | Alert channel, trigger timing, and reschedule transitions remain open. |
 | 2026-11-23 | Prioritize all FSD Must requirements first; retain Should and Could requirements for future updates. | Approved by project owner | See the requirements traceability matrix and task tracker. |
+| 2026-12-10 | Use the six-room S501–S506 floor map as the public app landing page; reserve sign-in for staff and beadles. | Approved by project owner | Confirmed in the current implementation request; the prototype reference still contains older eight-room and student-login flows. |
+| 2026-12-10 | Require a shared confirmation dialog for staff POST actions and a five-second countdown for semester reset. | Approved by project owner | Shared modal is connected to role-dashboard POST forms; reset uses the dangerous-action countdown. |
+| 2026-12-10 | Add Instructor, Beadle, and Utility role dashboards plus a two-step invitation acceptance page. | Approved by project owner | Implemented as ASP.NET Core MVC controllers and Razor views backed by in-memory placeholder data. |
 
 ## Open questions
 

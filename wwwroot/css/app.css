@@ -123,21 +123,64 @@ button, nav, input, select, .interface-label {
   border-radius: 9999px;
 }
 .theme-dark .mobile-scroll::-webkit-scrollbar-thumb,
-[data-theme="dark"] .mobile-scroll::-webkit-scrollbar-thumb {
+[data-theme="dark"] .mobile-scroll::-webkit-scrollbar-thumb,
+.theme-midnight .mobile-scroll::-webkit-scrollbar-thumb,
+[data-theme="midnight"] .mobile-scroll::-webkit-scrollbar-thumb {
   background: rgba(223, 1, 57, 0.45);
 }
 
 [data-theme="dark"] .rr-icon-sun,
-.theme-dark .rr-icon-sun {
+.theme-dark .rr-icon-sun,
+[data-theme="midnight"] .rr-icon-sun,
+.theme-midnight .rr-icon-sun {
   display: inline-block;
 }
 [data-theme="dark"] .rr-icon-moon,
-.theme-dark .rr-icon-moon {
+.theme-dark .rr-icon-moon,
+[data-theme="midnight"] .rr-icon-moon,
+.theme-midnight .rr-icon-moon {
   display: none;
 }
-:root:not([data-theme="dark"]) .rr-icon-sun {
+:root:not([data-theme="dark"]):not([data-theme="midnight"]) .rr-icon-sun {
   display: none;
 }
-:root:not([data-theme="dark"]) .rr-icon-moon {
+:root:not([data-theme="dark"]):not([data-theme="midnight"]) .rr-icon-moon {
   display: inline-block;
+}
+
+.rr-menu-item {
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.rr-menu-item:hover {
+  background-color: var(--art-elevated);
+}
+
+.rr-theme-option {
+  color: var(--art-text-sec);
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.rr-theme-option:hover {
+  background-color: var(--art-elevated);
+  color: var(--art-text);
+}
+.rr-theme-option.is-active {
+  background-color: var(--art-crimson-soft);
+  color: var(--art-crimson-text);
+  border-color: var(--art-crimson);
+}
+
+.rr-header-theme-option {
+  color: rgba(255, 255, 255, 0.78);
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.rr-header-theme-option:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.rr-header-theme-option.is-active {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
 }
