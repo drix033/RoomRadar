@@ -1,9 +1,14 @@
-﻿@model StudentFloorMapViewModel
 @{
-    ViewData["Title"] = "General Schedules";
-    ViewData["HeaderEyebrow"] = "PUP STA. MESA · GENERAL SCHEDULES";
-    ViewData["HeaderTitle"] = "PUP RoomRadar";
-    ViewData["HeaderSubtitle"] = "PUP Sta. Mesa · Main Building · South Wing 5th Floor";
+    ViewData["Title"] = "Home";
 }
 
-<partial name="_StudentFloorMap" model="Model" />
+<div class="py-4">
+    <h1 class="display-5">RoomRadar</h1>
+    <p class="lead">
+        Check room availability and class schedules in the South Wing, 5th floor,
+        Main Building, PUP Santa Mesa.
+    </p>
+    <p>
+        <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Browse rooms</a>
+    </p>
+</div>

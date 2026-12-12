@@ -1,18 +1,14 @@
 using System.Diagnostics;
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using Room_Radar_App.Models;
+using RoomRadar.Models;
 
-namespace Room_Radar_App.Controllers;
+namespace RoomRadar.Controllers;
 
 public class HomeController : Controller
 {
-    [HttpGet]
-    public IActionResult Index(string? room = null, string? filter = null, string? day = null)
+    public IActionResult Index()
     {
-        var facultyName = GetLoggedInFacultyName();
-        var model = PlaceholderFloorData.BuildStudentFloorMap(room, filter, day, facultyName);
-        return View(model);
+        return View();
     }
 
     public IActionResult Privacy()
@@ -24,26 +20,5 @@ public class HomeController : Controller
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-    }
-
-    private string? GetLoggedInFacultyName()
-    {
-        if (!Request.Cookies.TryGetValue(AuthController.StaffSessionCookie, out var raw) ||
-            string.IsNullOrWhiteSpace(raw))
-        {
-            return null;
-        }
-
-        try
-        {
-            var staff = JsonSerializer.Deserialize<AuthController.StaffSessionInfo>(raw);
-            return staff is not null && string.Equals(staff.Role, "professor", StringComparison.OrdinalIgnoreCase)
-                ? staff.DisplayName
-                : null;
-        }
-        catch
-        {
-            return null;
-        }
     }
 }

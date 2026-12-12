@@ -1,4 +1,4 @@
-namespace Room_Radar_App.Models;
+namespace RoomRadar.Models;
 
 public class ErrorViewModel
 {

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/RoomRadar.Tests/RoomRadar.Tests.csproj" />
+  </Folder>
+  <Project Path="RoomRadar.csproj" />
+</Solution>

@@ -1,0 +1,77 @@
+@model RoomRadar.Models.ViewModels.RoomDetailsViewModel
+@{
+    ViewData["Title"] = Model.Room.Name;
+}
+
+<p class="mb-3">
+    <a asp-action="Index">&larr; All rooms</a>
+</p>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="mb-1">@Model.Room.Name</h1>
+        <p class="text-muted mb-0">@Model.Room.Code · @Model.Room.Floor · @Model.Room.Capacity seats</p>
+    </div>
+    <span class="badge fs-6 @RoomRadar.Services.RoomStatusRules.BadgeClass(Model.Status)">@Model.Status</span>
+</div>
+
+@if (Model.Status == RoomRadar.Services.RoomStatusRules.Broken || Model.Status == RoomRadar.Services.RoomStatusRules.Unusable)
+{
+    <div class="alert alert-danger" role="alert">
+        This room is marked <strong>@Model.Status</strong>. Scheduled classes need a reschedule.
+    </div>
+}
+
+@if (Model.CurrentSchedule is { } current)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">In session now</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Subject</dt>
+                <dd class="col-sm-9">@current.Subject</dd>
+                <dt class="col-sm-3">Professor</dt>
+                <dd class="col-sm-9">@current.Professor</dd>
+                <dt class="col-sm-3">Year / section</dt>
+                <dd class="col-sm-9">@current.YearSection</dd>
+                <dt class="col-sm-3">Time</dt>
+                <dd class="col-sm-9">@current.StartTime.ToString("HH:mm")–@current.EndTime.ToString("HH:mm")</dd>
+            </dl>
+        </div>
+    </div>
+}
+
+<h2 class="h5">Weekly schedule</h2>
+
+@if (Model.Schedules.Count == 0)
+{
+    <p class="text-muted">No classes are scheduled for this room.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Day</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Professor</th>
+                    <th scope="col">Year / section</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var schedule in Model.Schedules)
+                {
+                    <tr>
+                        <td>@schedule.DayOfWeek</td>
+                        <td>@schedule.StartTime.ToString("HH:mm")–@schedule.EndTime.ToString("HH:mm")</td>
+                        <td>@schedule.Subject</td>
+                        <td>@schedule.Professor</td>
+                        <td>@schedule.YearSection</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
