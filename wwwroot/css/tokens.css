@@ -1,0 +1,161 @@
+:root {
+  --font-display: 'Times New Roman', Times, serif;
+  --font-interface: 'Roboto', sans-serif;
+}
+
+:root,
+.theme-light {
+  color-scheme: light;
+
+  --art-bg: #F6F4F0;
+  --art-card: #FFFFFF;
+  --art-subtle: #FBF9F5;
+  --art-elevated: #F3EFEA;
+  --art-border: #E5E0D8;
+  --art-border-strong: #D4CEC4;
+  --art-header: #7B0D1E;
+  --art-header-border: rgba(255, 255, 255, 0.16);
+  --art-crimson: #7B0D1E;
+  --art-crimson-hover: #991B2E;
+  --art-crimson-soft: #FDF2F4;
+  --art-crimson-text: #7B0D1E;
+  --art-gold: #F5B82E;
+  --art-text: #18181B;
+  --art-text-sec: #44403C;
+  --art-text-muted: #64605B;
+  --art-input-bg: #FFFFFF;
+  --art-shadow: 0 2px 10px -2px rgba(24, 24, 27, 0.05), 0 1px 3px 0 rgba(24, 24, 27, 0.03);
+  --art-shadow-lg: 0 12px 28px -6px rgba(24, 24, 27, 0.09), 0 4px 10px -2px rgba(24, 24, 27, 0.04);
+
+  --geo-pattern: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237B0D1E' stroke-opacity='0.042' stroke-width='1'%3E%3Cpath d='M0 60H120M60 0V120'/%3E%3Cpolygon points='60,22 98,60 60,98 22,60'/%3E%3Ccircle cx='60' cy='60' r='10' stroke='%23D97706' stroke-opacity='0.065'/%3E%3C/g%3E%3C/svg%3E");
+  --geo-glow-1: radial-gradient(circle at 8% 12%, rgba(123, 13, 30, 0.055) 0%, transparent 42%);
+  --geo-glow-2: radial-gradient(circle at 92% 88%, rgba(245, 184, 46, 0.08) 0%, transparent 45%);
+
+  --st-avail-bg: #ECFDF5;
+  --st-avail-text: #0F6E4A;
+  --st-avail-border: #A7F3D0;
+
+  --st-use-bg: #FFF1F2;
+  --st-use-text: #9F1239;
+  --st-use-border: #FECDD3;
+
+  --st-broken-bg: #FFFBEB;
+  --st-broken-text: #92400E;
+  --st-broken-border: #FDE68A;
+
+  --st-unusable-bg: #F3F4F6;
+  --st-unusable-text: #374151;
+  --st-unusable-border: #D1D5DB;
+
+  --st-info-bg: #EFF6FF;
+  --st-info-text: #1D4ED8;
+  --st-info-border: #BFDBFE;
+
+  --btn-approve-bg: #047857;
+  --btn-approve-hover: #065F46;
+}
+
+.theme-dark,
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  --art-bg: #1e1e27;
+  --art-card: #28242a;
+  --art-subtle: #232028;
+  --art-elevated: #322d35;
+  --art-border: rgba(226, 226, 226, 0.12);
+  --art-border-strong: rgba(226, 226, 226, 0.24);
+  --art-header: #28242a;
+  --art-header-border: rgba(223, 1, 57, 0.45);
+  --art-crimson: #df0139;
+  --art-crimson-hover: #ff1750;
+  --art-crimson-soft: rgba(223, 1, 57, 0.16);
+  --art-crimson-text: #ff5c82;
+  --art-gold: #F5B82E;
+  --art-text: #e2e2e2;
+  --art-text-sec: rgba(226, 226, 226, 0.78);
+  --art-text-muted: rgba(226, 226, 226, 0.54);
+  --art-input-bg: #1e1e27;
+  --art-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.5);
+  --art-shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.7);
+
+  --geo-pattern: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23df0139' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M0 60H120M60 0V120'/%3E%3Cpolygon points='60,22 98,60 60,98 22,60'/%3E%3Ccircle cx='60' cy='60' r='10' stroke='%23e2e2e2' stroke-opacity='0.05'/%3E%3C/g%3E%3C/svg%3E");
+  --geo-glow-1: radial-gradient(circle at 10% 14%, rgba(223, 1, 57, 0.18) 0%, transparent 46%);
+  --geo-glow-2: radial-gradient(circle at 90% 86%, rgba(40, 36, 42, 0.55) 0%, transparent 48%);
+
+  --st-avail-bg: rgba(16, 185, 129, 0.16);
+  --st-avail-text: #6EE7B7;
+  --st-avail-border: rgba(16, 185, 129, 0.36);
+
+  --st-use-bg: rgba(223, 1, 57, 0.22);
+  --st-use-text: #ff7a99;
+  --st-use-border: rgba(223, 1, 57, 0.48);
+
+  --st-broken-bg: rgba(245, 158, 11, 0.18);
+  --st-broken-text: #FCD34D;
+  --st-broken-border: rgba(245, 158, 11, 0.38);
+
+  --st-unusable-bg: rgba(226, 226, 226, 0.10);
+  --st-unusable-text: #e2e2e2;
+  --st-unusable-border: rgba(226, 226, 226, 0.22);
+
+  --st-info-bg: rgba(59, 130, 246, 0.18);
+  --st-info-text: #93C5FD;
+  --st-info-border: rgba(59, 130, 246, 0.36);
+
+  --btn-approve-bg: #059669;
+  --btn-approve-hover: #047857;
+}
+
+.theme-midnight,
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --art-bg: #09090d;
+  --art-card: #111118;
+  --art-subtle: #0d0d13;
+  --art-elevated: #181822;
+  --art-border: rgba(255, 255, 255, 0.08);
+  --art-border-strong: rgba(255, 255, 255, 0.17);
+  --art-header: #0d0d14;
+  --art-header-border: rgba(255, 26, 83, 0.38);
+  --art-crimson: #ff1a53;
+  --art-crimson-hover: #ff3b6b;
+  --art-crimson-soft: rgba(255, 26, 83, 0.14);
+  --art-crimson-text: #ff6b8f;
+  --art-gold: #F5B82E;
+  --art-text: #f2f2f7;
+  --art-text-sec: rgba(242, 242, 247, 0.74);
+  --art-text-muted: rgba(242, 242, 247, 0.46);
+  --art-input-bg: #09090d;
+  --art-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.85);
+  --art-shadow-lg: 0 20px 44px -8px rgba(0, 0, 0, 0.92);
+
+  --geo-pattern: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ff1a53' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M0 60H120M60 0V120'/%3E%3Cpolygon points='60,22 98,60 60,98 22,60'/%3E%3Ccircle cx='60' cy='60' r='10' stroke='%23ffffff' stroke-opacity='0.035'/%3E%3C/g%3E%3C/svg%3E");
+  --geo-glow-1: radial-gradient(circle at 12% 10%, rgba(255, 26, 83, 0.13) 0%, transparent 45%);
+  --geo-glow-2: radial-gradient(circle at 88% 90%, rgba(17, 17, 24, 0.7) 0%, transparent 50%);
+
+  --st-avail-bg: rgba(16, 185, 129, 0.13);
+  --st-avail-text: #6EE7B7;
+  --st-avail-border: rgba(16, 185, 129, 0.30);
+
+  --st-use-bg: rgba(255, 26, 83, 0.18);
+  --st-use-text: #ff85a3;
+  --st-use-border: rgba(255, 26, 83, 0.42);
+
+  --st-broken-bg: rgba(245, 158, 11, 0.14);
+  --st-broken-text: #FCD34D;
+  --st-broken-border: rgba(245, 158, 11, 0.32);
+
+  --st-unusable-bg: rgba(255, 255, 255, 0.06);
+  --st-unusable-text: #d4d4dc;
+  --st-unusable-border: rgba(255, 255, 255, 0.15);
+
+  --st-info-bg: rgba(59, 130, 246, 0.15);
+  --st-info-text: #93C5FD;
+  --st-info-border: rgba(59, 130, 246, 0.30);
+
+  --btn-approve-bg: #059669;
+  --btn-approve-hover: #047857;
+}

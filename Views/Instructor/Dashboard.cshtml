@@ -1,0 +1,105 @@
+@model InstructorViewModels
+@{
+    ViewData["Title"] = "Instructor Dashboard";
+    ViewData["HeaderEyebrow"] = "INSTRUCTOR WORKSPACE";
+    ViewData["HeaderTitle"] = "PUP RoomRadar";
+    var tabs = new[] { (Key: "schedules", Label: "Schedules"), (Key: "add", Label: "Add Schedule"), (Key: "inbox", Label: "Inbox"), (Key: "beadles", Label: "Beadles") };
+    var activeTab = Model.ActiveTab;
+}
+
+<section class="max-w-6xl mx-auto space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div><p class="text-xs font-bold uppercase tracking-widest art-text-muted">Instructor workspace</p><h2 class="text-2xl sm:text-3xl font-bold art-text">Welcome, @Model.InstructorName</h2></div>
+        <a asp-controller="Student" asp-action="Index" class="text-sm font-semibold no-underline" style="color:var(--art-crimson-text)">View public floor map →</a>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="Instructor dashboard sections">
+        @foreach (var tab in tabs) { <a asp-action="Dashboard" asp-route-tab="@tab.Key" class="rounded-full px-4 py-2 text-sm font-semibold no-underline @(activeTab == tab.Key ? "btn-crimson" : "btn-outline")">@tab.Label@(tab.Key == "inbox" && Model.PendingInboxCount > 0 ? $" ({Model.PendingInboxCount})" : "")</a> }
+    </nav>
+
+    @if (activeTab == "schedules")
+    {
+        <div class="art-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-lg font-bold art-text">Friday floor schedule</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                @foreach (var room in Model.FloorMap.LeftCorridorRooms.Concat(Model.FloorMap.RightCorridorRooms))
+                {
+                    <article class="art-subtle rounded-xl border art-border p-4 min-h-36">
+                        <h4 class="font-bold art-text">@room.Code</h4>
+                        @foreach (var entry in Model.FloorSchedules.Where(s => s.Room == room.Code))
+                        {
+                            <div class="border-t art-border mt-3 pt-3 text-xs space-y-1">
+                                <div class="flex flex-wrap items-center gap-2"><strong class="art-text">@entry.TimeLabel</strong>@if (entry.IsMine) { <span class="rounded px-1.5 py-0.5 text-[9px] leading-none font-bold btn-crimson">Your class</span> }</div>
+                                <div class="art-text-sec">@entry.Section · @entry.Subject</div><div class="art-text-muted">@entry.Faculty</div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this schedule?" data-confirm-message="Remove @entry.Section from @entry.Room?">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="scheduleId" value="@entry.Id" />
+                                        <button class="btn-outline rounded-lg px-3 py-1.5 text-xs font-semibold" type="submit">Remove</button>
+                                    </form>
+                                    @if (entry.IsMine)
+                                    {
+                                        <form method="post" asp-action="EditSchedule" data-confirm="Save schedule changes?" class="flex flex-wrap items-center gap-1">
+                                            @Html.AntiForgeryToken()<input type="hidden" name="ScheduleId" value="@entry.Id" /><input type="hidden" name="ScheduleType" value="@entry.Kind" />
+                                            <select name="Room" class="art-input rounded-lg p-1 text-xs">@foreach (var code in Model.AvailableRoomCodes) { <option selected="@(code == entry.Room)" value="@code">@code</option> }</select>
+                                            <select name="StartMinutes" class="art-input rounded-lg p-1 text-xs">@foreach (var time in Model.TimeOptions) { <option selected="@(time.Minutes == entry.StartMinutes)" value="@time.Minutes">@time.Label</option> }</select>
+                                            <select name="EndMinutes" class="art-input rounded-lg p-1 text-xs">@foreach (var time in Model.TimeOptions) { <option selected="@(time.Minutes == entry.EndMinutes)" value="@time.Minutes">@time.Label</option> }</select>
+                                            <button class="btn-outline rounded-lg px-2 py-1 text-xs font-semibold" type="submit">Edit</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+            <div class="art-elevated rounded-xl p-3 text-xs art-text-muted text-center">CORRIDOR · S501–S503 | S504–S506</div>
+        </div>
+    }
+    else if (activeTab == "add")
+    {
+        <section class="art-card rounded-2xl p-4 sm:p-6 space-y-4">
+            <h3 class="text-lg font-bold art-text">Add a class schedule</h3>
+            <form method="post" asp-action="AddSchedule" data-confirm="Add this schedule?" data-confirm-message="Add this schedule to the Friday floor timetable?" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @Html.AntiForgeryToken()
+                <label class="text-xs font-semibold art-text">Room<select name="Room" class="art-input mt-1 w-full rounded-xl p-3">@foreach (var room in Model.AvailableRoomCodes) { <option value="@room">@room</option> }</select></label>
+                <label class="text-xs font-semibold art-text">Recurrence<select name="ScheduleType" class="art-input mt-1 w-full rounded-xl p-3"><option value="permanent">Weekly</option><option value="onetime">One-time</option></select></label>
+                <label class="text-xs font-semibold art-text">Start<select name="StartMinutes" class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
+                <label class="text-xs font-semibold art-text">End<select name="EndMinutes" class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
+                <label class="text-xs font-semibold art-text">Section<input name="Section" required maxlength="30" class="art-input mt-1 w-full rounded-xl p-3" /></label>
+                <label class="text-xs font-semibold art-text">Subject<input name="Subject" required maxlength="100" class="art-input mt-1 w-full rounded-xl p-3" /></label>
+                <button type="submit" class="btn-crimson rounded-xl px-5 py-3 text-sm font-semibold sm:col-span-2">Add schedule</button>
+            </form>
+        </section>
+    }
+    else if (activeTab == "inbox")
+    {
+        <section class="space-y-3"><h3 class="text-lg font-bold art-text">Stage 1 · Instructor approval</h3>
+            @if (Model.InboxRequests.Count == 0) { <div class="art-card rounded-2xl p-5 text-sm art-text-sec">No requests awaiting your review.</div> }
+            @foreach (var req in Model.InboxRequests)
+            {
+                <article class="art-card rounded-2xl p-4 sm:p-5"><div class="flex flex-wrap justify-between gap-2"><strong class="art-text">@req.Section · @req.Subject</strong><span class="text-xs art-text-muted">@req.CreatedAt · @req.RequesterName</span></div><p class="text-sm art-text-sec">@req.Description</p>
+                    <div class="flex flex-wrap gap-2">
+                        @if (req.Kind == "handover") { <form method="post" asp-action="ApproveRequest" data-confirm="Approve beadle handover?">@Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@req.Id"/><input type="hidden" name="option" value="1"/><button class="btn-crimson rounded-lg px-3 py-2 text-xs font-semibold">Approve handover</button></form> }
+                        else if (req.Option1 is not null) { <form method="post" asp-action="ApproveRequest" data-confirm="Approve Option 1?">@Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@req.Id"/><input type="hidden" name="option" value="1"/><button class="btn-crimson rounded-lg px-3 py-2 text-xs font-semibold">Approve Option 1</button></form> }
+                        @if (req.Option2 is not null) { <form method="post" asp-action="ApproveRequest" data-confirm="Approve Option 2?">@Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@req.Id"/><input type="hidden" name="option" value="2"/><button class="btn-outline rounded-lg px-3 py-2 text-xs font-semibold">Approve Option 2</button></form> }
+                        <form method="post" asp-action="DeclineRequest" data-confirm="Decline this request?">@Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@req.Id"/><button class="btn-outline rounded-lg px-3 py-2 text-xs font-semibold">Decline</button></form>
+                    </div>
+                </article>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">Invite a section beadle</h3>
+                <form method="post" asp-action="InviteBeadle" data-confirm="Send beadle invitation?" class="grid grid-cols-1 gap-3">
+                    @Html.AntiForgeryToken()<label class="text-xs font-semibold art-text">PUP student webmail<input type="email" name="Email" required class="art-input mt-1 w-full rounded-xl p-3" /></label>
+                    <label class="text-xs font-semibold art-text">Section<input name="Section" required class="art-input mt-1 w-full rounded-xl p-3" /></label><label class="text-xs font-semibold art-text">Subject<input name="Subject" required class="art-input mt-1 w-full rounded-xl p-3" /></label>
+                    <button class="btn-crimson rounded-xl p-3 text-sm font-semibold">Invite beadle</button>
+                </form>
+            </section>
+            <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">Assigned beadles</h3>
+                @foreach (var beadle in Model.Beadles) { <div class="flex items-center justify-between gap-3 border-t art-border py-3"><div class="min-w-0"><strong class="block text-sm art-text truncate">@beadle.Name</strong><span class="text-xs art-text-muted">@beadle.Email · @beadle.Section</span></div><form method="post" asp-action="RemoveBeadle" data-confirm="Remove this beadle assignment?">@Html.AntiForgeryToken()<input type="hidden" name="beadleId" value="@beadle.Id"/><button class="btn-outline rounded-lg px-3 py-2 text-xs font-semibold">@beadle.ActionLabel</button></form></div> }
+            </section>
+        </div>
+    }
+</section>

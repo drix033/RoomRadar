@@ -1,0 +1,48 @@
+@model BeadleViewModels
+@{
+    ViewData["Title"] = "Beadle Dashboard";
+    ViewData["HeaderEyebrow"] = "BEADLE WORKSPACE";
+    var tabs = new[] { (Key: "schedule", Label: "Schedule"), (Key: "request", Label: "Request"), (Key: "status", Label: "Status & Handover") };
+}
+<section class="max-w-5xl mx-auto space-y-5">
+    <div><p class="text-xs font-bold uppercase tracking-widest art-text-muted">Beadle workspace · @Model.Section</p><h2 class="text-2xl sm:text-3xl font-bold art-text">Welcome, @Model.BeadleName</h2></div>
+    <nav class="flex flex-wrap gap-2" aria-label="Beadle dashboard sections">@foreach (var tab in tabs) { <a asp-action="Dashboard" asp-route-tab="@tab.Key" class="rounded-full px-4 py-2 text-sm font-semibold no-underline @(Model.ActiveTab == tab.Key ? "btn-crimson" : "btn-outline")">@tab.Label</a> }</nav>
+    @if (Model.ActiveTab == "schedule")
+    {
+        <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">@Model.Section weekly &amp; one-time classes</h3>
+            <div class="space-y-2">@foreach (var item in Model.SectionSchedules) { <article class="art-subtle rounded-xl p-3 flex flex-wrap justify-between gap-2"><div><strong class="art-text">@item.Subject</strong><div class="text-xs art-text-sec">@(item.Kind == "permanent" ? "Weekly" : "One-time") · @item.Room · @item.TimeLabel · @item.DateLabel</div><div class="text-xs art-text-muted">@item.Faculty</div></div><span class="rounded-full px-2.5 py-1 text-xs font-semibold @(item.IsPending ? "status-broken" : "status-available")">@item.StatusLabel</span></article> }</div>
+        </section>
+    }
+    else if (Model.ActiveTab == "request")
+    {
+        <section class="art-card rounded-2xl p-4 sm:p-6 space-y-5"><div><h3 class="text-lg font-bold art-text">Request a one-time room booking</h3><p class="text-xs art-text-muted">Option 1 is required. Add Option 2 as a backup if needed.</p></div>
+            <form method="post" asp-action="SubmitRequest" data-confirm="Submit room request?" data-confirm-message="Send the room request to your instructor for review?" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <fieldset class="rounded-xl border art-border p-3 sm:p-4"><legend class="px-1 text-sm font-bold art-text">Option 1 · Required</legend><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="text-xs font-semibold art-text">Date<select name="Opt1Date" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum · @day.WeekLabel</option> }</select></label>
+                    <label class="text-xs font-semibold art-text">Room<select name="Opt1Room" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code@(room.IsLocked ? " · " + room.LockLabel : "")</option> }</select></label>
+                    <label class="text-xs font-semibold art-text">Start<select name="Opt1StartMinutes" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
+                    <label class="text-xs font-semibold art-text">End<select name="Opt1EndMinutes" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
+                </div></fieldset>
+                <fieldset class="rounded-xl border art-border p-3 sm:p-4"><legend class="px-1 text-sm font-bold art-text">Option 2 · Optional backup</legend><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="text-xs font-semibold art-text">Date<select name="Opt2Date" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum · @day.WeekLabel</option> }</select></label>
+                    <label class="text-xs font-semibold art-text">Room<select name="Opt2Room" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code@(room.IsLocked ? " · " + room.LockLabel : "")</option> }</select></label>
+                    <label class="text-xs font-semibold art-text">Start<select name="Opt2StartMinutes" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
+                    <label class="text-xs font-semibold art-text">End<select name="Opt2EndMinutes" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
+                </div></fieldset>
+                <button class="btn-crimson w-full rounded-xl p-3 text-sm font-semibold">Submit request</button>
+            </form>
+        </section>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">My request status</h3>
+                @foreach (var req in Model.SubmittedRequests) { <article class="border-t art-border py-3"><div class="flex justify-between gap-2"><strong class="text-sm art-text">@req.Subject</strong><span class="rounded-full px-2.5 py-1 text-xs font-semibold @req.StatusBadgeClass">@req.StatusBadgeText</span></div><p class="text-xs art-text-sec">@req.Description</p><div class="mt-2 flex gap-1" aria-label="Approval stage"><span class="h-1.5 flex-1 rounded @(req.StageIndex >= 1 ? "bg-amber-400" : "art-elevated")"></span><span class="h-1.5 flex-1 rounded @(req.StageIndex >= 2 ? "bg-amber-400" : "art-elevated")"></span><span class="h-1.5 flex-1 rounded @(req.StageIndex >= 3 ? "bg-green-500" : "art-elevated")"></span></div></article> }
+            </section>
+            <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-1">Handover Beadle Access</h3><p class="text-xs art-text-muted mb-3">The instructor will review the transfer request.</p>
+                <form method="post" asp-action="RequestHandover" data-confirm="Request beadle handover?" class="grid grid-cols-1 gap-3">@Html.AntiForgeryToken()<label class="text-xs font-semibold art-text">Recipient PUP student webmail<input type="email" name="RecipientEmail" required class="art-input mt-1 w-full rounded-xl p-3" /></label><button class="btn-crimson rounded-xl p-3 text-sm font-semibold">Request handover</button></form>
+            </section>
+        </div>
+    }
+</section>
