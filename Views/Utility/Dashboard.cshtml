@@ -1,46 +1,197 @@
 ﻿@model UtilityViewModels
 @{
     ViewData["Title"] = "Utility Dashboard";
-    ViewData["HeaderEyebrow"] = "UTILITY ADMIN WORKSPACE";
-    var tabs = new[] { (Key: "rooms", Label: "Room Status"), (Key: "approvals", Label: "Final Approvals"), (Key: "schedules", Label: "Schedules"), (Key: "faculty", Label: "Faculty"), (Key: "audit", Label: "Audit Logs & Reset") };
+    ViewData["HeaderEyebrow"] = "UTILITY ADMIN · 5TH FLOOR FACILITIES";
+    ViewData["HeaderSubtitle"] = "Lock rooms, confirm requests, and keep the floor schedule.";
+    ViewData["HeaderTitle"] = "PUP RoomRadar";
+    var tabs = new[]
+    {
+        (Key: "rooms", Label: "Room Status"),
+        (Key: "schedules", Label: "Schedules"),
+        (Key: "approvals", Label: "Requests"),
+        (Key: "faculty", Label: "Instructors"),
+        (Key: "audit", Label: "Audit Logs")
+    };
+    var rooms = Model.FloorMap.LeftCorridorRooms.Concat(Model.FloorMap.RightCorridorRooms).ToList();
+    var selected = Model.FloorMap.SelectedRoom;
+    var scheduleFilter = Context.Request.Query["status"].ToString();
+    if (string.IsNullOrWhiteSpace(scheduleFilter)) scheduleFilter = "all";
+    var logFilter = Context.Request.Query["log"].ToString();
+    if (string.IsNullOrWhiteSpace(logFilter)) logFilter = "all";
+    var logs = Model.AuditLogs.Where(log => logFilter switch
+    {
+        "requests" => log.Contains("request", StringComparison.OrdinalIgnoreCase),
+        "rooms" => log.Contains("room", StringComparison.OrdinalIgnoreCase) || log.Contains("unusable", StringComparison.OrdinalIgnoreCase) || log.Contains("broken", StringComparison.OrdinalIgnoreCase),
+        "schedule" => log.Contains("schedule", StringComparison.OrdinalIgnoreCase),
+        "accounts" => log.Contains("invite", StringComparison.OrdinalIgnoreCase) || log.Contains("faculty", StringComparison.OrdinalIgnoreCase),
+        _ => true
+    }).ToList();
 }
-<section class="max-w-6xl mx-auto space-y-5">
-    <div><p class="text-xs font-bold uppercase tracking-widest art-text-muted">Facilities workspace</p><h2 class="text-2xl sm:text-3xl font-bold art-text">Utility Dashboard</h2></div>
-    <nav class="flex flex-wrap gap-2" aria-label="Utility dashboard sections">@foreach (var tab in tabs) { <a asp-action="Dashboard" asp-route-tab="@tab.Key" class="rounded-full px-4 py-2 text-sm font-semibold no-underline @(Model.ActiveTab == tab.Key ? "btn-crimson" : "btn-outline")">@tab.Label</a> }</nav>
+<section class="max-w-6xl mx-auto space-y-4">
+    <nav class="art-card rounded-full p-1 inline-flex flex-wrap items-center gap-1" aria-label="Utility dashboard sections">
+        @foreach (var tab in tabs)
+        {
+            <a asp-action="Dashboard" asp-route-tab="@tab.Key" class="workspace-tab px-3.5 py-1.5 rounded-full text-xs font-semibold no-underline inline-flex items-center gap-1.5 @(Model.ActiveTab == tab.Key ? "btn-crimson" : "art-text-sec")">
+                @if (tab.Key == "rooms")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
+                }
+                else if (tab.Key == "schedules")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                }
+                else if (tab.Key == "approvals")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                }
+                else if (tab.Key == "faculty")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+                }
+                else
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                }
+                <span>@tab.Label</span>
+                @if (tab.Key == "approvals" && Model.FinalApprovals.Count > 0)
+                {
+                    <span class="tab-count @(Model.ActiveTab == tab.Key ? "is-on" : "btn-crimson")">@Model.FinalApprovals.Count</span>
+                }
+            </a>
+        }
+    </nav>
+
     @if (Model.ActiveTab == "rooms")
     {
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            @foreach (var room in Model.Rooms)
-            {
-                <article class="art-card rounded-2xl p-5 min-h-56"><div class="flex items-center justify-between"><h3 class="text-xl font-bold art-text">@room.Code</h3><span class="rounded-full px-3 py-1 text-xs font-semibold @(room.Status == "Available" ? "status-available" : "status-inuse")">@room.Status</span></div>
-                    @if (!string.IsNullOrWhiteSpace(room.Note)) { <p class="text-xs art-text-muted">@room.Note</p> }
-                    <form method="post" asp-action="SetRoomStatus" data-confirm="Mark this room broken?" class="mt-3 space-y-2">@Html.AntiForgeryToken()<input type="hidden" name="Room" value="@room.Code"/><input type="hidden" name="Status" value="broken"/><label class="block text-xs font-semibold art-text">Reason<input name="Reason" required maxlength="240" class="art-input mt-1 w-full rounded-lg p-2" placeholder="Describe the issue"/></label><button class="btn-outline w-full rounded-lg p-2 text-xs font-semibold">Mark Broken</button></form>
-                    <form method="post" asp-action="SetRoomStatus" data-confirm="Mark this room unusable?" class="mt-2 space-y-2">@Html.AntiForgeryToken()<input type="hidden" name="Room" value="@room.Code"/><input type="hidden" name="Status" value="unusable"/><label class="block text-xs font-semibold art-text">Reason<input name="Reason" required maxlength="240" class="art-input mt-1 w-full rounded-lg p-2" placeholder="Describe the issue"/></label><button class="btn-outline w-full rounded-lg p-2 text-xs font-semibold">Mark Unusable</button></form>
-                    @if (room.Status != "Available") { <form method="post" asp-action="SetRoomStatus" data-confirm="Release room maintenance lock?" class="mt-2 space-y-2">@Html.AntiForgeryToken()<input type="hidden" name="Room" value="@room.Code"/><input type="hidden" name="Status" value="none"/><label class="block text-xs font-semibold art-text">Reason<input name="Reason" required maxlength="240" class="art-input mt-1 w-full rounded-lg p-2" placeholder="Describe the completed repair"/></label><button class="btn-crimson w-full rounded-lg p-2 text-xs font-semibold">Release Lock</button></form> }
-                </article>
-            }
-        </section>
-    }
-    else if (Model.ActiveTab == "approvals")
-    {
-        <section class="space-y-3"><h3 class="text-lg font-bold art-text">Stage 2 Â· Final approvals</h3>@if (Model.FinalApprovals.Count == 0) { <div class="art-card rounded-2xl p-5 text-sm art-text-sec">No requests are awaiting final approval.</div> }
-            @foreach (var req in Model.FinalApprovals) { <article class="art-card rounded-2xl p-4"><strong class="art-text">@req.Section Â· @req.Subject</strong><p class="text-sm art-text-sec">@req.Description</p><div class="flex gap-2"><form method="post" asp-action="FinalizeRequest" data-confirm="Approve final room request?">@Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@req.Id"/><input type="hidden" name="approve" value="true"/><button class="btn-crimson rounded-lg px-4 py-2 text-xs font-semibold">Approve</button></form><form method="post" asp-action="FinalizeRequest" data-confirm="Decline final room request?">@Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@req.Id"/><input type="hidden" name="approve" value="false"/><button class="btn-outline rounded-lg px-4 py-2 text-xs font-semibold">Decline</button></form></div></article> }
-        </section>
+        <div class="schedule-split">
+            <partial name="_StudentFloorMap" model="Model.FloorMap" />
+            <aside class="art-card rounded-2xl p-4 space-y-3">
+                <div class="text-[10px] font-bold uppercase tracking-[0.12em] art-text-muted">Facilities control</div>
+                <h2 class="text-base font-bold art-text">@selected.DisplayCode · @selected.StatusLabel</h2>
+                <p class="text-xs art-text-sec">@selected.Spec</p>
+                @if (!string.IsNullOrWhiteSpace(selected.Tag))
+                {
+                    <p class="text-xs art-text-muted">Current note: @selected.Tag</p>
+                }
+                <form method="post" asp-action="SetRoomStatus" class="space-y-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Room" value="@selected.DisplayCode" />
+                    <label class="block text-xs font-bold art-text">Maintenance reason *
+                        <textarea name="Reason" required maxlength="240" rows="3" class="art-input mt-1 w-full rounded-xl p-2 text-xs font-medium" placeholder="Required when marking a room Broken or Unusable."></textarea>
+                    </label>
+                    <button name="Status" value="broken" class="btn-outline w-full rounded-full py-2 text-xs font-semibold" type="submit" formmethod="post">Mark @selected.DisplayCode as Broken</button>
+                    <button name="Status" value="unusable" class="btn-outline w-full rounded-full py-2 text-xs font-semibold" type="submit">Mark @selected.DisplayCode as Unusable</button>
+                </form>
+                @if (selected.Status is "broken" or "unusable")
+                {
+                    <form method="post" asp-action="SetRoomStatus" data-confirm="Release this maintenance lock?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Room" value="@selected.DisplayCode" />
+                        <input type="hidden" name="Status" value="none" />
+                        <input type="hidden" name="Reason" value="Released from facilities control." />
+                        <button class="btn-crimson w-full rounded-full py-2 text-xs font-semibold" type="submit">Mark available</button>
+                    </form>
+                }
+            </aside>
+        </div>
     }
     else if (Model.ActiveTab == "schedules")
     {
-        <section class="art-card rounded-2xl p-4 sm:p-6 space-y-4"><h3 class="text-lg font-bold art-text">Admin floor schedule override</h3><form method="post" asp-action="AddSchedule" data-confirm="Add this floor schedule?" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            @Html.AntiForgeryToken()<label class="text-xs font-semibold art-text">Room<select name="Room" class="art-input mt-1 w-full rounded-xl p-3">@foreach (var room in Model.RoomCodes) { <option value="@room">@room</option> }</select></label><label class="text-xs font-semibold art-text">Recurrence<select name="ScheduleType" class="art-input mt-1 w-full rounded-xl p-3"><option value="permanent">Weekly</option><option value="onetime">One-time</option></select></label>
-            <label class="text-xs font-semibold art-text">Start<select name="StartMinutes" class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label><label class="text-xs font-semibold art-text">End<select name="EndMinutes" class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
-            <label class="text-xs font-semibold art-text">Section<input name="Section" required class="art-input mt-1 w-full rounded-xl p-3"/></label><label class="text-xs font-semibold art-text">Subject<input name="Subject" required class="art-input mt-1 w-full rounded-xl p-3"/></label><label class="text-xs font-semibold art-text">Professor<input name="Professor" required class="art-input mt-1 w-full rounded-xl p-3"/></label><button class="btn-crimson rounded-xl p-3 text-sm font-semibold sm:col-span-2">Add floor schedule</button>
-        </form><h4 class="font-bold art-text pt-3">Current floor schedule</h4><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">@foreach (var slot in Model.Schedules) { <div class="art-subtle rounded-xl p-3 text-xs"><strong class="art-text">@slot.Room Â· @slot.TimeLabel</strong><div class="art-text-sec">@slot.Section Â· @slot.Subject</div><div class="art-text-muted">@slot.Faculty</div></div> }</div></section>
+        <div class="board-fill">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold art-text">Floor schedules · 7:30 AM–9:00 PM</h2>
+            <div class="art-card rounded-full p-1 inline-flex gap-1 text-xs font-semibold">
+                @foreach (var chip in new[] { ("all", "All rooms"), ("available", "Available"), ("inuse", "In use"), ("maintenance", "Maintenance") })
+                {
+                    <a asp-action="Dashboard" asp-route-tab="schedules" asp-route-status="@chip.Item1" class="px-3 py-1 rounded-full no-underline @(scheduleFilter == chip.Item1 ? "btn-crimson" : "art-text-sec")">@chip.Item2</a>
+                }
+            </div>
+        </div>
+        <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.Schedules, Rooms = rooms, StatusFilter = scheduleFilter })" />
+        </div>
+    }
+    else if (Model.ActiveTab == "approvals")
+    {
+        <h2 class="text-sm font-bold art-text">Instructor-Approved Room Requests (@Model.FinalApprovals.Count)</h2>
+        @if (Model.FinalApprovals.Count == 0)
+        {
+            <div class="art-card rounded-2xl p-5 text-sm art-text-sec">No requests are waiting for facilities confirmation.</div>
+        }
+        @foreach (var req in Model.FinalApprovals)
+        {
+            <article class="art-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold status-info">Prof approved</span>
+                    <span class="text-[11px] art-text-muted">@req.CreatedAt</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold art-text">@req.Description</h3>
+                    <p class="text-xs art-text-sec">@req.Section · @req.Subject (@req.RequesterName)</p>
+                </div>
+                <div class="flex justify-end gap-2 border-t art-border pt-3">
+                    <form method="post" asp-action="FinalizeRequest" data-confirm="Decline this room request?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="requestId" value="@req.Id" />
+                        <input type="hidden" name="approve" value="false" />
+                        <button class="btn-decline rounded-full px-4 py-1.5 text-xs font-semibold" type="submit">Decline</button>
+                    </form>
+                    <form method="post" asp-action="FinalizeRequest" data-confirm="Confirm and release this room?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="requestId" value="@req.Id" />
+                        <input type="hidden" name="approve" value="true" />
+                        <button class="btn-approve rounded-full px-4 py-1.5 text-xs font-semibold" type="submit">Confirm &amp; Release</button>
+                    </form>
+                </div>
+            </article>
+        }
     }
     else if (Model.ActiveTab == "faculty")
     {
-        <section class="art-card rounded-2xl p-4 sm:p-6"><h3 class="text-lg font-bold art-text">Invite Instructor</h3><p class="text-xs art-text-muted mb-3">Use the instructorâ€™s PUP faculty webmail.</p><form method="post" asp-action="InviteFaculty" data-confirm="Send instructor invitation?" class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">@Html.AntiForgeryToken()<label class="text-xs font-semibold art-text">FacultyEmail<input type="email" name="FacultyEmail" required class="art-input mt-1 w-full rounded-xl p-3"/></label><button class="btn-crimson self-end rounded-xl p-3 text-sm font-semibold">Invite Instructor</button></form><ul class="mt-4 space-y-2 text-xs art-text-sec">@foreach (var invite in Model.FacultyInvites) { <li class="art-subtle rounded-lg p-3 break-all">@invite</li> }</ul></section>
+        <div class="schedule-split">
+            <section class="art-card rounded-2xl p-4 sm:p-5">
+                <h2 class="text-sm font-bold art-text mb-3">Authorized Faculty Instructors (@Model.FacultyInvites.Count)</h2>
+                @if (Model.FacultyInvites.Count == 0)
+                {
+                    <p class="text-sm art-text-sec">Invited faculty appear here after you send an invite.</p>
+                }
+                @foreach (var invite in Model.FacultyInvites)
+                {
+                    <div class="flex items-center justify-between gap-3 border-t art-border py-3">
+                        <div class="min-w-0">
+                            <strong class="block text-sm art-text truncate">@invite</strong>
+                            <span class="text-xs art-text-muted">Invite sent this session</span>
+                        </div>
+                        <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold status-broken">Invite pending</span>
+                    </div>
+                }
+            </section>
+            <section class="art-card rounded-2xl p-4 space-y-3">
+                <h2 class="text-sm font-bold art-text">Invite Faculty Instructor</h2>
+                <form method="post" asp-action="InviteFaculty" data-confirm="Send instructor invitation?" class="space-y-2">
+                    @Html.AntiForgeryToken()
+                    <input type="email" name="FacultyEmail" required placeholder="faculty@pup.edu.ph" class="art-input w-full rounded-xl p-2.5 text-xs" />
+                    <button class="btn-crimson w-full rounded-full py-2.5 text-sm font-semibold" type="submit">Send Faculty Invite</button>
+                </form>
+            </section>
+        </div>
     }
     else
     {
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4"><div class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">Audit log</h3>@if (Model.AuditLogs.Count == 0) { <p class="text-sm art-text-muted">No actions recorded in this session.</p> }<ul class="space-y-2 text-xs art-text-sec">@foreach (var log in Model.AuditLogs) { <li class="border-t art-border pt-2">@log</li> }</ul></div><div class="art-card rounded-2xl border-2 border-red-400/60 p-4 sm:p-5"><p class="text-xs font-bold uppercase tracking-wider text-red-700">Dangerous Action</p><h3 class="text-lg font-bold art-text">Reset Semester</h3><p class="text-xs art-text-sec">Remove schedules and room requests and clear maintenance locks.</p><form method="post" action="/Utility/ResetSemester" data-confirm="Reset semester data?" data-confirm-danger="true" data-confirm-message="This clears all schedules and requests and releases all room locks. This action cannot be undone.">@Html.AntiForgeryToken()<button class="mt-3 rounded-xl bg-red-700 px-4 py-3 text-sm font-bold text-white">Reset Semester</button></form></div></section>
+        <div class="art-card rounded-full p-1 inline-flex flex-wrap gap-1 text-xs font-semibold">
+            @foreach (var chip in new[] { ("all", "All"), ("requests", "Requests"), ("rooms", "Room status"), ("schedule", "Schedule"), ("accounts", "Accounts") })
+            {
+                <a asp-action="Dashboard" asp-route-tab="audit" asp-route-log="@chip.Item1" class="px-3 py-1 rounded-full no-underline @(logFilter == chip.Item1 ? "btn-crimson" : "art-text-sec")">@chip.Item2</a>
+            }
+        </div>
+        <section class="art-card rounded-2xl divide-y" style="border-color:var(--art-border)">
+            @if (logs.Count == 0)
+            {
+                <p class="p-4 text-sm art-text-muted">No actions recorded in this session.</p>
+            }
+            @foreach (var log in logs)
+            {
+                <div class="px-4 py-3 text-sm art-text">@log</div>
+            }
+        </section>
     }
 </section>

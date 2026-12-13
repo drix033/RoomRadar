@@ -5,7 +5,8 @@ public class StudentFloorMapViewModel
     public string SelectedDay { get; set; } = "Fri";
     public string SelectedDayFullName { get; set; } = "Friday";
     public string ActiveFilter { get; set; } = "all";
-    public string SnapshotTimeLabel { get; set; } = "3:12 PM";
+    public string SnapshotTimeLabel { get; set; } = "3:12:00 PM";
+    public bool IsLiveDay { get; set; }
 
     public int AvailableCount { get; set; }
     public int InUseCount { get; set; }
@@ -25,6 +26,9 @@ public class RoomTileViewModel
     /// </summary>
     public string Status { get; set; } = "available";
     public string StatusLabel { get; set; } = "Available";
+    public string DisplayCode { get; set; } = string.Empty;
+    public string Spec { get; set; } = string.Empty;
+    public string Tag { get; set; } = string.Empty;
     public string ShortSubtitle { get; set; } = string.Empty;
     public string? UntilLabel { get; set; }
     public string DetailNote { get; set; } = string.Empty;
@@ -35,6 +39,7 @@ public class RoomTileViewModel
     public bool IsDimmed { get; set; }
 
     public ActiveClassViewModel? CurrentClass { get; set; }
+    public ActiveClassViewModel? UpcomingClass { get; set; }
     public IReadOnlyList<RoomScheduleItemViewModel> PendingRequests { get; set; } = Array.Empty<RoomScheduleItemViewModel>();
     public IReadOnlyList<RoomScheduleItemViewModel> Schedule { get; set; } = Array.Empty<RoomScheduleItemViewModel>();
 }

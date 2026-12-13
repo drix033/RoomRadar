@@ -11,14 +11,15 @@ public sealed class UtilityController : Controller
     private static readonly List<string> FacultyInvites = new();
 
     [HttpGet]
-    public IActionResult Dashboard(string? tab = null)
+    public IActionResult Dashboard(string? tab = null, string? room = null, string? filter = null, string? day = null)
     {
         if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
-        var floor = PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, "schedules", "all", null, null, null);
+        var floor = PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, "schedules", filter, room, null, null);
         return View(new UtilityViewModels
         {
             ActiveTab = NormalizeTab(tab),
+            FloorMap = PlaceholderFloorData.BuildStudentFloorMap(room, filter, day ?? "Fri", staff.DisplayName),
             Rooms = PlaceholderFloorData.GetUtilityRooms(),
             FinalApprovals = PlaceholderFloorData.GetFinalApprovalRequests(),
             Schedules = floor.FloorSchedules,

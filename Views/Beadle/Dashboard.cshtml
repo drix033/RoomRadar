@@ -1,48 +1,146 @@
+@using System.Globalization
 @model BeadleViewModels
 @{
     ViewData["Title"] = "Beadle Dashboard";
-    ViewData["HeaderEyebrow"] = "BEADLE WORKSPACE";
-    var tabs = new[] { (Key: "schedule", Label: "Schedule"), (Key: "request", Label: "Request"), (Key: "status", Label: "Status & Handover") };
+    ViewData["HeaderEyebrow"] = $"CLASS BEADLE · {Model.Section}";
+    ViewData["HeaderSubtitle"] = "Request a classroom and follow your section bookings.";
+    ViewData["HeaderTitle"] = "PUP RoomRadar";
+    var tabs = new[] { (Key: "schedule", Label: "Schedule & Request"), (Key: "requests", Label: "My Requests"), (Key: "handover", Label: "Handover") };
+    var today = DateTime.Today;
+    var monthStart = new DateTime(today.Year, today.Month, 1);
+    var leading = (int)monthStart.DayOfWeek;
+    var daysInMonth = DateTime.DaysInMonth(today.Year, today.Month);
 }
-<section class="max-w-5xl mx-auto space-y-5">
-    <div><p class="text-xs font-bold uppercase tracking-widest art-text-muted">Beadle workspace · @Model.Section</p><h2 class="text-2xl sm:text-3xl font-bold art-text">Welcome, @Model.BeadleName</h2></div>
-    <nav class="flex flex-wrap gap-2" aria-label="Beadle dashboard sections">@foreach (var tab in tabs) { <a asp-action="Dashboard" asp-route-tab="@tab.Key" class="rounded-full px-4 py-2 text-sm font-semibold no-underline @(Model.ActiveTab == tab.Key ? "btn-crimson" : "btn-outline")">@tab.Label</a> }</nav>
+<section class="max-w-6xl mx-auto space-y-4">
+    <nav class="art-card rounded-full p-1 inline-flex flex-wrap items-center gap-1" aria-label="Beadle dashboard sections">
+        @foreach (var tab in tabs)
+        {
+            <a asp-action="Dashboard" asp-route-tab="@tab.Key" class="workspace-tab px-3.5 py-1.5 rounded-full text-xs font-semibold no-underline inline-flex items-center gap-1.5 @(Model.ActiveTab == tab.Key ? "btn-crimson" : "art-text-sec")">
+                @if (tab.Key == "schedule")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                }
+                else if (tab.Key == "requests")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                }
+                else
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                }
+                <span>@tab.Label</span>
+                @if (tab.Key == "requests" && Model.PendingRequestCount > 0)
+                {
+                    <span class="tab-count @(Model.ActiveTab == tab.Key ? "is-on" : "btn-crimson")">@Model.PendingRequestCount</span>
+                }
+            </a>
+        }
+    </nav>
+
     @if (Model.ActiveTab == "schedule")
     {
-        <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">@Model.Section weekly &amp; one-time classes</h3>
-            <div class="space-y-2">@foreach (var item in Model.SectionSchedules) { <article class="art-subtle rounded-xl p-3 flex flex-wrap justify-between gap-2"><div><strong class="art-text">@item.Subject</strong><div class="text-xs art-text-sec">@(item.Kind == "permanent" ? "Weekly" : "One-time") · @item.Room · @item.TimeLabel · @item.DateLabel</div><div class="text-xs art-text-muted">@item.Faculty</div></div><span class="rounded-full px-2.5 py-1 text-xs font-semibold @(item.IsPending ? "status-broken" : "status-available")">@item.StatusLabel</span></article> }</div>
-        </section>
+        <div class="schedule-split">
+            <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.FloorSchedules })" />
+            <aside class="art-card rounded-2xl p-4 space-y-3">
+                <h2 class="text-sm font-bold art-text">Request Classroom</h2>
+                <form method="post" asp-action="SubmitRequest" data-confirm="Submit room request?" data-confirm-message="Send the room request to your instructor for review?" class="space-y-3">
+                    @Html.AntiForgeryToken()
+                    <div class="grid grid-cols-2 gap-1 text-xs font-semibold">
+                        <span class="rounded-full px-2 py-1 text-center btn-crimson">Option 1 (Required)</span>
+                        <span class="rounded-full px-2 py-1 text-center art-text-muted">Option 2 (Backup)</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold art-text mb-2">
+                            <span>@today.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
+                        </div>
+                        <div class="cal-grid cal-weekdays text-[10px] font-bold art-text-muted mb-1">
+                            @foreach (var name in new[] { "S", "M", "T", "W", "T", "F", "S" }) { <span>@name</span> }
+                        </div>
+                        <div class="cal-grid">
+                            @for (var blank = 0; blank < leading; blank++) { <span></span> }
+                            @for (var day = 1; day <= daysInMonth; day++)
+                            {
+                                var date = new DateTime(today.Year, today.Month, day);
+                                var key = date.ToString("ddd, MMM d", CultureInfo.InvariantCulture);
+                                var choice = Model.DateChoices.FirstOrDefault(item => item.Key == key);
+                                if (choice is null || date.DayOfWeek == DayOfWeek.Sunday)
+                                {
+                                    <span class="@(date.Date == today.Date ? "btn-crimson" : "")">@day</span>
+                                }
+                                else
+                                {
+                                    <button type="button" data-pick-date="@choice.Key" class="@(date.Date == today.Date ? "is-picked" : "")">@day</button>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="text-[10px] font-bold uppercase art-text-muted">Room
+                            <select name="Opt1Room" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                @foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code</option> }
+                            </select>
+                        </label>
+                        <label class="text-[10px] font-bold uppercase art-text-muted">Start
+                            <select name="Opt1StartMinutes" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }
+                            </select>
+                        </label>
+                        <label class="text-[10px] font-bold uppercase art-text-muted">End
+                            <select name="Opt1EndMinutes" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }
+                            </select>
+                        </label>
+                    </div>
+                    <label class="block text-[10px] font-bold uppercase art-text-muted">Date
+                        <select name="Opt1Date" data-date-target required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                            @foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum</option> }
+                        </select>
+                    </label>
+                    <p class="text-[11px] art-text-muted">Opt 2 is optional. Leave the backup blank if you only need one room.</p>
+                    <details class="text-xs">
+                        <summary class="cursor-pointer font-semibold art-text">Add Option 2 backup</summary>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <select name="Opt2Date" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.Key</option> }</select>
+                            <select name="Opt2Room" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code</option> }</select>
+                            <select name="Opt2StartMinutes" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select>
+                            <select name="Opt2EndMinutes" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select>
+                        </div>
+                    </details>
+                    <button class="btn-crimson w-full rounded-full py-2.5 text-sm font-semibold" type="submit">Submit Room Request</button>
+                </form>
+            </aside>
+        </div>
     }
-    else if (Model.ActiveTab == "request")
+    else if (Model.ActiveTab == "requests")
     {
-        <section class="art-card rounded-2xl p-4 sm:p-6 space-y-5"><div><h3 class="text-lg font-bold art-text">Request a one-time room booking</h3><p class="text-xs art-text-muted">Option 1 is required. Add Option 2 as a backup if needed.</p></div>
-            <form method="post" asp-action="SubmitRequest" data-confirm="Submit room request?" data-confirm-message="Send the room request to your instructor for review?" class="space-y-4">
-                @Html.AntiForgeryToken()
-                <fieldset class="rounded-xl border art-border p-3 sm:p-4"><legend class="px-1 text-sm font-bold art-text">Option 1 · Required</legend><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="text-xs font-semibold art-text">Date<select name="Opt1Date" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum · @day.WeekLabel</option> }</select></label>
-                    <label class="text-xs font-semibold art-text">Room<select name="Opt1Room" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code@(room.IsLocked ? " · " + room.LockLabel : "")</option> }</select></label>
-                    <label class="text-xs font-semibold art-text">Start<select name="Opt1StartMinutes" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
-                    <label class="text-xs font-semibold art-text">End<select name="Opt1EndMinutes" required class="art-input mt-1 w-full rounded-xl p-3">@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
-                </div></fieldset>
-                <fieldset class="rounded-xl border art-border p-3 sm:p-4"><legend class="px-1 text-sm font-bold art-text">Option 2 · Optional backup</legend><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="text-xs font-semibold art-text">Date<select name="Opt2Date" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum · @day.WeekLabel</option> }</select></label>
-                    <label class="text-xs font-semibold art-text">Room<select name="Opt2Room" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code@(room.IsLocked ? " · " + room.LockLabel : "")</option> }</select></label>
-                    <label class="text-xs font-semibold art-text">Start<select name="Opt2StartMinutes" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
-                    <label class="text-xs font-semibold art-text">End<select name="Opt2EndMinutes" class="art-input mt-1 w-full rounded-xl p-3"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select></label>
-                </div></fieldset>
-                <button class="btn-crimson w-full rounded-xl p-3 text-sm font-semibold">Submit request</button>
-            </form>
-        </section>
+        <h2 class="text-sm font-bold art-text">@Model.Section Requests (@Model.SubmittedRequests.Count)</h2>
+        @if (Model.SubmittedRequests.Count == 0)
+        {
+            <div class="art-card rounded-2xl p-5 text-sm art-text-sec">You have not submitted a request yet.</div>
+        }
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            @foreach (var req in Model.SubmittedRequests)
+            {
+                <article class="art-card rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold @req.StatusBadgeClass">@req.StatusBadgeText</span>
+                    </div>
+                    <h3 class="text-sm font-bold art-text">@req.Description</h3>
+                    <p class="text-xs art-text-sec">@req.Section · @req.Subject</p>
+                </article>
+            }
+        </div>
     }
     else
     {
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-3">My request status</h3>
-                @foreach (var req in Model.SubmittedRequests) { <article class="border-t art-border py-3"><div class="flex justify-between gap-2"><strong class="text-sm art-text">@req.Subject</strong><span class="rounded-full px-2.5 py-1 text-xs font-semibold @req.StatusBadgeClass">@req.StatusBadgeText</span></div><p class="text-xs art-text-sec">@req.Description</p><div class="mt-2 flex gap-1" aria-label="Approval stage"><span class="h-1.5 flex-1 rounded @(req.StageIndex >= 1 ? "bg-amber-400" : "art-elevated")"></span><span class="h-1.5 flex-1 rounded @(req.StageIndex >= 2 ? "bg-amber-400" : "art-elevated")"></span><span class="h-1.5 flex-1 rounded @(req.StageIndex >= 3 ? "bg-green-500" : "art-elevated")"></span></div></article> }
-            </section>
-            <section class="art-card rounded-2xl p-4 sm:p-5"><h3 class="text-lg font-bold art-text mb-1">Handover Beadle Access</h3><p class="text-xs art-text-muted mb-3">The instructor will review the transfer request.</p>
-                <form method="post" asp-action="RequestHandover" data-confirm="Request beadle handover?" class="grid grid-cols-1 gap-3">@Html.AntiForgeryToken()<label class="text-xs font-semibold art-text">Recipient PUP student webmail<input type="email" name="RecipientEmail" required class="art-input mt-1 w-full rounded-xl p-3" /></label><button class="btn-crimson rounded-xl p-3 text-sm font-semibold">Request handover</button></form>
-            </section>
-        </div>
+        <section class="art-card rounded-3xl max-w-md mx-auto p-6 space-y-3">
+            <h2 class="text-base font-bold art-text">Transfer Section Beadle Role</h2>
+            <p class="text-xs art-text-sec">Transfer @Model.Section room booking privileges to another classmate’s official PUP webmail. Requires instructor approval.</p>
+            <form method="post" asp-action="RequestHandover" data-confirm="Request beadle handover?" class="space-y-3">
+                @Html.AntiForgeryToken()
+                <input type="email" name="RecipientEmail" required placeholder="classmate@iskolarngbayan.pup.edu.ph" class="art-input w-full rounded-xl p-3 text-sm" />
+                <button class="btn-crimson w-full rounded-full py-3 text-sm font-semibold" type="submit">Request Beadle Handover</button>
+            </form>
+        </section>
     }
 </section>

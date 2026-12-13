@@ -13,6 +13,7 @@ public static class SeedData
     {
         if (await db.Rooms.AnyAsync(cancellationToken))
         {
+            await EnsureDesignFloorRoomsAsync(db, cancellationToken);
             return;
         }
 
@@ -111,5 +112,87 @@ public static class SeedData
 
         db.Schedules.AddRange(schedules);
         await db.SaveChangesAsync(cancellationToken);
+        await EnsureDesignFloorRoomsAsync(db, cancellationToken);
+    }
+
+    /// <summary>
+    /// The public blueprint draws S511, S510, and S508 across the north row.
+    /// Existing databases already contain S501–S506, so those three rooms are added when missing.
+    /// </summary>
+    private static async Task EnsureDesignFloorRoomsAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        var s508 = await EnsureRoomAsync(db, "SW5-508", "Maintenance Lock", 40, RoomMaintenanceStatus.Unusable, cancellationToken);
+        var s510 = await EnsureRoomAsync(db, "SW5-510", "Projector & Whiteboard", 45, RoomMaintenanceStatus.Operational, cancellationToken);
+        var s511 = await EnsureRoomAsync(db, "SW5-511", "Incomplete Equipment", 40, RoomMaintenanceStatus.Operational, cancellationToken);
+
+        if (!await db.Schedules.AnyAsync(schedule => schedule.RoomId == s510.Id, cancellationToken))
+        {
+            db.Schedules.AddRange(
+                new Schedule
+                {
+                    RoomId = s510.Id,
+                    Subject = "Information Assurance",
+                    Professor = "Prof. K. Lim",
+                    YearSection = "BSIT32N",
+                    DayOfWeek = DayOfWeek.Friday,
+                    StartTime = new TimeOnly(16, 0),
+                    EndTime = new TimeOnly(18, 0)
+                },
+                new Schedule
+                {
+                    RoomId = s510.Id,
+                    Subject = "Information Assurance",
+                    Professor = "Prof. K. Lim",
+                    YearSection = "BSIT32N",
+                    DayOfWeek = DayOfWeek.Friday,
+                    StartTime = new TimeOnly(19, 0),
+                    EndTime = new TimeOnly(21, 0)
+                });
+        }
+
+        if (!await db.Schedules.AnyAsync(schedule => schedule.RoomId == s511.Id, cancellationToken))
+        {
+            db.Schedules.Add(new Schedule
+            {
+                RoomId = s511.Id,
+                Subject = "Software Engineering",
+                Professor = "Prof. J. Navarro",
+                YearSection = "BSCS41N",
+                DayOfWeek = DayOfWeek.Friday,
+                StartTime = new TimeOnly(13, 0),
+                EndTime = new TimeOnly(16, 0)
+            });
+        }
+
+        if (db.ChangeTracker.HasChanges())
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private static async Task<Room> EnsureRoomAsync(
+        AppDbContext db,
+        string code,
+        string name,
+        int capacity,
+        RoomMaintenanceStatus status,
+        CancellationToken cancellationToken)
+    {
+        var room = await db.Rooms.FirstOrDefaultAsync(candidate => candidate.Code == code, cancellationToken);
+        if (room is not null)
+        {
+            return room;
+        }
+
+        room = new Room
+        {
+            Code = code,
+            Name = name,
+            Capacity = capacity,
+            MaintenanceStatus = status
+        };
+        db.Rooms.Add(room);
+        await db.SaveChangesAsync(cancellationToken);
+        return room;
     }
 }

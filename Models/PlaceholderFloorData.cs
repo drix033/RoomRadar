@@ -1,3 +1,4 @@
+using System.Globalization;
 using Room_Radar_App.Models.ViewModels;
 
 namespace Room_Radar_App.Models;
@@ -9,9 +10,11 @@ namespace Room_Radar_App.Models;
 public static class PlaceholderFloorData
 {
     private static readonly object SyncRoot = new();
-    public static readonly string[] RoomCodes = ["S501", "S502", "S503", "S504", "S505", "S506"];
+    private static readonly TimeZoneInfo ManilaTimeZone = ResolveManilaTimeZone();
+    private static bool sampleDatesAligned;
+    public static readonly string[] RoomCodes = ["S501", "S502", "S503", "S504", "S508", "S510", "S511"];
     private static readonly string[] LeftCodes = ["S501", "S502", "S503"];
-    private static readonly string[] RightCodes = ["S504", "S505", "S506"];
+    private static readonly string[] RightCodes = ["S504", "S508", "S510", "S511"];
 
     private sealed class RoomMaintRecord
     {
@@ -77,8 +80,9 @@ public static class PlaceholderFloorData
         ["S502"] = new() { Code = "S502", MaintenanceStatus = "none", MaintenanceNote = "" },
         ["S503"] = new() { Code = "S503", MaintenanceStatus = "none", MaintenanceNote = "" },
         ["S504"] = new() { Code = "S504", MaintenanceStatus = "none", MaintenanceNote = "" },
-        ["S505"] = new() { Code = "S505", MaintenanceStatus = "none", MaintenanceNote = "" },
-        ["S506"] = new() { Code = "S506", MaintenanceStatus = "broken", MaintenanceNote = "Broken (water leak & projector fault)." }
+        ["S508"] = new() { Code = "S508", MaintenanceStatus = "unusable", MaintenanceNote = "Marked unusable." },
+        ["S510"] = new() { Code = "S510", MaintenanceStatus = "none", MaintenanceNote = "" },
+        ["S511"] = new() { Code = "S511", MaintenanceStatus = "none", MaintenanceNote = "" }
     };
 
     private static readonly List<ScheduleRecord> Schedules =
@@ -88,7 +92,7 @@ public static class PlaceholderFloorData
         new() { Id = "sch-3", Room = "S501", StartCol = 20, SpanCols = 4, StartMin = 1020, EndMin = 1140, StartTimeLabel = "5:00 PM", EndTimeLabel = "7:00 PM", TimeLabel = "5:00–7:00 PM", Section = "BSIT41N", Subject = "Capstone Project 2", Faculty = "Prof. R. Diaz", Kind = "permanent" },
 
         new() { Id = "sch-4", Room = "S502", StartCol = 2, SpanCols = 4, StartMin = 480, EndMin = 600, StartTimeLabel = "8:00 AM", EndTimeLabel = "10:00 AM", TimeLabel = "8:00 AM–10:00 AM", Section = "BSCS12N", Subject = "Discrete Structures", Faculty = "Prof. A. Torres", Kind = "permanent" },
-        new() { Id = "sch-5", Room = "S502", StartCol = 14, SpanCols = 4, StartMin = 840, EndMin = 960, StartTimeLabel = "2:00 PM", EndTimeLabel = "4:00 PM", TimeLabel = "2:00–4:00 PM", Section = "BSCS21N", Subject = "Algorithms", Faculty = "Prof. P. Garcia", Kind = "onetime", IsPending = true, Badge = "Awaiting Prof", DateLabel = "Fri, Dec 4" },
+        new() { Id = "sch-5", Room = "S502", StartCol = 14, SpanCols = 4, StartMin = 840, EndMin = 960, StartTimeLabel = "2:00 PM", EndTimeLabel = "4:00 PM", TimeLabel = "2:00–4:00 PM", Section = "BSCS21N", Subject = "Algorithms", Faculty = "Prof. P. Garcia", Kind = "onetime", IsPending = true, Badge = "Pending", DateLabel = "Fri, Dec 4" },
         new() { Id = "sch-6", Room = "S502", StartCol = 22, SpanCols = 4, StartMin = 1080, EndMin = 1200, StartTimeLabel = "6:00 PM", EndTimeLabel = "8:00 PM", TimeLabel = "6:00–8:00 PM", Section = "BSIT31D", Subject = "Web Development", Faculty = "Prof. D. Reyes", Kind = "onetime", DateLabel = "Fri, Dec 4" },
 
         new() { Id = "sch-7", Room = "S503", StartCol = 4, SpanCols = 6, StartMin = 540, EndMin = 720, StartTimeLabel = "9:00 AM", EndTimeLabel = "12:00 PM", TimeLabel = "9:00 AM–12:00 PM", Section = "BSIT12N", Subject = "Introduction to Computing", Faculty = "Prof. C. Mendoza", Kind = "permanent" },
@@ -96,10 +100,10 @@ public static class PlaceholderFloorData
 
         new() { Id = "sch-9", Room = "S504", StartCol = 6, SpanCols = 4, StartMin = 600, EndMin = 720, StartTimeLabel = "10:00 AM", EndTimeLabel = "12:00 PM", TimeLabel = "10:00 AM–12:00 PM", Section = "BSCS21N", Subject = "Algorithms", Faculty = "Prof. P. Garcia", Kind = "permanent" },
         new() { Id = "sch-10", Room = "S504", StartCol = 16, SpanCols = 4, StartMin = 900, EndMin = 1020, StartTimeLabel = "3:00 PM", EndTimeLabel = "5:00 PM", TimeLabel = "3:00–5:00 PM", Section = "BSIT31D", Subject = "Web Development", Faculty = "Prof. D. Reyes", Kind = "permanent", IsNow = true, Badge = "Now" },
-        new() { Id = "sch-11", Room = "S504", StartCol = 22, SpanCols = 4, StartMin = 1080, EndMin = 1200, StartTimeLabel = "6:00 PM", EndTimeLabel = "8:00 PM", TimeLabel = "6:00–8:00 PM", Section = "BSCS21N", Subject = "Data Structures", Faculty = "Prof. P. Garcia", Kind = "onetime", Badge = "Moved", DateLabel = "Fri, Dec 4" },
+        new() { Id = "sch-11", Room = "S504", StartCol = 22, SpanCols = 6, StartMin = 1080, EndMin = 1260, StartTimeLabel = "6:00 PM", EndTimeLabel = "9:00 PM", TimeLabel = "6:00–9:00 PM", Section = "BSCS21N", Subject = "Data Structures", Faculty = "Prof. P. Garcia", Kind = "onetime", Badge = "Moved", DateLabel = "Fri, Dec 4" },
 
-        new() { Id = "sch-12", Room = "S505", StartCol = 18, SpanCols = 4, StartMin = 960, EndMin = 1080, StartTimeLabel = "4:00 PM", EndTimeLabel = "6:00 PM", TimeLabel = "4:00–6:00 PM", Section = "BSIT31D", Subject = "Web Development (Makeup)", Faculty = "Prof. D. Reyes", Kind = "onetime", IsPending = true, Badge = "Awaiting Prof", DateLabel = "Fri, Dec 4" },
-        new() { Id = "sch-13", Room = "S505", StartCol = 22, SpanCols = 2, StartMin = 1080, EndMin = 1140, StartTimeLabel = "6:00 PM", EndTimeLabel = "7:00 PM", TimeLabel = "6:00–7:00 PM", Section = "BSIT32N", Subject = "Information Assurance", Faculty = "Prof. K. Lim", Kind = "permanent" }
+        new() { Id = "sch-12", Room = "S510", StartCol = 18, SpanCols = 4, StartMin = 960, EndMin = 1080, StartTimeLabel = "4:00 PM", EndTimeLabel = "6:00 PM", TimeLabel = "4:00–6:00 PM", Section = "BSIT31D", Subject = "Web Development (Makeup)", Faculty = "Prof. D. Reyes", Kind = "onetime", IsPending = true, Badge = "Pending (Opt 1)", DateLabel = "Fri, Dec 4" },
+        new() { Id = "sch-13", Room = "S510", StartCol = 24, SpanCols = 4, StartMin = 1140, EndMin = 1260, StartTimeLabel = "7:00 PM", EndTimeLabel = "9:00 PM", TimeLabel = "7:00–9:00 PM", Section = "BSIT32N", Subject = "Information Assurance", Faculty = "Prof. K. Lim", Kind = "permanent" }
     ];
 
     private static readonly List<RoomRequestRecord> Requests =
@@ -115,8 +119,8 @@ public static class PlaceholderFloorData
             Faculty = "Prof. D. Reyes",
             RequesterName = "Maria Lopez",
             CreatedAt = "10m ago",
-            Description = "Opt 1: S505 · Fri, Dec 4 · 4:00–6:00 PM | Opt 2: S502 · Fri, Dec 4 · 10:00 AM–12:00 PM",
-            Option1 = new() { Room = "S505", DateLabel = "Fri, Dec 4", StartCol = 18, SpanCols = 4, StartMin = 960, EndMin = 1080, StartTimeLabel = "4:00 PM", EndTimeLabel = "6:00 PM", TimeLabel = "4:00–6:00 PM" },
+            Description = "Opt 1: S510 · Fri, Dec 4 · 4:00–6:00 PM | Opt 2: S502 · Fri, Dec 4 · 10:00 AM–12:00 PM",
+            Option1 = new() { Room = "S510", DateLabel = "Fri, Dec 4", StartCol = 18, SpanCols = 4, StartMin = 960, EndMin = 1080, StartTimeLabel = "4:00 PM", EndTimeLabel = "6:00 PM", TimeLabel = "4:00–6:00 PM" },
             Option2 = new() { Room = "S502", DateLabel = "Fri, Dec 4", StartCol = 6, SpanCols = 4, StartMin = 600, EndMin = 720, StartTimeLabel = "10:00 AM", EndTimeLabel = "12:00 PM", TimeLabel = "10:00 AM–12:00 PM" }
         },
         new()
@@ -182,26 +186,175 @@ public static class PlaceholderFloorData
         new() { Id = 3, Email = "ana.reyes@iskolarngbayan.pup.edu.ph", Name = "ana.reyes@iskolarngbayan.pup.edu.ph", Section = "BSCS21N", Subject = "Data Structures", Status = "Invite pending", StatusClass = "status-broken", ActionLabel = "Cancel" }
     ];
 
-    private static readonly IReadOnlyList<DateChoiceViewModel> BeadleDates =
-    [
-        new() { Key = "Mon, Nov 30", WeekLabel = "This week", DayShort = "Mon", DayNum = "30" },
-        new() { Key = "Tue, Dec 1", WeekLabel = "This week", DayShort = "Tue", DayNum = "1" },
-        new() { Key = "Wed, Dec 2", WeekLabel = "This week", DayShort = "Wed", DayNum = "2" },
-        new() { Key = "Thu, Dec 3", WeekLabel = "This week", DayShort = "Thu", DayNum = "3" },
-        new() { Key = "Fri, Dec 4", WeekLabel = "This week", DayShort = "Fri", DayNum = "4" },
-        new() { Key = "Sat, Dec 5", WeekLabel = "This week", DayShort = "Sat", DayNum = "5" },
-        new() { Key = "Mon, Dec 7", WeekLabel = "Next week", DayShort = "Mon", DayNum = "7" },
-        new() { Key = "Tue, Dec 8", WeekLabel = "Next week", DayShort = "Tue", DayNum = "8" },
-        new() { Key = "Wed, Dec 9", WeekLabel = "Next week", DayShort = "Wed", DayNum = "9" },
-        new() { Key = "Thu, Dec 10", WeekLabel = "Next week", DayShort = "Thu", DayNum = "10" },
-        new() { Key = "Fri, Dec 11", WeekLabel = "Next week", DayShort = "Fri", DayNum = "11" },
-        new() { Key = "Sat, Dec 12", WeekLabel = "Next week", DayShort = "Sat", DayNum = "12" }
-    ];
+    private static TimeZoneInfo ResolveManilaTimeZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila");
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return TimeZoneInfo.CreateCustomTimeZone("Asia/Manila", TimeSpan.FromHours(8), "Philippine Time", "Philippine Time");
+        }
+    }
+
+    private static DateTime NowInManila() =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ManilaTimeZone);
+
+    private static string FormatClock(DateTime now) =>
+        now.ToString("h:mm:ss tt", CultureInfo.InvariantCulture);
+
+    private static (string Short, string Full, DayOfWeek Day) ResolveSelectedDay(string? day, DateTime now)
+    {
+        var requested = day?.Trim();
+        var known = new (string Short, string Full, DayOfWeek Day)[]
+        {
+            ("Mon", "Monday", DayOfWeek.Monday),
+            ("Tue", "Tuesday", DayOfWeek.Tuesday),
+            ("Wed", "Wednesday", DayOfWeek.Wednesday),
+            ("Thu", "Thursday", DayOfWeek.Thursday),
+            ("Fri", "Friday", DayOfWeek.Friday),
+            ("Sat", "Saturday", DayOfWeek.Saturday)
+        };
+
+        if (!string.IsNullOrWhiteSpace(requested))
+        {
+            foreach (var entry in known)
+            {
+                if (string.Equals(entry.Short, requested, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(entry.Full, requested, StringComparison.OrdinalIgnoreCase))
+                {
+                    return entry;
+                }
+            }
+        }
+
+        foreach (var entry in known)
+        {
+            if (entry.Day == now.DayOfWeek)
+            {
+                return entry;
+            }
+        }
+
+        return ("Fri", "Friday", DayOfWeek.Friday);
+    }
+
+    private static DayOfWeek? WeekdayOfLabel(string? label)
+    {
+        if (string.IsNullOrWhiteSpace(label))
+        {
+            return null;
+        }
+
+        var prefix = label.Split(',')[0].Trim();
+        return prefix switch
+        {
+            "Mon" => DayOfWeek.Monday,
+            "Tue" => DayOfWeek.Tuesday,
+            "Wed" => DayOfWeek.Wednesday,
+            "Thu" => DayOfWeek.Thursday,
+            "Fri" => DayOfWeek.Friday,
+            "Sat" => DayOfWeek.Saturday,
+            "Sun" => DayOfWeek.Sunday,
+            _ => null
+        };
+    }
+
+    private static bool AppliesToDay(ScheduleRecord schedule, DayOfWeek day)
+    {
+        if (string.Equals(schedule.Kind, "permanent", StringComparison.OrdinalIgnoreCase))
+        {
+            return day == DayOfWeek.Friday;
+        }
+
+        return WeekdayOfLabel(schedule.DateLabel) == day;
+    }
+
+    private static bool IsOccurringNow(ScheduleRecord schedule, DateTime now, DayOfWeek selectedDay)
+    {
+        if (schedule.IsPending || now.DayOfWeek != selectedDay || !AppliesToDay(schedule, selectedDay))
+        {
+            return false;
+        }
+
+        var minutes = now.Hour * 60 + now.Minute;
+        return schedule.StartMin <= minutes && minutes < schedule.EndMin;
+    }
+
+    private static string UpcomingFridayLabel(DateTime now)
+    {
+        var delta = ((int)DayOfWeek.Friday - (int)now.DayOfWeek + 7) % 7;
+        return now.Date.AddDays(delta).ToString("ddd, MMM d", CultureInfo.InvariantCulture);
+    }
+
+    private static void AlignSampleDates(DateTime now)
+    {
+        if (sampleDatesAligned)
+        {
+            return;
+        }
+
+        var friday = UpcomingFridayLabel(now);
+        foreach (var schedule in Schedules)
+        {
+            if (!string.IsNullOrWhiteSpace(schedule.DateLabel) &&
+                schedule.DateLabel.StartsWith("Fri", StringComparison.OrdinalIgnoreCase))
+            {
+                schedule.DateLabel = friday;
+            }
+        }
+
+        foreach (var request in Requests)
+        {
+            if (request.Option1 is not null &&
+                request.Option1.DateLabel.StartsWith("Fri", StringComparison.OrdinalIgnoreCase))
+            {
+                request.Option1.DateLabel = friday;
+            }
+
+            if (request.Option2 is not null &&
+                request.Option2.DateLabel.StartsWith("Fri", StringComparison.OrdinalIgnoreCase))
+            {
+                request.Option2.DateLabel = friday;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Description))
+            {
+                request.Description = request.Description
+                    .Replace("Fri, Dec 4", friday, StringComparison.Ordinal);
+            }
+        }
+
+        sampleDatesAligned = true;
+    }
+
+    private static List<DateChoiceViewModel> BuildDateChoices(DateTime now)
+    {
+        var choices = new List<DateChoiceViewModel>();
+        for (var cursor = now.Date; choices.Count < 12; cursor = cursor.AddDays(1))
+        {
+            if (cursor.DayOfWeek == DayOfWeek.Sunday)
+            {
+                continue;
+            }
+
+            choices.Add(new DateChoiceViewModel
+            {
+                Key = cursor.ToString("ddd, MMM d", CultureInfo.InvariantCulture),
+                WeekLabel = choices.Count < 6 ? "This week" : "Next week",
+                DayShort = cursor.ToString("ddd", CultureInfo.InvariantCulture),
+                DayNum = cursor.Day.ToString(CultureInfo.InvariantCulture)
+            });
+        }
+
+        return choices;
+    }
 
     public static IReadOnlyList<TimeOptionViewModel> GetThirtyMinuteTimeOptions()
     {
         var list = new List<TimeOptionViewModel>();
-        for (var m = 420; m <= 1200; m += 30)
+        for (var m = 450; m <= 1260; m += 30)
         {
             list.Add(new TimeOptionViewModel
             {
@@ -231,24 +384,29 @@ public static class PlaceholderFloorData
     {
         lock (SyncRoot)
         {
+            var now = NowInManila();
+            AlignSampleDates(now);
+            var selectedDay = ResolveSelectedDay(day, now);
             var normalizedFilter = NormalizeFilter(filter);
-            var normalizedRoom = Rooms.ContainsKey(selectedRoomCode ?? string.Empty)
-                ? selectedRoomCode!.ToUpperInvariant()
+            var requestedRoom = (selectedRoomCode ?? string.Empty).Trim().ToUpperInvariant();
+            var normalizedRoom = LeftCodes.Concat(RightCodes).Contains(requestedRoom, StringComparer.OrdinalIgnoreCase)
+                ? requestedRoom
                 : "S504";
 
             var allTiles = new Dictionary<string, RoomTileViewModel>(StringComparer.OrdinalIgnoreCase);
             foreach (var code in LeftCodes.Concat(RightCodes))
             {
-                allTiles[code] = BuildRoomTileUnlocked(code, normalizedRoom, normalizedFilter, currentFacultyName);
+                allTiles[code] = BuildRoomTileUnlocked(code, normalizedRoom, normalizedFilter, currentFacultyName, selectedDay.Day, now);
             }
 
             var allList = allTiles.Values.ToList();
             return new StudentFloorMapViewModel
             {
-                SelectedDay = "Fri",
-                SelectedDayFullName = "Friday",
+                SelectedDay = selectedDay.Short,
+                SelectedDayFullName = selectedDay.Full,
+                IsLiveDay = now.DayOfWeek == selectedDay.Day,
                 ActiveFilter = normalizedFilter,
-                SnapshotTimeLabel = "3:12 PM",
+                SnapshotTimeLabel = FormatClock(now),
                 AvailableCount = allList.Count(r => r.Status == "available"),
                 InUseCount = allList.Count(r => r.Status == "inuse"),
                 BrokenCount = allList.Count(r => r.Status == "broken"),
@@ -267,20 +425,23 @@ public static class PlaceholderFloorData
         string? room,
         string? scheduleId,
         string? editId,
-        string? prefillRoom = null)
+        string? prefillRoom = null,
+        string? day = null)
     {
         lock (SyncRoot)
         {
             var normalizedTab = tab?.Trim().ToLowerInvariant() switch
             {
-                "schedule" or "schedules" => "schedules",
-                "add" => "add",
+                "schedule" or "schedules" or "add" => tab.Trim().ToLowerInvariant() == "add" ? "add" : "schedules",
                 "inbox" => "inbox",
                 "beadles" => "beadles",
-                _ => "schedules"
+                "status" => "status",
+                _ => "status"
             };
 
-            var floorMap = BuildStudentFloorMap(room, filter, "Fri", instructorName);
+            var now = NowInManila();
+            AlignSampleDates(now);
+            var floorMap = BuildStudentFloorMap(room, filter, string.IsNullOrWhiteSpace(day) ? "Fri" : day, instructorName);
             var floorSchedules = Schedules
                 .OrderBy(s => s.Room)
                 .ThenBy(s => s.StartCol)
@@ -300,14 +461,15 @@ public static class PlaceholderFloorData
                     Kind = s.Kind,
                     IsMine = string.Equals(s.Faculty, instructorName, StringComparison.OrdinalIgnoreCase),
                     IsPending = s.IsPending,
-                    IsNow = s.IsNow,
-                    Badge = s.Badge
+                    IsNow = IsOccurringNow(s, now, DayOfWeek.Friday),
+                    Badge = IsOccurringNow(s, now, DayOfWeek.Friday) ? "Now" : s.Badge
                 })
                 .ToList();
 
             var selectedSched = !string.IsNullOrWhiteSpace(scheduleId)
                 ? floorSchedules.FirstOrDefault(s => s.Id == scheduleId)
-                : floorSchedules.FirstOrDefault(s => s.IsMine && !s.IsPending);
+                : floorSchedules.FirstOrDefault(s => s.IsMine && s.IsNow && !s.IsPending)
+                    ?? floorSchedules.FirstOrDefault(s => s.IsMine && !s.IsPending);
 
             var editingSched = !string.IsNullOrWhiteSpace(editId)
                 ? floorSchedules.FirstOrDefault(s => s.Id == editId && s.IsMine && !s.IsPending)
@@ -331,7 +493,7 @@ public static class PlaceholderFloorData
                         Room = r.Option1.Room,
                         DateLabel = r.Option1.DateLabel,
                         TimeLabel = r.Option1.TimeLabel,
-                        ConflictMessage = CheckConflictUnlocked(r.Option1.Room, r.Option1.DateLabel, r.Option1.StartCol, r.Option1.StartCol + r.Option1.SpanCols, r.LinkedScheduleId)
+                        ConflictMessage = CheckConflictUnlocked(r.Option1.Room, r.Option1.DateLabel, r.Option1.StartMin, r.Option1.EndMin, r.LinkedScheduleId)
                     },
                     Option2 = r.Option2 is null ? null : new RequestOptionSlotViewModel
                     {
@@ -339,7 +501,7 @@ public static class PlaceholderFloorData
                         Room = r.Option2.Room,
                         DateLabel = r.Option2.DateLabel,
                         TimeLabel = r.Option2.TimeLabel,
-                        ConflictMessage = CheckConflictUnlocked(r.Option2.Room, r.Option2.DateLabel, r.Option2.StartCol, r.Option2.StartCol + r.Option2.SpanCols, r.LinkedScheduleId)
+                        ConflictMessage = CheckConflictUnlocked(r.Option2.Room, r.Option2.DateLabel, r.Option2.StartMin, r.Option2.EndMin, r.LinkedScheduleId)
                     }
                 })
                 .ToList();
@@ -357,7 +519,7 @@ public static class PlaceholderFloorData
                 EditingScheduleId = editingSched?.Id,
                 AddForm = new InstructorAddScheduleForm
                 {
-                    Room = !string.IsNullOrWhiteSpace(prefillRoom) && Rooms.ContainsKey(prefillRoom) ? prefillRoom.ToUpperInvariant() : "S505",
+                    Room = !string.IsNullOrWhiteSpace(prefillRoom) && RoomCodes.Contains(prefillRoom, StringComparer.OrdinalIgnoreCase) ? prefillRoom.ToUpperInvariant() : "S510",
                     Professor = instructorName
                 },
                 EditForm = editingSched is null
@@ -391,10 +553,11 @@ public static class PlaceholderFloorData
     {
         lock (SyncRoot)
         {
+            AlignSampleDates(NowInManila());
             var normalizedTab = tab?.Trim().ToLowerInvariant() switch
             {
-                "request" => "request",
-                "status" => "status",
+                "request" or "schedule" => "schedule",
+                "status" or "requests" => "requests",
                 "handover" => "handover",
                 _ => "schedule"
             };
@@ -457,8 +620,30 @@ public static class PlaceholderFloorData
                     };
                 }).ToList(),
                 TimeOptions = GetThirtyMinuteTimeOptions(),
-                DateChoices = BeadleDates,
+                DateChoices = BuildDateChoices(NowInManila()),
                 SectionSchedules = sectionSchedules,
+                FloorSchedules = Schedules
+                    .OrderBy(s => s.Room)
+                    .ThenBy(s => s.StartCol)
+                    .Select(s => new TimetableSlotViewModel
+                    {
+                        Id = s.Id,
+                        Room = s.Room,
+                        StartCol = s.StartCol,
+                        SpanCols = s.SpanCols,
+                        StartMinutes = s.StartMin,
+                        EndMinutes = s.EndMin,
+                        TimeLabel = s.TimeLabel,
+                        DateLabel = s.DateLabel ?? "Friday",
+                        Section = s.Section,
+                        Subject = s.Subject,
+                        Faculty = s.Faculty,
+                        Kind = s.Kind,
+                        IsPending = s.IsPending,
+                        IsNow = IsOccurringNow(s, NowInManila(), DayOfWeek.Friday),
+                        Badge = s.Badge
+                    })
+                    .ToList(),
                 SubmittedRequests = submitted
             };
         }
@@ -467,7 +652,7 @@ public static class PlaceholderFloorData
     public static (bool Ok, string Message) TryAddSchedule(InstructorAddScheduleForm form)
     {
         var room = (form.Room ?? string.Empty).Trim().ToUpperInvariant();
-        if (!Rooms.ContainsKey(room)) return (false, "Select a valid room (S501–S506).");
+        if (!RoomCodes.Contains(room, StringComparer.OrdinalIgnoreCase)) return (false, "Select a valid room on the 5th floor.");
         var timeErr = ValidateTimeRange(form.StartMinutes, form.EndMinutes);
         if (timeErr is not null) return (false, timeErr);
 
@@ -479,7 +664,7 @@ public static class PlaceholderFloorData
 
         lock (SyncRoot)
         {
-            var conflict = CheckConflictUnlocked(room, "Fri, Dec 4", startCol, endCol, null);
+            var conflict = CheckConflictUnlocked(room, UpcomingFridayLabel(NowInManila()), form.StartMinutes, form.EndMinutes, null);
             if (conflict is not null) return (false, conflict);
 
             var startLabel = FormatMinutesToTimeLabel(form.StartMinutes);
@@ -499,7 +684,7 @@ public static class PlaceholderFloorData
                 Subject = subject,
                 Faculty = professor,
                 Kind = form.ScheduleType == "permanent" ? "permanent" : "onetime",
-                DateLabel = "Fri, Dec 4"
+                DateLabel = UpcomingFridayLabel(NowInManila())
             });
 
             return (true, $"Scheduled {section} in {room} ({startLabel}–{endLabel}).");
@@ -509,7 +694,7 @@ public static class PlaceholderFloorData
     public static (bool Ok, string Message) TryEditSchedule(InstructorEditScheduleForm form)
     {
         var room = (form.Room ?? string.Empty).Trim().ToUpperInvariant();
-        if (!Rooms.ContainsKey(room)) return (false, "Select a valid room (S501–S506).");
+        if (!RoomCodes.Contains(room, StringComparer.OrdinalIgnoreCase)) return (false, "Select a valid room on the 5th floor.");
         var timeErr = ValidateTimeRange(form.StartMinutes, form.EndMinutes);
         if (timeErr is not null) return (false, timeErr);
 
@@ -521,7 +706,7 @@ public static class PlaceholderFloorData
             var target = Schedules.FirstOrDefault(s => s.Id == form.ScheduleId);
             if (target is null) return (false, "Schedule entry not found.");
 
-            var conflict = CheckConflictUnlocked(room, target.DateLabel ?? "Fri, Dec 4", startCol, endCol, target.Id);
+            var conflict = CheckConflictUnlocked(room, target.DateLabel ?? UpcomingFridayLabel(NowInManila()), form.StartMinutes, form.EndMinutes, target.Id);
             if (conflict is not null) return (false, conflict);
 
             var startLabel = FormatMinutesToTimeLabel(form.StartMinutes);
@@ -582,7 +767,7 @@ public static class PlaceholderFloorData
             var chosen = selectedOption == 2 && req.Option2 is not null ? req.Option2 : req.Option1;
             if (chosen is null) return (false, "Selected time slot is invalid.");
 
-            var conflict = CheckConflictUnlocked(chosen.Room, chosen.DateLabel, chosen.StartCol, chosen.StartCol + chosen.SpanCols, req.LinkedScheduleId);
+            var conflict = CheckConflictUnlocked(chosen.Room, chosen.DateLabel, chosen.StartMin, chosen.EndMin, req.LinkedScheduleId);
             if (conflict is not null) return (false, conflict);
 
             req.Status = "pending_utility";
@@ -669,7 +854,7 @@ public static class PlaceholderFloorData
         if (string.IsNullOrWhiteSpace(form.Opt1Date) || !Rooms.ContainsKey(opt1Room) ||
             form.Opt1StartMinutes is null || form.Opt1EndMinutes is null)
         {
-            return (false, "Complete all required Option 1 fields (date, room S501–S506, start, and end time).");
+            return (false, "Complete all required Option 1 fields (date, room, start, and end time).");
         }
 
         var err1 = ValidateTimeRange(form.Opt1StartMinutes.Value, form.Opt1EndMinutes.Value);
@@ -696,7 +881,7 @@ public static class PlaceholderFloorData
         {
             var sCol1 = MinutesToGridCol(form.Opt1StartMinutes.Value);
             var eCol1 = MinutesToGridCol(form.Opt1EndMinutes.Value);
-            var conflict1 = CheckConflictUnlocked(opt1Room, form.Opt1Date, sCol1, eCol1, null);
+            var conflict1 = CheckConflictUnlocked(opt1Room, form.Opt1Date, form.Opt1StartMinutes.Value, form.Opt1EndMinutes.Value, null);
             if (conflict1 is not null) return (false, $"Option 1: {conflict1}");
 
             RequestSlot? slot2 = null;
@@ -704,7 +889,7 @@ public static class PlaceholderFloorData
             {
                 var sCol2 = MinutesToGridCol(form.Opt2StartMinutes!.Value);
                 var eCol2 = MinutesToGridCol(form.Opt2EndMinutes!.Value);
-                var conflict2 = CheckConflictUnlocked(opt2Room, form.Opt2Date!, sCol2, eCol2, null);
+                var conflict2 = CheckConflictUnlocked(opt2Room, form.Opt2Date!, form.Opt2StartMinutes!.Value, form.Opt2EndMinutes!.Value, null);
                 if (conflict2 is not null) return (false, $"Option 2: {conflict2}");
 
                 var s2Lbl = FormatMinutesToTimeLabel(form.Opt2StartMinutes.Value);
@@ -889,9 +1074,9 @@ public static class PlaceholderFloorData
 
     private static string? ValidateTimeRange(int startMinutes, int endMinutes)
     {
-        if (startMinutes < 420 || endMinutes > 1200)
+        if (startMinutes < 450 || endMinutes > 1260)
         {
-            return "Time slots must fall between 7:00 AM and 8:00 PM.";
+            return "Time slots must fall between 7:30 AM and 9:00 PM.";
         }
         if (endMinutes == startMinutes)
         {
@@ -904,7 +1089,7 @@ public static class PlaceholderFloorData
         return null;
     }
 
-    private static string? CheckConflictUnlocked(string roomCode, string dateLabel, int startCol, int endCol, string? excludeScheduleId)
+    private static string? CheckConflictUnlocked(string roomCode, string dateLabel, int startMin, int endMin, string? excludeScheduleId)
     {
         if (!Rooms.TryGetValue(roomCode, out var maint))
         {
@@ -921,12 +1106,11 @@ public static class PlaceholderFloorData
             if (!string.Equals(item.Room, roomCode, StringComparison.OrdinalIgnoreCase)) continue;
             if (!string.IsNullOrWhiteSpace(excludeScheduleId) && item.Id == excludeScheduleId) continue;
 
-            var itemEnd = item.StartCol + item.SpanCols;
-            if (!(startCol < itemEnd && endCol > item.StartCol)) continue;
+            if (!(startMin < item.EndMin && endMin > item.StartMin)) continue;
 
             var dateMatches = item.Kind == "permanent"
                 ? isFridayDate
-                : string.Equals(item.DateLabel ?? "Fri, Dec 4", dateLabel, StringComparison.OrdinalIgnoreCase);
+                : string.Equals(item.DateLabel ?? UpcomingFridayLabel(NowInManila()), dateLabel, StringComparison.OrdinalIgnoreCase);
 
             if (!dateMatches) continue;
 
@@ -950,11 +1134,15 @@ public static class PlaceholderFloorData
         string code,
         string selectedRoomCode,
         string activeFilter,
-        string? currentFacultyName)
+        string? currentFacultyName,
+        DayOfWeek selectedDay,
+        DateTime now)
     {
         var maint = Rooms[code];
+        var nowMinutes = now.Hour * 60 + now.Minute;
+        var viewingToday = now.DayOfWeek == selectedDay;
         var roomSchedules = Schedules
-            .Where(s => string.Equals(s.Room, code, StringComparison.OrdinalIgnoreCase))
+            .Where(s => string.Equals(s.Room, code, StringComparison.OrdinalIgnoreCase) && AppliesToDay(s, selectedDay))
             .OrderBy(s => s.StartCol)
             .ToList();
 
@@ -967,9 +1155,11 @@ public static class PlaceholderFloorData
             Faculty = s.Faculty,
             Kind = s.Kind,
             DateLabel = s.DateLabel,
-            IsNow = s.IsNow,
+            IsNow = IsOccurringNow(s, now, selectedDay),
             IsPending = s.IsPending,
-            Badge = s.Badge
+            Badge = IsOccurringNow(s, now, selectedDay)
+                ? "Now"
+                : string.Equals(s.Badge, "Now", StringComparison.OrdinalIgnoreCase) ? null : s.Badge
         }).ToList();
 
         var pending = scheduleViewModels.Where(s => s.IsPending).ToList();
@@ -1005,8 +1195,14 @@ public static class PlaceholderFloorData
         }
         else
         {
-            var activeNow = confirmed.FirstOrDefault(s => s.IsNow);
-            var upcomingConfirmed = confirmed.FirstOrDefault(s => !s.IsNow && s.StartCol > (activeNow?.StartCol ?? 15));
+            var activeNow = viewingToday
+                ? confirmed.FirstOrDefault(s => s.StartMin <= nowMinutes && nowMinutes < s.EndMin)
+                : null;
+            var upcomingConfirmed = confirmed
+                .Where(s => activeNow is null || s.Id != activeNow.Id)
+                .Where(s => !viewingToday || s.StartMin > nowMinutes)
+                .OrderBy(s => s.StartMin)
+                .FirstOrDefault();
 
             if (activeNow is not null)
             {
@@ -1032,19 +1228,38 @@ public static class PlaceholderFloorData
             {
                 status = "available";
                 statusLabel = "Available";
-                shortSub = upcomingConfirmed is not null
-                    ? $"Free until {upcomingConfirmed.StartTimeLabel}"
-                    : pending.Count > 0
-                        ? $"{pending.Count} pending"
-                        : "Free all day";
-                detailNote = upcomingConfirmed is not null
-                    ? $"Free until {upcomingConfirmed.StartTimeLabel}."
-                    : pending.Count > 0
-                        ? $"Open ({pending.Count} pending request)."
-                        : "Available all day.";
-                nextBanner = upcomingConfirmed is not null
-                    ? $"Next: {upcomingConfirmed.TimeLabel} · {upcomingConfirmed.Section} ({upcomingConfirmed.Faculty})"
-                    : "No upcoming classes in Friday snapshot";
+                if (!viewingToday)
+                {
+                    shortSub = upcomingConfirmed is not null
+                        ? $"First class {upcomingConfirmed.StartTimeLabel}"
+                        : pending.Count > 0
+                            ? $"{pending.Count} pending"
+                            : "No classes";
+                    detailNote = upcomingConfirmed is not null
+                        ? $"Not the live day. First class is {upcomingConfirmed.StartTimeLabel}."
+                        : pending.Count > 0
+                            ? $"No confirmed class ({pending.Count} pending request)."
+                            : "No classes on this day.";
+                    nextBanner = upcomingConfirmed is not null
+                        ? $"First: {upcomingConfirmed.TimeLabel} · {upcomingConfirmed.Section} ({upcomingConfirmed.Faculty})"
+                        : "No classes on this day";
+                }
+                else
+                {
+                    shortSub = upcomingConfirmed is not null
+                        ? $"Free until {upcomingConfirmed.StartTimeLabel}"
+                        : pending.Count > 0
+                            ? $"{pending.Count} pending"
+                            : "Free all day";
+                    detailNote = upcomingConfirmed is not null
+                        ? $"Free until {upcomingConfirmed.StartTimeLabel}."
+                        : pending.Count > 0
+                            ? $"Open ({pending.Count} pending request)."
+                            : "Available all day.";
+                    nextBanner = upcomingConfirmed is not null
+                        ? $"Next: {upcomingConfirmed.TimeLabel} · {upcomingConfirmed.Section} ({upcomingConfirmed.Faculty})"
+                        : "No more classes today";
+                }
             }
         }
 
@@ -1059,6 +1274,7 @@ public static class PlaceholderFloorData
         return new RoomTileViewModel
         {
             Code = code,
+            DisplayCode = code,
             Status = status,
             StatusLabel = statusLabel,
             ShortSubtitle = shortSub,

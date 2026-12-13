@@ -1,9 +1,9 @@
 @model LoginViewModel
 @{
     ViewData["Title"] = Model.Step == 2 ? "2FA Verification" : "Staff Login";
-    ViewData["HeaderEyebrow"] = "PUP STA. MESA · STAFF LOGIN";
+    ViewData["HeaderEyebrow"] = "PUP WEBMAIL AUTHENTICATION";
     ViewData["HeaderTitle"] = "PUP RoomRadar";
-    ViewData["HeaderSubtitle"] = "PUP Sta. Mesa · Main Building · South Wing 5th Floor";
+    ViewData["HeaderSubtitle"] = "Sign in with your PUP Faculty, Utility Admin, or Class Beadle account";
 
     var hasErrors = !ViewData.ModelState.IsValid;
     var otpDigits = (Model.OtpCode ?? string.Empty).PadRight(6).Substring(0, 6);
@@ -12,67 +12,12 @@
     var initialCountdown = $"{mins:D2}:{secs:D2}";
 }
 
-<section class="max-w-5xl mx-auto my-2 sm:my-6">
-    <div class="art-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] shadow-xl">
-        <!-- Left PUP Brand & Auth Policy Panel -->
-        <div class="art-header p-6 sm:p-10 flex flex-col justify-between gap-8">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-                <svg class="w-full h-full opacity-25" preserveAspectRatio="none" viewBox="0 0 800 320" fill="none">
-                    <circle cx="720" cy="40" r="140" stroke="#F5B82E" stroke-width="1" stroke-opacity="0.45" />
-                    <circle cx="720" cy="40" r="88" stroke="#e2e2e2" stroke-width="0.75" stroke-opacity="0.35" />
-                    <polygon points="560,-20 635,55 560,130 485,55" stroke="#df0139" stroke-width="1" stroke-opacity="0.4" />
-                </svg>
-            </div>
-
-            <div class="relative z-10">
-                <div class="flex items-center gap-3 mb-5">
-                    <svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                        <circle cx="18" cy="18" r="16.5" fill="#7B0D1E" stroke="#F5B82E" stroke-width="1.8" />
-                        <circle cx="18" cy="18" r="13" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" stroke-dasharray="2 2" />
-                        <polygon points="18,7 20.6,14.2 28.2,14.5 22.2,19.1 24.3,26.5 18,22.2 11.7,26.5 13.8,19.1 7.8,14.5 15.4,14.2" fill="#F5B82E" />
-                    </svg>
-                    <span class="text-xs font-semibold tracking-[0.14em] uppercase text-[#F5B82E]">PUP STA. MESA</span>
-                </div>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-                    PUP RoomRadar
-                </h2>
-                <p class="text-xs sm:text-sm text-white/80 mt-2">
-                    Main Building &middot; South Wing 5th Floor (S501&ndash;S506)
-                </p>
-            </div>
-
-            <ul class="space-y-3 text-xs sm:text-sm text-white/90 relative z-10 list-none p-0 m-0">
-                <li class="flex items-start gap-2.5">
-                    <span class="w-2 h-2 rounded-full bg-[#F5B82E] mt-1.5 shrink-0"></span>
-                    <span>Students can browse live room availability directly on the Floor Map with no login required.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <span class="w-2 h-2 rounded-full bg-[#F5B82E] mt-1.5 shrink-0"></span>
-                    <span>Invited Beadles, Instructors, and Utility staff complete Step 2 OTP verification per session.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <span class="w-2 h-2 rounded-full bg-[#F5B82E] mt-1.5 shrink-0"></span>
-                    <span>Utility Admin &rarr; Instructor &rarr; Beadle role invite chain.</span>
-                </li>
-            </ul>
-        </div>
-
-        <!-- Right Authentication Form Panel -->
-        <div class="p-6 sm:p-10 flex flex-col justify-center">
-            <div class="w-full max-w-md mx-auto">
+<section class="login-stage">
+    <div class="art-card rounded-3xl max-w-md w-full p-5 sm:p-7 shadow-xl">
                 @if (Model.Step == 1)
                 {
                     <div class="space-y-4">
-                        <div>
-                            <div class="text-[10px] font-bold uppercase tracking-[0.12em] mb-1" style="color: var(--art-crimson-text);">
-                                STEP 1 OF 2 &middot; STAFF &amp; BEADLE CREDENTIALS
-                            </div>
-                            <h3 class="text-2xl sm:text-3xl font-bold art-text">Log in</h3>
-                        </div>
-
-                        <div class="art-subtle rounded-xl p-3 text-xs art-text-sec leading-relaxed">
-                            Only invited <strong>Staff &amp; Beadle</strong> accounts sign in here and proceed to Step 2 OTP verification. Students can view live room availability directly on the Floor Map without logging in.
-                        </div>
+                        <h2 class="text-lg font-bold art-text">Sign in to PUP RoomRadar</h2>
 
                         @if (hasErrors)
                         {
@@ -88,14 +33,14 @@
                             @Html.AntiForgeryToken()
 
                             <div>
-                                <label for="Email" class="block text-xs font-semibold art-text mb-1.5">PUP Webmail</label>
+                                <label for="Email" class="block text-xs font-semibold art-text mb-1.5">Official PUP Webmail</label>
                                 <input id="Email"
                                        name="Email"
                                        type="email"
                                        value="@Model.Email"
                                        required
                                        autocomplete="username"
-                                       placeholder="name@iskolarngbayan.pup.edu.ph or name@pup.edu.ph"
+                                       placeholder="name@pup.edu.ph or name@iskolarngbayan.pup.edu.ph"
                                        class="art-input w-full px-4 py-2.5 rounded-xl text-sm" />
                             </div>
 
@@ -111,18 +56,17 @@
                             </div>
 
                             <button type="submit" class="btn-crimson w-full py-3 rounded-full text-sm font-semibold shadow-sm cursor-pointer">
-                                Continue
+                                Continue with PUP Webmail
                             </button>
                         </form>
 
-                        <div class="pt-1">
-                            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline no-underline" style="color: var(--art-crimson-text);">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <line x1="19" y1="12" x2="5" y2="12" />
-                                    <polyline points="12 19 5 12 12 5" />
-                                </svg>
-                                <span>Back to Floor Map</span>
-                            </a>
+                        <div class="pt-3 border-t art-border space-y-2">
+                            <div class="text-[10px] font-bold uppercase tracking-wider art-text-muted">Quick demo role access</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="submit" form="demo-instructor" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Instructor</button>
+                                <button type="submit" form="demo-utility" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Utility Admin</button>
+                                <button type="submit" form="demo-beadle" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Class Beadle</button>
+                            </div>
                         </div>
                     </div>
                 }
@@ -189,7 +133,7 @@
                                             <span>Expires in <strong class="art-text" data-otp-countdown="@Model.OtpExpiresInSeconds">@initialCountdown</strong></span>
                                         }
                                     </span>
-                                    <span>Enter the verification code sent to your PUP email.</span>
+                                    <span>Local placeholder code <strong class="art-text">482901</strong> until email delivery is connected.</span>
                                 </div>
                             </div>
 
@@ -215,7 +159,8 @@
                         </div>
                     </div>
                 }
-            </div>
-        </div>
     </div>
 </section>
+<form id="demo-instructor" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="d.reyes@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
+<form id="demo-utility" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="r.bautista@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
+<form id="demo-beadle" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="maria.lopez@iskolarngbayan.pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>

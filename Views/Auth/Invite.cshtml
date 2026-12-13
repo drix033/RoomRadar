@@ -3,7 +3,7 @@
     ViewData["Title"] = "Accept Invitation";
     ViewData["HeaderEyebrow"] = "PUP ROOMRADAR · INVITATION";
 }
-<section class="max-w-xl mx-auto my-6 art-card rounded-2xl p-5 sm:p-8">
+<section class="flex justify-center py-6"><div class="art-card rounded-3xl max-w-md w-full p-5 sm:p-7 shadow-xl">
     @if (Model.Step == 0)
     {
         <h2 class="text-2xl font-bold art-text">Invitation unavailable</h2><p class="mt-2 text-sm art-text-sec">This invitation link is invalid, expired, or already used.</p><a asp-action="Login" class="mt-4 inline-block font-semibold no-underline" style="color:var(--art-crimson-text)">Go to staff login</a>
@@ -26,4 +26,4 @@
             }
         </div>
     }
-</section>
+</div></section>

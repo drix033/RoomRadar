@@ -1,7 +1,18 @@
+@using System.Globalization
 @using System.Security.Claims
 @using System.Text.Json
 @using Room_Radar_App.Controllers
 @{
+    TimeZoneInfo manilaZone;
+    try
+    {
+        manilaZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila");
+    }
+    catch (TimeZoneNotFoundException)
+    {
+        manilaZone = TimeZoneInfo.CreateCustomTimeZone("Asia/Manila", TimeSpan.FromHours(8), "Philippine Time", "Philippine Time");
+    }
+    var manilaClock = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, manilaZone).ToString("h:mm:ss tt", CultureInfo.InvariantCulture);
     var roleBadge = ViewData["HeaderEyebrow"]?.ToString() ?? "ROOM AVAILABILITY TRACKER";
     var headerTitle = ViewData["HeaderTitle"]?.ToString() ?? "PUP RoomRadar";
     var subtitle = ViewData["HeaderSubtitle"]?.ToString() ?? "PUP Sta. Mesa \u00B7 Main Building \u00B7 South Wing 5th Floor";
@@ -34,7 +45,7 @@
     }
 }
 
-<header class="art-header px-4 py-2.5 sm:px-6 lg:px-8 sm:py-3 z-30 shrink-0">
+<header class="art-header z-30 shrink-0">
     <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
         <svg class="w-full h-full opacity-25" preserveAspectRatio="none" viewBox="0 0 800 120" fill="none">
             <circle cx="740" cy="20" r="85" stroke="#F5B82E" stroke-width="1" stroke-opacity="0.45" />
@@ -44,9 +55,9 @@
         </svg>
     </div>
 
-    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3 relative z-10">
+    <div class="flex items-center justify-between gap-3 relative z-10 w-full">
         <a asp-controller="Student" asp-action="Index" class="flex items-center gap-2.5 min-w-0 no-underline text-inherit" aria-label="PUP RoomRadar public floor map">
-            <svg class="hidden sm:block w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                 <circle cx="18" cy="18" r="16.5" fill="#7B0D1E" stroke="#F5B82E" stroke-width="1.8" />
                 <circle cx="18" cy="18" r="13" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" stroke-dasharray="2 2" />
                 <polygon points="18,7 20.6,14.2 28.2,14.5 22.2,19.1 24.3,26.5 18,22.2 11.7,26.5 13.8,19.1 7.8,14.5 15.4,14.2" fill="#F5B82E" />
@@ -55,8 +66,15 @@
                 <div class="text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] uppercase text-[#F5B82E] leading-tight truncate">
                     @roleBadge
                 </div>
-                <h1 class="text-base sm:text-xl font-bold tracking-tight text-white leading-tight truncate">
-                    @headerTitle
+                <h1 class="text-base sm:text-xl font-bold tracking-tight text-white leading-tight inline-flex items-center gap-2 min-w-0">
+                    <span class="truncate">@headerTitle</span>
+                    <span class="hidden md:inline-flex items-center text-white/80" title="Philippine time (Asia/Manila)">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span class="sr-only" data-live-clock>@manilaClock</span>
+                    </span>
                 </h1>
                 @if (!string.IsNullOrWhiteSpace(subtitle))
                 {
@@ -65,9 +83,32 @@
             </div>
         </a>
 
-        @if (isAuthenticated)
-        {
-            <div class="relative z-40 shrink-0 ml-auto">
+        <div class="flex items-center gap-2 shrink-0 ml-auto">
+            @if (!isAuthenticated)
+            {
+                <a asp-controller="Auth"
+                   asp-action="Login"
+                   aria-label="Log in as staff or beadle"
+                   class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold no-underline whitespace-nowrap shadow-sm"
+                   style="background: var(--art-gold); color: #18181B;">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                    <span>Login</span>
+                </a>
+            }
+
+            @if (isAuthenticated)
+            {
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white max-w-[14rem]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="7" r="4" /></svg>
+                    <span class="truncate">@accountName</span>
+                </span>
+            }
+
+            <div class="relative z-40">
                 <button type="button"
                         data-header-menu-toggle
                         aria-expanded="false"
@@ -85,53 +126,91 @@
                     </svg>
                 </button>
 
+                @{
+                    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+                    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+                    string Here(string controller, string? action = null) =>
+                        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+                        && (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase))
+                            ? "is-current" : "";
+                }
                 <div id="rr-header-menu" data-header-menu role="menu" class="hidden absolute right-0 top-full mt-2 w-72 art-card rounded-2xl p-2 shadow-2xl border art-border z-50 text-left space-y-2">
+                    @if (isAuthenticated)
+                    {
                     <div class="px-2.5 py-2 rounded-xl art-subtle">
-                        <div class="text-[10px] font-bold uppercase tracking-[0.1em] art-text-muted mb-1">
-                            Authenticated Account
+                        <div class="text-[10px] font-bold uppercase tracking-[0.1em] art-text-muted mb-1 inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                            Signed in
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold art-text truncate">@accountName</span>
-                            @if (!string.IsNullOrWhiteSpace(accountRole))
-                            {
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 capitalize" style="background-color: var(--art-crimson-soft); color: var(--art-crimson-text);">
-                                    @accountRole
-                                </span>
-                            }
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(accountEmail) && !string.Equals(accountEmail, accountName, StringComparison.OrdinalIgnoreCase))
+                        <div class="text-xs font-semibold art-text truncate">@accountName</div>
+                        @if (!string.IsNullOrWhiteSpace(accountEmail))
                         {
                             <div class="text-[11px] art-text-muted truncate mt-0.5">@accountEmail</div>
                         }
-                        <form method="post" asp-controller="Auth" asp-action="Logout" class="mt-2 pt-2 border-t art-border">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold btn-outline text-center cursor-pointer">
-                                Sign out
-                            </button>
-                        </form>
                     </div>
 
                     <nav aria-label="Workspace navigation" class="px-1 py-1 space-y-1">
                         @if (string.Equals(accountRole, "professor", StringComparison.OrdinalIgnoreCase))
                         {
-                            <a asp-controller="Instructor" asp-action="Dashboard" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Instructor dashboard</a>
+                            <a asp-controller="Instructor" asp-action="Dashboard" role="menuitem" aria-current="@(Here("Instructor") == "is-current" ? "page" : null)" class="menu-item rounded-lg px-3 py-2 text-xs font-semibold art-text no-underline @Here("Instructor")">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                Instructor dashboard
+                            </a>
                         }
                         else if (string.Equals(accountRole, "beadle", StringComparison.OrdinalIgnoreCase))
                         {
-                            <a asp-controller="Beadle" asp-action="Dashboard" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Beadle dashboard</a>
+                            <a asp-controller="Beadle" asp-action="Dashboard" role="menuitem" aria-current="@(Here("Beadle") == "is-current" ? "page" : null)" class="menu-item rounded-lg px-3 py-2 text-xs font-semibold art-text no-underline @Here("Beadle")">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                                Beadle dashboard
+                            </a>
                         }
                         else if (string.Equals(accountRole, "utility", StringComparison.OrdinalIgnoreCase))
                         {
-                            <a asp-controller="Utility" asp-action="Dashboard" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Utility dashboard</a>
+                            <a asp-controller="Utility" asp-action="Dashboard" role="menuitem" aria-current="@(Here("Utility") == "is-current" ? "page" : null)" class="menu-item rounded-lg px-3 py-2 text-xs font-semibold art-text no-underline @Here("Utility")">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                Utility dashboard
+                            </a>
                         }
-                        <a asp-controller="Student" asp-action="Index" role="menuitem" class="block rounded-lg px-3 py-2 text-xs font-semibold art-text hover:bg-black/5 no-underline">Public floor map</a>
+                        <a asp-controller="Student" asp-action="Index" role="menuitem" aria-current="@(Here("Student") == "is-current" ? "page" : null)" class="menu-item rounded-lg px-3 py-2 text-xs font-semibold art-text no-underline @Here("Student")">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+                            General Live Radar
+                        </a>
+                        <button type="button" data-open-guide class="menu-item w-full text-left rounded-lg px-3 py-2 text-xs font-semibold art-text cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Workspace Guide
+                        </button>
                     </nav>
+                    @if (string.Equals(accountRole, "utility", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <form method="post" action="/Utility/ResetSemester" data-confirm="Reset semester data?" data-confirm-danger="true" data-confirm-message="This clears schedules and requests and releases room locks.">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="menu-item w-full px-3 py-2 rounded-xl text-xs font-semibold btn-decline cursor-pointer">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg>
+                                Reset Semester
+                            </button>
+                        </form>
+                    }
+                    <form method="post" asp-controller="Auth" asp-action="Logout">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="menu-item w-full px-3 py-2 rounded-xl text-xs font-semibold btn-decline cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Sign out
+                        </button>
+                    </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Auth" asp-action="Login" role="menuitem" aria-current="@(Here("Auth", "Login") == "is-current" ? "page" : null)" class="menu-item w-full px-3 py-2 rounded-xl text-xs font-bold btn-crimson no-underline @Here("Auth", "Login")">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                            Login with PUP Webmail
+                        </a>
+                    }
 
                     <div class="px-1.5 py-1">
                         <div class="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] art-text-muted">
                             Appearance
                         </div>
-                        <div role="group" aria-label="Theme selection" class="grid grid-cols-3 gap-1 p-1 rounded-xl art-subtle">
+                        <div role="group" aria-label="Theme selection" class="grid grid-cols-2 gap-1 p-1 rounded-xl art-subtle">
                             <button type="button"
                                     data-theme-option="light"
                                     aria-pressed="false"
@@ -151,74 +230,54 @@
                                 </svg>
                                 <span>Dark</span>
                             </button>
-                            <button type="button"
-                                    data-theme-option="midnight"
-                                    aria-pressed="false"
-                                    class="rr-theme-option flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold cursor-pointer">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
-                                </svg>
-                                <span>Midnight</span>
-                            </button>
                         </div>
                     </div>
+                    @if (!isAuthenticated)
+                    {
+                        <button type="button" data-open-guide class="menu-item w-full text-left rounded-lg px-3 py-2 text-xs font-semibold art-text cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Workspace Guide
+                        </button>
+                    }
                 </div>
             </div>
+        </div>
+    </div>
+</header>
+<dialog id="rr-workspace-guide" class="guide-modal">
+    <div class="art-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 class="text-base font-bold art-text">@(accountRole switch { "utility" => "Utility Admin Guide", "beadle" => "Class Beadle Guide", "professor" => "Instructor Guide", _ => "RoomRadar Guide" })</h2>
+                <p class="text-xs art-text-muted">South Wing · 5th Floor</p>
+            </div>
+            <button type="button" data-close-guide class="btn-outline rounded-full w-8 h-8 text-sm cursor-pointer" aria-label="Close guide">×</button>
+        </div>
+        @if (string.Equals(accountRole, "utility", StringComparison.OrdinalIgnoreCase))
+        {
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Status blueprint &amp; locks.</strong> Select a room, enter a maintenance reason, then mark it Broken, Unusable, or Available.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Schedules &amp; requests.</strong> Review the floor timetable, then confirm instructor-approved bookings.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Instructors &amp; logs.</strong> Invite faculty and audit facility actions. Reset Semester stays in this menu when you need to clear the term.</div>
+        }
+        else if (string.Equals(accountRole, "beadle", StringComparison.OrdinalIgnoreCase))
+        {
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Schedule &amp; request.</strong> Read the floor timetable, pick a date, and send Option 1. Option 2 is a backup.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">My Requests.</strong> Follow each booking from instructor review to facilities confirmation.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Handover.</strong> Transfer the section beadle role to a classmate’s PUP webmail. Your instructor approves it.</div>
+        }
+        else if (string.Equals(accountRole, "professor", StringComparison.OrdinalIgnoreCase))
+        {
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Status blueprint.</strong> Click a room to inspect who is in it and today’s slots.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Schedules.</strong> Select a class, or book a slot between 7:30 AM and 9:00 PM. Conflicts are rejected.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Inbox &amp; beadles.</strong> Approve a primary or backup room, and invite section beadles by PUP webmail.</div>
         }
         else
         {
-            <div class="flex items-center gap-2 shrink-0 ml-auto">
-                <div role="group" aria-label="Color theme" class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-white/10 border border-white/20">
-                    <button type="button"
-                            data-theme-option="light"
-                            aria-pressed="false"
-                            title="Light theme"
-                            aria-label="Light theme"
-                            class="rr-header-theme-option inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                        </svg>
-                        <span class="hidden md:inline">Light</span>
-                    </button>
-                    <button type="button"
-                            data-theme-option="dark"
-                            aria-pressed="false"
-                            title="Dark theme"
-                            aria-label="Dark theme"
-                            class="rr-header-theme-option inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                        </svg>
-                        <span class="hidden md:inline">Dark</span>
-                    </button>
-                    <button type="button"
-                            data-theme-option="midnight"
-                            aria-pressed="false"
-                            title="Midnight theme"
-                            aria-label="Midnight theme"
-                            class="rr-header-theme-option inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
-                        </svg>
-                        <span class="hidden md:inline">Midnight</span>
-                    </button>
-                </div>
-
-                <a asp-controller="Auth"
-                   asp-action="Login"
-                   aria-label="Log in as staff or beadle"
-                   class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white shadow-sm no-underline whitespace-nowrap">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                        <polyline points="10 17 15 12 10 7" />
-                        <line x1="15" y1="12" x2="3" y2="12" />
-                    </svg>
-                    <span>Log in</span>
-                </a>
-            </div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Live radar.</strong> Students can inspect the 5th floor without signing in. Staff and beadles use PUP webmail.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Appearance.</strong> Light and Dark stay in this menu and follow you between pages.</div>
         }
+        <div class="flex justify-end">
+            <button type="button" data-close-guide class="btn-crimson rounded-full px-4 py-2 text-xs font-semibold cursor-pointer">Close Guide</button>
+        </div>
     </div>
-</header>
+</dialog>

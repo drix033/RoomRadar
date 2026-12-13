@@ -1,0 +1,103 @@
+@using System.Globalization
+@model TimetableBoardViewModel
+@{
+    var order = new[] { "S501", "S502", "S503", "S504", "S508", "S510", "S511" };
+    const int dayStart = 450;
+    const int dayEnd = 1260;
+    const double daySpan = dayEnd - dayStart;
+    var hourMarks = new (int Minutes, string Label)[]
+    {
+        (450, "7:30"), (480, "8AM"), (540, "9AM"), (600, "10AM"), (660, "11AM"), (720, "12PM"),
+        (780, "1PM"), (840, "2PM"), (900, "3PM"), (960, "4PM"), (1020, "5PM"), (1080, "6PM"),
+        (1140, "7PM"), (1200, "8PM"), (1260, "9PM")
+    };
+    string Place(int minutes) => ((minutes - dayStart) / daySpan * 100d).ToString("0.##", CultureInfo.InvariantCulture);
+    var lookup = Model.Rooms.ToDictionary(
+        room => string.IsNullOrWhiteSpace(room.DisplayCode) ? room.Code : room.DisplayCode,
+        room => room,
+        StringComparer.OrdinalIgnoreCase);
+    var rooms = order
+        .Select(code => lookup.TryGetValue(code, out var room) ? room : new RoomTileViewModel { Code = code, DisplayCode = code })
+        .Where(room =>
+        {
+            var code = string.IsNullOrWhiteSpace(room.DisplayCode) ? room.Code : room.DisplayCode;
+            return Model.StatusFilter switch
+            {
+                "available" => room.Status == "available",
+                "inuse" => room.Status == "inuse",
+                "maintenance" => room.Status is "broken" or "unusable",
+                _ => order.Contains(code, StringComparer.OrdinalIgnoreCase)
+            };
+        })
+        .ToList();
+}
+<div class="art-card rounded-2xl overflow-hidden tt-card" role="region" aria-label="Floor timetable">
+    <div class="tt-head">
+        <div>ROOM</div>
+        <div class="tt-hour-track">
+            @foreach (var mark in hourMarks)
+            {
+                <span class="@(mark.Minutes == dayEnd ? "is-end" : "")" style="left:@Place(mark.Minutes)%">@mark.Label</span>
+            }
+        </div>
+    </div>
+    @if (rooms.Count == 0)
+    {
+        <p class="p-6 text-center text-xs art-text-muted">No classrooms match the selected room status filter.</p>
+    }
+    @foreach (var room in rooms)
+    {
+        var code = string.IsNullOrWhiteSpace(room.DisplayCode) ? room.Code : room.DisplayCode;
+        var slots = Model.Slots.Where(slot => string.Equals(slot.Room, code, StringComparison.OrdinalIgnoreCase)).ToList();
+        <div class="tt-line">
+            <div class="tt-room">
+                <strong>@code</strong>
+                @if (!string.IsNullOrWhiteSpace(room.StatusLabel))
+                {
+                    <span class="tt-room-status is-@room.Status">@room.StatusLabel</span>
+                }
+            </div>
+            <div class="tt-slots">
+                @foreach (var slot in slots)
+                {
+                    var start = Math.Clamp(slot.StartMinutes, dayStart, dayEnd);
+                    var end = Math.Clamp(slot.EndMinutes, start + 15, dayEnd);
+                    var box = $"left:{Place(start)}%;width:{Place(end - start + dayStart)}%";
+                    var tone = slot.IsPending ? "status-broken" : slot.IsMine ? "status-info" : "art-subtle";
+                    var badge = slot.IsNow ? "NOW" : slot.Badge;
+                    if (!string.IsNullOrWhiteSpace(Model.Controller))
+                    {
+                        <a asp-controller="@Model.Controller"
+                           asp-action="Dashboard"
+                           asp-route-tab="@Model.Tab"
+                           asp-route-scheduleId="@slot.Id"
+                           class="tt-block @tone @(slot.Id == Model.SelectedSlotId ? "is-selected" : "")"
+                           style="@box">
+                            <span class="tt-block-top">
+                                <strong>@slot.Section</strong>
+                                @if (!string.IsNullOrWhiteSpace(badge))
+                                {
+                                    <em class="@(slot.IsNow ? "btn-crimson" : "")">@badge</em>
+                                }
+                            </span>
+                            <span>@slot.Faculty · @slot.TimeLabel</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="tt-block @tone" style="@box">
+                            <span class="tt-block-top">
+                                <strong>@slot.Section</strong>
+                                @if (!string.IsNullOrWhiteSpace(badge))
+                                {
+                                    <em class="@(slot.IsNow ? "btn-crimson" : "")">@badge</em>
+                                }
+                            </span>
+                            <span>@slot.Faculty · @slot.TimeLabel</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>

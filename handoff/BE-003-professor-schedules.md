@@ -1,16 +1,34 @@
-# BE-003: Professor schedule management API
+# BE-003: Professor schedule management
 
-**Status:** Placeholder; proposal-derived and pending confirmation.
+**Status:** Not started as a persistent API. The rules that exist run in memory inside `PlaceholderFloorData`.
 
-## Feature
+**Where it lives:** `InstructorController` posts `AddSchedule`, `EditSchedule`, and `RemoveSchedule`.
 
-Support authorized professors managing their own class schedules, with server-side ownership checks and agreed validation.
+## What the MVC app does now
 
-## Acceptance placeholders
+- A professor session is required. The demo cookie is the session.
+- Adds and edits check the 7:30 AM–9:00 PM window.
+- The same room cannot take a range that starts before another range ends and ends after that range starts. A range that only touches the next range at one minute is allowed by this check. That touching behavior is not a confirmed product rule.
+- A Broken or Unusable room cannot be booked.
+- The professor edit path is limited to that instructor's own class in the in-memory list.
+- New bookings are stored as Friday entries in `PlaceholderFloorData`.
 
-- [ ] Define schedule data fields, recurrence, boundaries, and create/update/delete semantics.
-- [ ] Reject writes by a professor to another professor's schedules.
-- [ ] Reject room/time conflicts according to the confirmed overlap rule.
-- [ ] Specify validation and conflict responses in the shared API contract.
+## Still not done
 
-**Depends on:** BE-002 and confirmed schedule model/time rules. Does not depend on BE-004; assignment authorization consumes the schedule/subject model.
+- SQLite persistence, ownership that survives a restart, and a shared write path with the public read model.
+- Confirmed increment size and touching-boundary rule.
+- A professor history record for the change. That belongs to BE-009.
+
+## Acceptance still open
+
+- [x] Window and overlap checks exist for the in-memory instructor posts.
+- [ ] Writes survive a restart and use the same tables as the public map.
+- [ ] One professor cannot change another professor's schedule once accounts are real.
+
+## Depends on
+
+BE-002 for a real session. Does not depend on BE-004.
+
+## Handoff evidence
+
+`CheckConflictUnlocked` and `ValidateTimeRange` in `PlaceholderFloorData`. No separate HTTP API.

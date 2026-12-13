@@ -1,13 +1,20 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using Room_Radar_App.Models;
+using RoomRadar.Services;
 
 namespace Room_Radar_App.Controllers;
 
 public class StudentController : Controller
 {
+    private readonly RoomAvailabilityService _availability;
+
+    public StudentController(RoomAvailabilityService availability)
+    {
+        _availability = availability;
+    }
+
     [HttpGet]
-    public IActionResult Index(string? room = null, string? filter = null, string? day = null)
+    public async Task<IActionResult> Index(string? room = null, string? filter = null, string? day = null, CancellationToken cancellationToken = default)
     {
         string? facultyName = null;
         if (Request.Cookies.TryGetValue(AuthController.StaffSessionCookie, out var raw) &&
@@ -26,7 +33,7 @@ public class StudentController : Controller
             }
         }
 
-        var model = PlaceholderFloorData.BuildStudentFloorMap(room, filter, day, facultyName);
+        var model = await _availability.GetFloorMapAsync(room, filter, day, facultyName, cancellationToken);
         return View(model);
     }
 }

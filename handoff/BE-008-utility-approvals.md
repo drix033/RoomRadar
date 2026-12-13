@@ -1,16 +1,33 @@
 # BE-008: Utility account and room-use approvals
 
-**Status:** Placeholder; Must account approval and Should room-use requests are separate priority items.
+**Status:** Not started for account approval. Room-request confirmation and faculty invite exist only in memory. Room-use requests as a separate Should workflow stay future.
 
-## Feature
+**Where it lives:** `UtilityController.FinalizeRequest` and `InviteFaculty`.
 
-Provide authorized utility personnel with server-side review and decision actions for professor accounts. Room-use requests are Should priority and future scope.
+## What the MVC app does now
 
-## Acceptance placeholders
+- A utility session is required.
+- Finalize approves or declines a request that the in-memory flow already treats as professor-approved.
+- Invite faculty stores the email on the in-memory invite list.
+- No professor account is activated or blocked by these posts.
+- No utility account is verified by a system administrator.
 
-- [ ] Define professor account states, eligibility, decision permissions, and audit fields; separately identify the system administrator who verifies utility accounts.
-- [ ] Enforce utility role authorization and single valid state transitions.
-- [ ] Specify the beadle-to-professor-to-utility room-use request sequence before future implementation.
-- [ ] Specify errors and response shapes in the API contract.
+## Still not done
 
-**Depends on:** BE-002 and account-verification policy. Room-use requests do not block Must account approval.
+- Professor account states and the decision that activates them.
+- The actor who verifies utility accounts. This brief does not choose that person.
+- A persistent room-use sequence beyond the current in-memory request.
+
+## Acceptance still open
+
+- [x] Utility can confirm or decline an in-memory professor-approved request.
+- [ ] Professor accounts stay inactive until a utility decision.
+- [ ] Utility accounts stay inactive until the named verifier decides.
+
+## Depends on
+
+BE-002 and the open verifier question. The room-request card does not block or replace account approval.
+
+## Handoff evidence
+
+`PlaceholderFloorData` final-approval list and faculty invites. No account table.

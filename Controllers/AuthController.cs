@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Mvc;
-using RoomRadar.Controllers;
 using Room_Radar_App.Models.ViewModels;
 
 namespace Room_Radar_App.Controllers;
@@ -267,7 +266,7 @@ public class AuthController : Controller
         Response.Cookies.Delete(StaffSessionCookie);
         Response.Cookies.Delete(Pending2FaCookie);
         TempData["Notice"] = "You have been signed out.";
-        return RedirectToAction(nameof(HomeController.Index), "Home");
+        return RedirectToAction("Index", "Student");
     }
 
     private static LoginViewModel BuildStep2Model(PendingTwoFactorState pending, int remainingSeconds, string otp)
