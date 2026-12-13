@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Mvc;
-using Room_Radar_App.Models.ViewModels;
+using RoomRadar.Models.ViewModels;
 
-namespace Room_Radar_App.Controllers;
+namespace RoomRadar.Controllers;
 
 /// <summary>Handles staff sign-in, verification, invitations, and sign-out.</summary>
 public class AuthController : Controller

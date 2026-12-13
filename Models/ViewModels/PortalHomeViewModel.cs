@@ -1,4 +1,4 @@
-namespace Room_Radar_App.Models.ViewModels;
+namespace RoomRadar.Models.ViewModels;
 
 public class PortalHomeViewModel
 {

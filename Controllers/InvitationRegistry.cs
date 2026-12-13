@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Room_Radar_App.Controllers;
+namespace RoomRadar.Controllers;
 
 internal static class InvitationRegistry
 {
