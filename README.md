@@ -18,24 +18,6 @@ Start with the [project brief](docs/project-brief.md) for the known scope and op
 - [Agent routing](AGENT_ROUTING.md): where to look and how to approach different work.
 - [Development playbook](Playbook.md): a lightweight workflow for planning, implementing, and handing off work.
 
-## Run it in VS Code
-
-The app targets **.NET 11**. An older SDK, including .NET 10, cannot build it, and VS Code reports that .NET was not found.
-
-1. Install the .NET 11 SDK from [https://dotnet.microsoft.com/download/dotnet/11.0](https://dotnet.microsoft.com/download/dotnet/11.0). Choose the SDK installer, not the runtime only.
-2. Close and reopen the terminal, then run `dotnet --version`. It should print `11.0` or newer.
-3. Open this folder in VS Code and install the recommended C# extensions.
-4. Press **F5** and choose **Run RoomRadar**. The startup project is `RoomRadar.slnx`.
-
-From a terminal in this folder:
-
-```bash
-dotnet build
-dotnet run --project RoomRadar.csproj
-```
-
-The site listens on the address printed in the terminal (development profile: http://localhost:5144).
-
 ## Current state
 
 RoomRadar is an ASP.NET Core MVC application targeting .NET 11. Razor views serve a public six-room floor map and role dashboards for instructors, beadles, and utility staff. Authentication, invitation acceptance, schedules, requests, maintenance state, and audit entries currently use in-memory placeholder implementations; they are not persistent across application restarts. Build with `dotnet build`.

@@ -266,7 +266,7 @@ public class AuthController : Controller
         Response.Cookies.Delete(StaffSessionCookie);
         Response.Cookies.Delete(Pending2FaCookie);
         TempData["Notice"] = "You have been signed out.";
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction(nameof(HomeController.Index), "Home");
     }
 
     private static LoginViewModel BuildStep2Model(PendingTwoFactorState pending, int remainingSeconds, string otp)
