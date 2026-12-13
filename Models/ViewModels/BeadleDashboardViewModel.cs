@@ -1,4 +1,4 @@
-namespace RoomRadar.Models.ViewModels;
+namespace Room_Radar_App.Models.ViewModels;
 
 public class BeadleDashboardViewModel
 {

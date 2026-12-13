@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using RoomRadar.Models;
+using Room_Radar_App.Models;
 
-namespace RoomRadar.Controllers;
+namespace Room_Radar_App.Controllers;
 
 public class StudentController : Controller
 {

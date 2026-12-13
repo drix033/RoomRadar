@@ -1,6 +1,6 @@
-using RoomRadar.Models.ViewModels;
+using Room_Radar_App.Models.ViewModels;
 
-namespace RoomRadar.Models;
+namespace Room_Radar_App.Models;
 
 /// <summary>
 /// Thread-safe in-memory placeholder store for South Wing 5th Floor (S501-S506) schedules,

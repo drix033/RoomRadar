@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using RoomRadar.Models;
-using RoomRadar.Models.ViewModels;
+using Room_Radar_App.Models;
+using Room_Radar_App.Models.ViewModels;
 
-namespace RoomRadar.Controllers;
+namespace Room_Radar_App.Controllers;
 
 public sealed class BeadleController : Controller
 {

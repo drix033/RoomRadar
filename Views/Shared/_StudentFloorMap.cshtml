@@ -1,4 +1,4 @@
-@model RoomRadar.Models.ViewModels.StudentFloorMapViewModel
+@model StudentFloorMapViewModel
 @{
     var routeController = ViewContext?.RouteData?.Values["controller"]?.ToString();
     var targetController = string.IsNullOrWhiteSpace(routeController) ? "Home" : routeController;
