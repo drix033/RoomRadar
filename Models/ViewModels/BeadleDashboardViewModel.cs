@@ -14,6 +14,7 @@ public class BeadleDashboardViewModel
     public IReadOnlyList<DateChoiceViewModel> DateChoices { get; set; } = Array.Empty<DateChoiceViewModel>();
 
     public IReadOnlyList<BeadleSectionScheduleViewModel> SectionSchedules { get; set; } = Array.Empty<BeadleSectionScheduleViewModel>();
+    public IReadOnlyList<TimetableSlotViewModel> FloorSchedules { get; set; } = Array.Empty<TimetableSlotViewModel>();
     public BeadleDualRequestForm RequestForm { get; set; } = new();
     public IReadOnlyList<BeadleRequestTrackerViewModel> SubmittedRequests { get; set; } = Array.Empty<BeadleRequestTrackerViewModel>();
     public BeadleHandoverForm HandoverForm { get; set; } = new();
@@ -51,7 +52,7 @@ public class BeadleSectionScheduleViewModel
 public class BeadleDualRequestForm
 {
     public string Opt1Date { get; set; } = "Fri, Dec 4";
-    public string Opt1Room { get; set; } = "S505";
+    public string Opt1Room { get; set; } = "S510";
     public int? Opt1StartMinutes { get; set; } = 600; // 10:00 AM
     public int? Opt1EndMinutes { get; set; } = 720;   // 12:00 PM
 

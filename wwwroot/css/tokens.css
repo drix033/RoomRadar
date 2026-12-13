@@ -1,6 +1,37 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Source Sans 3 (SIL Open Font License). Files live in wwwroot/fonts so the page does not call a font CDN. */
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-700.woff2") format("woff2");
+}
+
 :root {
-  --font-display: 'Times New Roman', Times, serif;
-  --font-interface: 'Roboto', sans-serif;
+  --font-display: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-interface: "Source Sans 3", "Segoe UI", sans-serif;
 }
 
 :root,

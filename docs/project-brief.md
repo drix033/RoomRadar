@@ -15,7 +15,7 @@
 - The team has four role owners: you handle backend, Harvey handles UI/UX, John Rafael handles frontend, and Lowen handles pitching.
 - The current implementation is an ASP.NET Core MVC application targeting .NET 11, with Razor views and C# view models. Authentication, invitations, schedules, requests, maintenance state, and audit entries use in-memory placeholder stores.
 - Role dashboards are available for instructors, beadles, and utility staff. Role sessions and invitation acceptance remain placeholder flows and are not backed by persistent identity or storage.
-- The public landing page is the six-room South Wing floor map (S501–S506); students do not need to sign in to view room status. Staff and beadles use the login flow.
+- The public landing page is the South Wing floor map for S501–S504, S508, S510, and S511. Students do not need to sign in to view room status. Staff and beadles use the login flow.
 
 Treat the supplied proposal as the working functional scope. Confirm any ambiguity or change with the team and record the decision before changing downstream requirements.
 
@@ -47,16 +47,23 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-11-23 | Preserve the original FSD unchanged in `docs/reference/` for shared team access. | Approved by project owner | Owner approved the PDF copy; its SHA-256 was checked against the supplied file. |
 | 2026-11-23 | Utility staff and administrators supply and maintain room/class data. | Approved by project owner | The actual inventory and record fields still need to be provided. |
 | 2026-11-23 | Use `Asia/Manila`; schedules must fit within 7:30 AM–9:00 PM. | Approved by project owner | Increment and endpoint handling remain to be specified. |
-| 2026-11-23 | Make FSD room/schedule details public; Broken/Unusable overrides schedule status and triggers a red alert/reschedule path for the affected scheduler if unresolved. | Approved by project owner | Alert channel, trigger timing, and reschedule transitions remain open. |
+| 2026-11-23 | Make FSD room/schedule details public; Broken/Unusable overrides schedule status and triggers a red alert/reschedule path for the affected scheduler if unresolved. | Approved by project owner | The 2026-12-13 design decision below is the alert channel. Repair transitions remain open. |
 | 2026-11-23 | Prioritize all FSD Must requirements first; retain Should and Could requirements for future updates. | Approved by project owner | See the requirements traceability matrix and task tracker. |
 | 2026-12-10 | Use the six-room S501–S506 floor map as the public app landing page; reserve sign-in for staff and beadles. | Approved by project owner | Confirmed in the current implementation request; the prototype reference still contains older eight-room and student-login flows. |
 | 2026-12-10 | Require a shared confirmation dialog for staff POST actions and a five-second countdown for semester reset. | Approved by project owner | Shared modal is connected to role-dashboard POST forms; reset uses the dangerous-action countdown. |
 | 2026-12-10 | Add Instructor, Beadle, and Utility role dashboards plus a two-step invitation acceptance page. | Approved by project owner | Implemented as ASP.NET Core MVC controllers and Razor views backed by in-memory placeholder data. |
+| 2026-12-13 | Schedule window is 7:30 AM–9:00 PM in Asia/Manila. | Approved by project owner | Replaces the placeholder 7:00 AM–8:00 PM grid. |
+| 2026-12-13 | The public floor map reads rooms and section schedules from the MVC app's SQLite database. | Approved by project owner | C# Entity Framework models in this project. A class is shown on the weekday stored for that section. |
+| 2026-12-13 | Keep the interface in Razor, C#, and the project's own CSS. | Approved by project owner | No Tailwind or other frontend framework. |
+| 2026-12-13 | Draw the public floor as S511, S510, S508 across the north, S501–S503 across the south, and S504 on the east. | Approved by project owner | Matches the floor-plan design. S505 and S506 remain in the sample database and are not drawn on this floor. |
+| 2026-12-13 | Accept the current Razor layouts as the visual baseline and fill FE/BE behavior next. | Recorded from owner review | Do not treat in-memory instructor, beadle, or utility actions as finished features. See the implementation tracker for which tasks are layout-accepted, partial, or not started. |
+| 2026-12-13 | The maintenance alert is the Broken or Unusable tile and inspector note. | Chosen by project owner | No email, banner, or other channel. Repair versus still-unusable transitions stay open. |
+| 2026-12-13 | A request stays pending until Approve or Decline. There is no Stale label. | Chosen by project owner | Recorded in the design brief and in FE-005, FE-006, BE-005, and BE-006. |
 
 ## Open questions
 
 - What are the exact room inventory and class-record fields, and how are updates supplied?
-- What schedule increments and boundary behavior apply within the approved daily window?
-- When and how is a red maintenance alert delivered, and what status transitions define repaired versus still unusable?
+- What schedule increments apply, and does a class that ends at the same minute the next one starts count as an overlap? The in-memory check currently allows that touching pair.
+- What status transitions define repaired versus still unusable? The alert itself is the on-screen Broken or Unusable state.
 - Who verifies utility-personnel accounts under the FSD's project-team/system-administrator requirement?
-- Which stack, API shape, database, email delivery provider, and deployment target will the team approve?
+- Which email delivery provider and deployment target will the team approve? The app stack is ASP.NET Core MVC, Razor, and SQLite. Staff flows do not have a separate JSON API.

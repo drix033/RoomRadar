@@ -1,30 +1,36 @@
 # FE-001: Public room browser
 
-**Status:** Proposed; pending team priority and design/API agreement. Derived from RoomRadar FSD v0.1.
+**Status:** Layout accepted. The public map is the one Must screen that reads SQLite. Derived from RoomRadar FSD v0.1 and the 2026-12-13 design brief.
 
-## Outcome
+**Where it lives:** `Student/Index`, rendered by `Views/Shared/_StudentFloorMap.cshtml`. `Home/Index` is not this map.
 
-Let a student browse the in-scope rooms and understand which are Available or In Use, without signing in.
+## What the MVC app does now
 
-## Scope
+- Anyone can open the floor map with no sign-in.
+- Filters are All, Available, In use, and Maintenance, each with a count. A filter dims the other rooms.
+- Weekday chips are Mon–Sat. The selected day changes the classes shown.
+- The drawn rooms are S511, S510, and S508 on the north, S501–S503 on the south, and S504 on the east. S505 and S506 stay in the database and are not drawn.
+- Selecting a room fills the inspector with status, faculty, section, subject, and time. Broken and Unusable replace the class details.
+- Wide screens use the blueprint. Narrow screens use the corridor plus a detail card.
+- The page is server-rendered. There is no skeleton. Today's map can refresh status in place. The header clock uses Asia/Manila.
 
-- Render the room inventory returned by the agreed backend contract.
-- Show each room's current status and, when In Use, the professor, year/section, subject, and time range supplied by that contract.
-- Include loading, empty, and recoverable error states. Follow Harvey's approved responsive and accessible design when available.
+## Still not done
 
-## Acceptance criteria to confirm
+- The room inventory fields and how updates are supplied are still open in the project brief.
+- Schedule increment size is still open. This screen does not book rooms.
+- Empty and error coverage is the "no class this day" note. There is no separate failure page when the database read fails.
 
-- The team approves the room list fields, sort order, and refresh behavior.
-- Status and schedule details match the agreed timezone, time boundaries, and maintenance precedence.
-- Public browsing works without authentication and does not expose fields beyond the approved student view.
-- Loading, empty, and error states are represented in the approved design.
+## Acceptance still open
 
-## Dependencies
+- [x] Public browsing works without authentication.
+- [x] Status labels are Available, In use, Broken, and Unusable, and Broken/Unusable win.
+- [x] The schedule window shown around this map is 7:30 AM–9:00 PM.
+- [ ] The team confirms the room list fields, sort order, and what a failed read shows.
 
-- BE-001 and the agreed `docs/api-contract.md`.
-- Confirmed room inventory and source data.
-- Approved UI flow/design from Harvey.
+## Depends on
+
+BE-001. Staff writes are out of scope here and stay on `PlaceholderFloorData`.
 
 ## Handoff evidence
 
-Record the implemented route/view, supported states, and verification evidence in the implementation plan when work begins. No frontend stack or route is prescribed because the repository has not selected one.
+Route `Student/Index` calls `RoomAvailabilityService.GetFloorMapAsync`. Display codes drop the stored wing prefix, so SW5-501 is shown as S501. Layout matches the design brief. This brief is not a verification record.

@@ -5,6 +5,7 @@ namespace Room_Radar_App.Models.ViewModels;
 public sealed class UtilityViewModels
 {
     public string ActiveTab { get; set; } = "rooms";
+    public StudentFloorMapViewModel FloorMap { get; set; } = new();
     public IReadOnlyList<UtilityRoomViewModel> Rooms { get; set; } = Array.Empty<UtilityRoomViewModel>();
     public IReadOnlyList<PendingInboxRequestViewModel> FinalApprovals { get; set; } = Array.Empty<PendingInboxRequestViewModel>();
     public IReadOnlyList<TimetableSlotViewModel> Schedules { get; set; } = Array.Empty<TimetableSlotViewModel>();

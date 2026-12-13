@@ -2,10 +2,11 @@
   "use strict";
 
   var STORAGE_KEY = "rr-theme";
-  var VALID_THEMES = ["light", "dark", "midnight"];
+  var VALID_THEMES = ["light", "dark"];
   var root = document.documentElement;
 
   function normalizeTheme(value) {
+    if (value === "midnight") return "dark";
     return VALID_THEMES.indexOf(value) !== -1 ? value : null;
   }
 
@@ -25,13 +26,14 @@
 
   function applyTheme(theme) {
     var activeTheme = normalizeTheme(theme) || "light";
-    var isDarkVariant = activeTheme === "dark" || activeTheme === "midnight";
+    var isDarkVariant = activeTheme === "dark";
 
     root.setAttribute("data-theme", activeTheme);
     root.classList.toggle("theme-light", activeTheme === "light");
-    root.classList.toggle("theme-dark", activeTheme === "dark");
-    root.classList.toggle("theme-midnight", activeTheme === "midnight");
+    root.classList.toggle("theme-dark", isDarkVariant);
+    root.classList.remove("theme-midnight");
     root.classList.toggle("dark", isDarkVariant);
+    root.style.colorScheme = activeTheme;
 
     document.querySelectorAll("[data-theme-option]").forEach(function (btn) {
       var option = btn.getAttribute("data-theme-option");
@@ -110,6 +112,64 @@
         toggle.focus();
       }
     });
+  }
+
+  function manilaParts(date) {
+    var parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Manila",
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).formatToParts(date);
+    var bag = {};
+    parts.forEach(function (part) {
+      if (part.type !== "literal") bag[part.type] = part.value;
+    });
+    return bag;
+  }
+
+  function formatManilaClock(date) {
+    var bag = manilaParts(date);
+    var minute = bag.minute || "00";
+    var second = bag.second || "00";
+    var dayPeriod = (bag.dayPeriod || "").toUpperCase();
+    return (bag.hour || "12") + ":" + minute + ":" + second + (dayPeriod ? " " + dayPeriod : "");
+  }
+
+  function initLiveClock() {
+    var nodes = document.querySelectorAll("[data-live-clock]");
+    if (!nodes.length) return;
+
+    function tick() {
+      var label = formatManilaClock(new Date());
+      nodes.forEach(function (node) {
+        node.textContent = label;
+      });
+    }
+
+    tick();
+    window.setInterval(tick, 1000);
+  }
+
+  function initLiveStatus() {
+    var root = document.querySelector("[data-live-status]");
+    if (!root) return;
+
+    var lastMinute = manilaParts(new Date()).minute;
+    window.setInterval(function () {
+      var minute = manilaParts(new Date()).minute;
+      if (minute === lastMinute) return;
+      lastMinute = minute;
+
+      var modal = document.querySelector("[data-confirm-modal]");
+      if (modal && !modal.classList.contains("hidden")) return;
+
+      var active = document.activeElement;
+      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;
+
+      window.location.reload();
+    }, 1000);
   }
 
   function initAlerts() {
@@ -375,14 +435,55 @@
     document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !modal.classList.contains("hidden")) close(); });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function initWorkspaceGuide() {
+    var dialog = document.getElementById("rr-workspace-guide");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    document.querySelectorAll("[data-open-guide]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var menu = document.querySelector("[data-header-menu]");
+        if (menu) menu.classList.add("hidden");
+        dialog.showModal();
+      });
+    });
+    dialog.querySelectorAll("[data-close-guide]").forEach(function (button) {
+      button.addEventListener("click", function () { dialog.close(); });
+    });
+  }
+
+  function applyPickedDate(button) {
+    var select = document.querySelector("[data-date-target]");
+    if (!select || !button) return;
+    select.value = button.getAttribute("data-pick-date");
+    document.querySelectorAll("[data-pick-date]").forEach(function (item) { item.classList.remove("is-picked"); });
+    button.classList.add("is-picked");
+  }
+
+  function initDatePicker() {
+    document.querySelectorAll("[data-pick-date]").forEach(function (button) {
+      button.addEventListener("pointerenter", function () { applyPickedDate(button); });
+      button.addEventListener("focus", function () { applyPickedDate(button); });
+      button.addEventListener("click", function () { applyPickedDate(button); });
+    });
+  }
+
+  function boot() {
     initThemeToggle();
     initHeaderMenu();
+    initLiveClock();
+    initLiveStatus();
     initAlerts();
     initOtpInputs();
     initOtpCountdown();
     initStudentBottomSheet();
     initInfoTips();
     initConfirmModal();
-  });
+    initWorkspaceGuide();
+    initDatePicker();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();

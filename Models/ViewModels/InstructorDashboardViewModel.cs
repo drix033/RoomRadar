@@ -28,6 +28,16 @@ public class TimeOptionViewModel
     public string Label { get; set; } = string.Empty;
 }
 
+public class TimetableBoardViewModel
+{
+    public IReadOnlyList<TimetableSlotViewModel> Slots { get; set; } = Array.Empty<TimetableSlotViewModel>();
+    public IReadOnlyList<RoomTileViewModel> Rooms { get; set; } = Array.Empty<RoomTileViewModel>();
+    public string? SelectedSlotId { get; set; }
+    public string? Controller { get; set; }
+    public string? Tab { get; set; }
+    public string StatusFilter { get; set; } = "all";
+}
+
 public class TimetableSlotViewModel
 {
     public string Id { get; set; } = string.Empty;
@@ -50,7 +60,7 @@ public class TimetableSlotViewModel
 
 public class InstructorAddScheduleForm
 {
-    public string Room { get; set; } = "S505";
+    public string Room { get; set; } = "S510";
     public int StartMinutes { get; set; } = 600; // 10:00 AM
     public int EndMinutes { get; set; } = 720;   // 12:00 PM
     public string Section { get; set; } = "BSIT31D";

@@ -1,15 +1,32 @@
 # FE-004: Beadle assignments
 
-**Status:** Placeholder; proposal-derived and pending confirmation.
+**Status:** Layout accepted for the instructor Beadles tab and the current invitation form. Assignments are in memory.
 
-## Feature
+**Where it lives:** `Instructor/Dashboard?tab=beadles`. Posts: `InviteBeadle`, `RemoveBeadle`. The invited person uses `Auth/Invite`.
 
-Let professors assign or remove beadles for selected subjects and show the current assignment state.
+## What the MVC app does now
 
-## Acceptance placeholders
+- The Beadles tab lists assigned section beadles and keeps an invite card on the right.
+- Invite and remove ask for confirmation.
+- `Auth/Invite` is a two-step form. An invalid or used link says the invitation is unavailable and links to login. Step 1 accepts or declines. Step 2 asks for a display name.
+- The prototype's faculty/beadle preview toggle is not part of this screen.
 
-- [ ] Confirm how professors find/select eligible beadles and whether assignments need consent.
-- [ ] Show assignment list, add/remove actions, validation, and success/error states.
-- [ ] Clearly indicate which subject permissions each beadle receives.
+## Still not done
 
-**Depends on:** BE-004, approved design, confirmed account and subject data sources.
+- Eligible beadles are not chosen from a confirmed year/section directory.
+- Removing an assignment does not define what happens to a request that is already pending. The design brief says a request stays pending until Approve or Decline, with no Stale label.
+- Invites do not persist.
+
+## Acceptance still open
+
+- [x] The list, invite card, and two-step invitation form exist.
+- [ ] Assignment source lists and the effect of removal on a pending request are confirmed.
+- [ ] The invitation survives a restart.
+
+## Depends on
+
+BE-004 and BE-002.
+
+## Handoff evidence
+
+Views `Instructor/Dashboard.cshtml` and `Auth/Invite.cshtml`. Data is `PlaceholderFloorData`.

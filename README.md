@@ -20,4 +20,4 @@ Start with the [project brief](docs/project-brief.md) for the known scope and op
 
 ## Current state
 
-RoomRadar is an ASP.NET Core MVC application targeting .NET 11. Razor views serve a public six-room floor map and role dashboards for instructors, beadles, and utility staff. Authentication, invitation acceptance, schedules, requests, maintenance state, and audit entries currently use in-memory placeholder implementations; they are not persistent across application restarts. Build with `dotnet build`.
+RoomRadar is an ASP.NET Core MVC application targeting .NET 11. The landing page is the public floor map, backed by the SQLite database through Entity Framework. Room status uses the current Asia/Manila time, and section classes appear on the weekday stored with each schedule. The allowed schedule window is 7:30 AM–9:00 PM. The 2026-12-13 layout review accepted the current screens. Next work fills the FE and BE tasks in the [implementation plan](docs/implementation-plan.md). Role dashboards for instructors, beadles, and utility staff still use in-memory placeholder workflows. Build with `dotnet build`. Run with `dotnet run`.

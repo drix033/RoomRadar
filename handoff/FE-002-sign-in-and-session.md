@@ -1,16 +1,34 @@
 # FE-002: Sign-in and session
 
-**Status:** Placeholder; Must requirements are current-release scope. FR-005 twelve-hour sessions are Should/future scope.
+**Status:** Layout accepted. The card matches the design brief. The session behind it is still a demo. FR-005 twelve-hour sessions stay Should and future.
 
-## Feature
+**Where it lives:** `Auth/Login` and `Auth/Verify2FA`, in `Views/Auth/Login.cshtml`. Sign-out is `Auth/Logout`. The header menu reads the staff session cookie.
 
-Build the professor, beadle, and utility-personnel sign-in flow: email/password followed by a code sent to the registered PUP email. Represent code entry, invalid/expired states, and signed-in session state. The FSD specifies a 5-to-10-minute code lifetime and a maximum of three failed entries per code; after three failures the code is invalidated, but the account is not locked. Twelve-hour session expiry is Should/future scope.
+## What the MVC app does now
 
-## Acceptance placeholders
+- Step 1 asks for a PUP webmail address and a password. Errors use the alert above the form.
+- Three demo buttons submit the instructor, utility, and beadle roles.
+- Step 2 asks for a 6-digit code, shows a countdown, and names the pending person.
+- A signed-out visit to a staff workspace, or a visit by the wrong role, returns to this card. The public map stays open.
+- There is no skeleton and no separate permission page.
 
-- [ ] Approved flow, code expiry, attempt limit, resend behavior, and account approval states.
-- [ ] Clearly distinguish invalidated code from a locked account; allow a new code request under agreed rate limits.
-- [ ] Accessible email/code forms and loading, error, expired, and success states.
-- [ ] Session persistence and sign-out behavior match the agreed contract.
+## Still not done
 
-**Depends on:** BE-002, approved design, confirmed authentication policy. No frontend stack or route selected.
+- The code is not sent to a PUP mailbox.
+- Professor accounts are not held until utility approval.
+- The FSD code lifetime, three-attempt invalidation, and resend limits are not the rules on this card.
+- Twelve-hour expiry is not built.
+
+## Acceptance still open
+
+- [x] The two-step card and the login redirect exist.
+- [ ] Code expiry, attempt limit, resend, and inactive-account states match the FSD.
+- [ ] Sign-out and session persistence match an agreed policy beyond the demo cookie.
+
+## Depends on
+
+BE-002. The visual states are in the design brief.
+
+## Handoff evidence
+
+`AuthController` holds the demo directory and the fixed verification code. Do not treat this screen as a verified sign-in.

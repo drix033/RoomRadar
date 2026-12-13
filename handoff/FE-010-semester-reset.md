@@ -1,15 +1,31 @@
 # FE-010: Semester schedule clearing
 
-**Status:** Placeholder; proposal-derived; semester clearing and undo/redo priority require confirmation.
+**Status:** Layout accepted as a menu action. This is Should and future. Recovery behavior is not decided.
 
-## Feature
+**Where it lives:** The header menu reset action, posted to `Utility/ResetSemester`. There is no separate clearing page.
 
-Provide utility personnel with a controlled semester-start schedule-clearing flow if included in the release.
+## What the MVC app does now
 
-## Acceptance placeholders
+- Reset sits in the menu with the other menu rows.
+- The menu item opens the shared confirm dialog and uses the danger countdown, then posts the clear.
+- After the post, the utility audit tab shows a success line. There is no preview of which rows will be removed.
+- Unauthorized roles that hit the utility action are sent to the login card.
 
-- [ ] Confirm selection scope, timing, preview, confirmation, and undo/recovery requirements.
-- [ ] Show the impact before the final action and communicate completion or failure.
-- [ ] Ensure the operation cannot be triggered by an unauthorized role.
+## Still not done
 
-**Depends on:** BE-010, BE-002, BE-009, confirmed recovery policy.
+- A preview of what will be cleared.
+- Undo. This brief does not add undo.
+
+## Acceptance still open
+
+- [x] The control stays in the menu.
+- [ ] Scope, confirmation, and recovery are decided before this is treated as a finished Should feature.
+- [ ] The person sees what was cleared.
+
+## Depends on
+
+BE-010. Do not build a second page unless the owner asks for one.
+
+## Handoff evidence
+
+`Views/Shared/_Header.cshtml` menu. The design brief records reset as a menu action.

@@ -1,16 +1,34 @@
 # BE-007: Utility room administration
 
-**Status:** Placeholder; proposal-derived and pending confirmation.
+**Status:** Not started as persistent room administration. Locks live in `PlaceholderFloorData`.
 
-## Feature
+**Where it lives:** `UtilityController.SetRoomStatus`. The utility schedule tab reads the in-memory schedule list. `AddSchedule` also exists on this controller.
 
-Allow authorized utility personnel to administer room schedules and set/clear Broken or Unusable states.
+## What the MVC app does now
 
-## Acceptance placeholders
+- A utility session is required.
+- Set Broken or Unusable requires a reason and stores it on the in-memory room.
+- Mark available clears that lock.
+- Booking checks refuse a room that is already Broken or Unusable.
+- The public SQLite read does not see these locks.
+- No history row is written.
 
-- [ ] Enforce utility role authorization server-side.
-- [ ] Define maintenance-state transitions and their precedence with scheduled status.
-- [ ] Apply overlap validation to schedule changes.
-- [ ] Record each material change in the agreed history model.
+## Still not done
 
-**Depends on:** BE-002, BE-003, confirmed maintenance and conflict rules. Account approvals and room-use requests are separate workflows.
+- One room record shared with BE-001.
+- Repair versus still-unusable transitions beyond the three buttons already on the panel. This brief does not add a new status.
+- Overlap checks on any utility schedule write, using the same open touching-boundary question as BE-003.
+
+## Acceptance still open
+
+- [x] Utility posts can set and clear an in-memory Broken or Unusable lock.
+- [ ] The public read model shows that lock.
+- [ ] Each change is available to the history task.
+
+## Depends on
+
+BE-002 and the room model from BE-001. Account approval is BE-008 and is separate.
+
+## Handoff evidence
+
+`PlaceholderFloorData` maintenance fields. Design brief: no extra alert channel.

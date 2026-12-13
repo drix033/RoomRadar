@@ -1,16 +1,32 @@
 # BE-005: Beadle schedule change proposals
 
-**Status:** Placeholder; proposal-derived and pending confirmation.
+**Status:** Not started as persistent proposals. Submit and handover run in memory.
 
-## Feature
+**Where it lives:** `BeadleController.SubmitRequest` and `RequestHandover`.
 
-Accept one-time change proposals from authorized beadles and keep them pending for the responsible professor's decision.
+## What the MVC app does now
 
-## Acceptance placeholders
+- A beadle session is required.
+- Submit checks both options with the same in-memory overlap and maintenance checks used by instructor booking.
+- The request is stored apart from the active schedule until a professor approves it.
+- There is no Stale state. The request remains pending until Approve or Decline.
+- Duplicate and withdrawal rules are not defined.
 
-- [ ] Verify beadle assignment and subject ownership on every proposal.
-- [ ] Store proposal separately from the active schedule while pending.
-- [ ] Prevent invalid/overlapping proposals under the agreed conflict policy.
-- [ ] Define duplicate, withdrawal, and assignment-removed behavior.
+## Still not done
 
-**Depends on:** BE-002, BE-003, BE-004, shared API contract.
+- A check that this beadle is assigned to that subject.
+- Persistence, and a defined result when the assignment is removed while the request is pending.
+
+## Acceptance still open
+
+- [x] A beadle post can create a pending in-memory request without changing the active schedule.
+- [ ] Assignment is verified on every proposal.
+- [ ] Withdrawal and assignment-removed behavior are specified.
+
+## Depends on
+
+BE-002, BE-003, and BE-004.
+
+## Handoff evidence
+
+`PlaceholderFloorData` request list. No proposal table.

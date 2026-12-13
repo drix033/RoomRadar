@@ -7,11 +7,11 @@ namespace Room_Radar_App.Controllers;
 public sealed class InstructorController : Controller
 {
     [HttpGet]
-    public IActionResult Dashboard(string? tab = null, string? room = null, string? filter = null, string? scheduleId = null, string? editId = null)
+    public IActionResult Dashboard(string? tab = null, string? room = null, string? filter = null, string? day = null, string? scheduleId = null, string? editId = null)
     {
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
-        return View(PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, tab, filter, room, scheduleId, editId));
+        return View(PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, tab, filter, room, scheduleId, editId, day: day));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -21,7 +21,7 @@ public sealed class InstructorController : Controller
         form.Professor = StaffSession.Read(Request)!.DisplayName;
         var result = ModelState.IsValid ? PlaceholderFloorData.TryAddSchedule(form) : (false, "Complete all required schedule fields.");
         TempData[result.Item1 ? "Success" : "Error"] = result.Item2;
-        return RedirectToAction(nameof(Dashboard), new { tab = "add" });
+        return RedirectToAction(nameof(Dashboard), new { tab = "schedules" });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

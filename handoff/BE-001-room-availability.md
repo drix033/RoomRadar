@@ -1,32 +1,36 @@
 # BE-001: Room availability read model
 
-**Status:** Proposed; pending team priority and API/data decisions. Derived from RoomRadar FSD v0.1.
+**Status:** Partial. The public read exists. Staff workflows do not use it yet. The app is ASP.NET Core MVC with SQLite and Entity Framework.
 
-## Outcome
+**Where it lives:** `Services/RoomAvailabilityService.cs`, used by `StudentController.Index`. Rooms and section schedules come from the SQLite database seeded in `Data/SeedData.cs`.
 
-Provide the public room browser with the in-scope room inventory, current status, and approved schedule details without requiring sign-in.
+## What the MVC app does now
 
-## Scope
+- Returns the rooms and schedules the public map draws, without sign-in.
+- Status uses the current Asia/Manila clock when the selected weekday is today. A class start counts as in use. The end does not.
+- On any other weekday, a room with a later class still reads Available and the map shows that class as next.
+- Broken and Unusable override the schedule.
+- Public fields on a selected room include faculty, section, subject, and time range.
+- The allowed window for a schedule is 7:30 AM–9:00 PM.
 
-- Define a read model for rooms and the schedule data needed by the public view.
-- Derive Available or In Use from the applicable schedule and current time.
-- Return professor, year/section, subject, and time range for an in-use room, subject to the agreed public-data policy.
-- Apply the agreed Broken/Unusable maintenance-state precedence.
+## Still not done
 
-## Acceptance criteria to confirm
+- Instructor, beadle, and utility maps and writes still use `PlaceholderFloorData`, not these tables.
+- Exact inventory fields and the update source are still open.
+- Schedule increment size is still open.
+- Whether a class that ends at the same minute the next one starts is an overlap is still open. This read model does not write schedules.
 
-- The room inventory and initial data owner/source are confirmed.
-- Timezone, schedule boundaries, granularity, and overlapping schedule behavior are specified.
-- The team agrees what public room and professor-related fields may be returned.
-- Status output is deterministic at class start/end boundaries and when a maintenance state is present.
-- Response and error shapes are documented in the agreed API contract.
+## Acceptance still open
 
-## Dependencies
+- [x] The public floor map has a server-side read model on SQLite.
+- [x] Broken and Unusable take precedence over Available and In Use.
+- [ ] Staff reads and writes share this model.
+- [ ] Inventory fields, increment size, and a failed-read response are confirmed.
 
-- Confirmed room and schedule data source.
-- Product decisions listed in the [project brief](../docs/project-brief.md).
-- FE-001 consumer and shared API agreement.
+## Depends on
+
+FE-001 consumes this read. Product decisions in the project brief still gate the remaining acceptance items.
 
 ## Handoff evidence
 
-Record data assumptions, status-rule examples, and verification evidence in the implementation plan when work begins. No endpoint, framework, or database is prescribed because the repository has not selected a stack.
+`RoomAvailabilityService.GetFloorMapAsync` is the public path. No separate JSON API was added. The MVC action is the contract for this slice.

@@ -1,17 +1,32 @@
 # BE-009: Schedule change history
 
-**Status:** Placeholder; proposal-derived and pending confirmation.
+**Status:** Not started as a history store. Utility actions append lines to an in-memory list.
 
-## Feature
+**Where it lives:** The audit strings on `PlaceholderFloorData`, shown by the utility audit tab.
 
-Record schedule changes and proposal decisions and provide the authorized history view.
+## What the MVC app does now
 
-## Acceptance placeholders
+- Some utility actions add a sentence to that list for the life of the process.
+- The list can be filtered by rough keywords: request, room, schedule, and account or invite.
+- It does not store actor, old value, and new value as fields.
+- Rejected attempts are not a separate history record.
+- Students and beadles have no read API for it.
 
-- [ ] Confirm retention and filtering requirements.
-- [ ] Record actor, timestamp, affected schedule, old/new values, and rejected attempts; define any additional reason fields.
-- [ ] Allow professor and utility access; deny student and beadle access.
-- [ ] Keep history attributable and protected from unauthorized alteration.
-- [ ] Define pagination/query shape in the API contract.
+## Still not done
 
-**Depends on:** BE-002, BE-003, BE-006, BE-007, BE-008, confirmed audit policy. History follows the workflows that produce events; those workflows do not depend on history.
+- A persistent, attributable history row for schedule edits, approvals, rejections, and maintenance changes.
+- Retention, filters, and who may query it, beyond the utility session list.
+
+## Acceptance still open
+
+- [ ] Each material schedule and maintenance change writes actor, time, target, old value, and new value.
+- [ ] A rejected attempt is recorded.
+- [ ] Professor and utility reads are allowed. Student and beadle reads are refused.
+
+## Depends on
+
+BE-002, and the writes from BE-003, BE-006, BE-007, and BE-008. Those writes do not wait on this task.
+
+## Handoff evidence
+
+In-memory string list only. No history table.

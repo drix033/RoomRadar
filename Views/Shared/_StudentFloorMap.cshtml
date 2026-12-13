@@ -1,107 +1,114 @@
 @model StudentFloorMapViewModel
 @{
     var routeController = ViewContext?.RouteData?.Values["controller"]?.ToString();
-    var targetController = string.IsNullOrWhiteSpace(routeController) ? "Home" : routeController;
+    var targetController = string.IsNullOrWhiteSpace(routeController) ? "Student" : routeController;
+    var targetAction = string.Equals(targetController, "Student", StringComparison.OrdinalIgnoreCase) ? "Index" : "Dashboard";
+    var targetTab = string.Equals(targetController, "Utility", StringComparison.OrdinalIgnoreCase)
+        ? "rooms"
+        : string.Equals(targetController, "Instructor", StringComparison.OrdinalIgnoreCase) ? "status" : null;
+    var tiles = Model.LeftCorridorRooms.Concat(Model.RightCorridorRooms).ToList();
+
+    RoomTileViewModel? Find(string code) =>
+        tiles.FirstOrDefault(item => string.Equals(item.DisplayCode, code, StringComparison.OrdinalIgnoreCase));
+
+    var south = new[] { Find("S501"), Find("S502"), Find("S503") };
+    var east = Find("S504");
+    var north = new[] { Find("S511"), Find("S510"), Find("S508") };
+    var mobileRight = new[] { Find("S508"), Find("S510"), Find("S511") };
     var selected = Model.SelectedRoom;
+    var featured = selected.CurrentClass ?? selected.UpcomingClass;
+    var maintenanceCount = Model.BrokenCount + Model.UnusableCount;
     var days = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-    var filters = new[]
+    var filters = new (string Id, string Label, int Count)[]
     {
-        (Id: "all", Label: "All"),
-        (Id: "available", Label: "Available"),
-        (Id: "inuse", Label: "In use"),
-        (Id: "maintenance", Label: "Maintenance")
+        ("all", "All", tiles.Count),
+        ("available", "Available", Model.AvailableCount),
+        ("inuse", "In use", Model.InUseCount),
+        ("maintenance", "Maintenance", maintenanceCount)
     };
 
-    Func<RoomTileViewModel, object> renderRoomTile = @<a asp-controller="@targetController"
-        asp-action="Index"
-        asp-route-room="@item.Code"
+    Func<RoomTileViewModel, object> renderTile = @<a asp-controller="@targetController"
+        asp-action="@targetAction"
+        asp-route-tab="@targetTab"
+        asp-route-room="@item.DisplayCode"
         asp-route-filter="@Model.ActiveFilter"
         asp-route-day="@Model.SelectedDay"
         aria-pressed="@(item.IsSelected ? "true" : "false")"
-        style="--tw-ring-offset-color: var(--art-card);"
-        class="flex-1 flex flex-col justify-between min-h-[112px] sm:min-h-[136px] text-left rounded-xl p-3.5 sm:p-4 relative no-underline @StatusBadgeClass(item.Status) @(item.IsSelected ? "ring-2 ring-offset-2 ring-[#df0139] shadow-md" : "hover:brightness-95") @(item.IsDimmed ? "opacity-25" : "opacity-100")">
+        class="text-left rounded-2xl p-3 flex flex-col justify-between h-full no-underline @StatusBadgeClass(item.Status) @(item.IsSelected ? "ring-2 shadow-md" : "") @(item.IsDimmed ? "opacity-25" : "")">
         <div>
-            <div class="flex items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-base sm:text-lg font-bold tabular-nums tracking-tight">@item.Code</span>
-                    @if (item.IsYourClass)
+            <div class="flex items-center justify-between gap-1">
+                <span class="text-sm font-bold tabular-nums">@item.DisplayCode</span>
+                <span class="shrink-0" aria-hidden="true">
+                    @if (item.Status == "available")
                     {
-                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none btn-crimson whitespace-nowrap shrink-0">Your class</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
                     }
-                </div>
-                <span class="inline-flex items-center gap-1 shrink-0">
-                    @if (item.HasPending && item.Status == "available")
+                    else if (item.Status == "inuse")
                     {
-                        <span class="w-2 h-2 rounded-full bg-blue-500" title="Pending request"></span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
                     }
-                    @Html.Raw(RenderStatusSvg(item.Status))
+                    else if (item.Status == "broken")
+                    {
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                    }
+                    else
+                    {
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" /></svg>
+                    }
                 </span>
             </div>
-            <div class="text-[10px] font-bold tracking-wider uppercase mt-0.5 opacity-90 flex items-center justify-between gap-1">
-                <span>@item.StatusLabel</span>
-                @if (item.IsSelected)
-                {
-                    <span class="text-[9px] underline">Inspecting</span>
-                }
-            </div>
-        </div>
-
-        <div class="mt-2.5 pt-1">
-            @if (item.Status == "inuse" && item.CurrentClass is not null)
+            @if (!string.IsNullOrWhiteSpace(item.Tag))
             {
-                <div class="text-[11px] sm:text-xs font-semibold leading-snug truncate">
-                    @item.CurrentClass.Section &middot; @item.CurrentClass.Faculty
-                </div>
-                <div class="text-[10px] sm:text-[11px] opacity-85 tabular-nums leading-snug truncate">
-                    @(item.UntilLabel ?? item.CurrentClass.TimeRange)
-                </div>
+                <div class="text-[9px] font-bold uppercase tracking-wider mt-1 truncate">@item.Tag</div>
             }
-            else
+            @if (item.IsYourClass)
             {
-                <div class="text-[11px] sm:text-xs font-medium opacity-90 truncate">
-                    @item.ShortSubtitle
-                </div>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold btn-crimson">Your class</span>
+            }
+        </div>
+        <div class="mt-2">
+            <div class="text-[9px] font-bold uppercase tracking-wider">@item.StatusLabel</div>
+            <div class="text-[11px] font-semibold truncate mt-0.5">@item.ShortSubtitle</div>
+        </div>
+    </a>;
+
+    Func<RoomTileViewModel, object> renderMobileTile = @<a asp-controller="@targetController"
+        asp-action="@targetAction"
+        asp-route-tab="@targetTab"
+        asp-route-room="@item.DisplayCode"
+        asp-route-filter="@Model.ActiveFilter"
+        asp-route-day="@Model.SelectedDay"
+        aria-pressed="@(item.IsSelected ? "true" : "false")"
+        class="mobile-room text-left rounded-2xl px-3 py-2.5 no-underline flex flex-col justify-between @StatusBadgeClass(item.Status) @(item.IsSelected ? "ring-2 shadow-md" : "") @(item.IsDimmed ? "opacity-25" : "")">
+        <div class="flex items-center justify-between gap-1">
+            <span class="text-sm font-bold tabular-nums">@item.DisplayCode</span>
+            <span aria-hidden="true">
+                @if (item.Status == "available")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+                }
+                else if (item.Status == "broken")
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /></svg>
+                }
+                else
+                {
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                }
+            </span>
+        </div>
+        <div class="flex items-center justify-between gap-1 mt-1 min-w-0">
+            <span class="text-[9px] font-bold uppercase tracking-wider truncate min-w-0">@(item.IsYourClass ? "Your class" : item.StatusLabel)</span>
+            @if (item.IsSelected)
+            {
+                <span class="text-[8px] font-bold uppercase underline shrink-0">Inspecting</span>
             }
         </div>
     </a>;
 
-    Func<RoomTileViewModel, object> renderTimetable = @<div class="space-y-2 pb-1">
-        @if (item.Schedule.Count > 0)
-        {
-            @foreach (var entry in item.Schedule)
-            {
-                <div class="@(entry.IsPending ? "status-broken border-dashed" : "art-subtle") rounded-xl p-3 flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold art-text tabular-nums">@entry.TimeLabel</div>
-                        <div class="text-xs art-text-sec mt-0.5 truncate">@entry.Section &middot; @entry.Subject</div>
-                        <div class="text-[11px] art-text-muted mt-0.5">
-                            @entry.Faculty@(!string.IsNullOrWhiteSpace(entry.DateLabel) && entry.Kind == "onetime" ? $" · {entry.DateLabel}" : "")
-                        </div>
-                    </div>
-                    <div class="flex flex-col items-end gap-1 shrink-0">
-                        @if (entry.Badge == "Now" && !entry.IsPending)
-                        {
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold btn-crimson">Now</span>
-                        }
-                        @if (entry.Badge == "Moved" && !entry.IsPending)
-                        {
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold status-info">Moved</span>
-                        }
-                        @if (entry.IsPending)
-                        {
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold status-broken">@(entry.Badge ?? "Pending")</span>
-                        }
-                    </div>
-                </div>
-            }
-        }
-        else
-        {
-            <div class="art-subtle rounded-xl p-4 text-xs art-text-muted text-center">
-                No classes scheduled.
-            </div>
-        }
-    </div>;
+    var nextBanner = selected.CurrentClass is not null
+        ? selected.Schedule.FirstOrDefault(slot => !slot.IsNow)
+        : selected.Schedule.Skip(1).FirstOrDefault();
 }
 
 @functions {
@@ -112,307 +119,304 @@
         "broken" => "status-broken",
         _ => "status-unusable"
     };
-
-    private static string RenderStatusSvg(string status) => status switch
-    {
-        "available" => "<svg class=\"w-3.5 h-3.5 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"/></svg>",
-        "inuse" => "<svg class=\"w-3.5 h-3.5 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>",
-        "broken" => "<svg class=\"w-3.5 h-3.5 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/></svg>",
-        _ => "<svg class=\"w-3.5 h-3.5 shrink-0\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"4.93\" y1=\"4.93\" x2=\"19.07\" y2=\"19.07\"/></svg>"
-    };
 }
 
-<section class="flex flex-col gap-4 pb-64 md:pb-0">
-    <!-- Top Controls: Weekday Selector + Snapshot Clock + Status Filters -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="grid grid-cols-6 sm:flex sm:items-center gap-1.5 w-full sm:w-auto" role="group" aria-label="Weekday selector">
-            @foreach (var d in days)
+<section class="floor-canvas flex flex-col gap-3" @(Model.IsLiveDay ? "data-live-status" : null)>
+    <div class="floor-toolbar flex flex-wrap items-center justify-between gap-3 px-1">
+        <div class="floor-filters flex flex-wrap items-center gap-2" role="group" aria-label="Room status filters">
+            @foreach (var filter in filters)
             {
-                var isFri = d == "Fri";
-                if (isFri)
-                {
-                    <a asp-controller="@targetController"
-                       asp-action="Index"
-                       asp-route-room="@selected.Code"
-                       asp-route-filter="@Model.ActiveFilter"
-                       asp-route-day="@d"
-                       aria-current="page"
-                       class="py-1.5 px-2 sm:px-4 rounded-full text-[11px] sm:text-xs font-semibold text-center btn-crimson shadow-sm no-underline">
-                        <span class="sm:hidden">@d</span>
-                        <span class="hidden sm:inline">@d &middot; Snapshot</span>
-                    </a>
-                }
-                else
-                {
-                    <button type="button"
-                            disabled
-                            aria-disabled="true"
-                            title="Friday snapshot only"
-                            class="py-1.5 px-2 sm:px-4 rounded-full text-[11px] sm:text-xs font-semibold text-center btn-outline opacity-40 cursor-not-allowed">
-                        @d
-                    </button>
-                }
-            }
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full">
-            <span class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium art-card art-text-sec tabular-nums shrink-0">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span>@Model.SnapshotTimeLabel</span>
-            </span>
-
-            @foreach (var fb in filters)
-            {
-                var isActive = string.Equals(Model.ActiveFilter, fb.Id, StringComparison.OrdinalIgnoreCase);
+                var isActive = string.Equals(Model.ActiveFilter, filter.Id, StringComparison.OrdinalIgnoreCase);
                 <a asp-controller="@targetController"
-                   asp-action="Index"
-                   asp-route-room="@selected.Code"
-                   asp-route-filter="@fb.Id"
+                   asp-action="@targetAction"
+        asp-route-tab="@targetTab"
+                   asp-route-room="@selected.DisplayCode"
+                   asp-route-filter="@filter.Id"
                    asp-route-day="@Model.SelectedDay"
                    aria-pressed="@(isActive ? "true" : "false")"
-                   class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 no-underline @(isActive ? "btn-crimson shadow-sm" : "btn-outline")">
-                    @fb.Label
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold no-underline @(isActive ? "btn-crimson shadow-sm" : "btn-outline")">
+                    <span>@filter.Label</span>
+                    <span class="tabular-nums">@filter.Count</span>
+                </a>
+            }
+            <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium art-card art-text-sec tabular-nums">
+                <span data-live-clock>@Model.SnapshotTimeLabel</span>
+            </span>
+        </div>
+
+        <div class="floor-days flex items-center gap-1" role="group" aria-label="Weekday selector">
+            @foreach (var day in days)
+            {
+                var isSelected = string.Equals(day, Model.SelectedDay, StringComparison.OrdinalIgnoreCase);
+                <a asp-controller="@targetController"
+                   asp-action="@targetAction"
+        asp-route-tab="@targetTab"
+                   asp-route-room="@selected.DisplayCode"
+                   asp-route-filter="@Model.ActiveFilter"
+                   asp-route-day="@day"
+                   aria-current="@(isSelected ? "page" : null)"
+                   class="px-3 py-1.5 rounded-full text-xs font-semibold no-underline @(isSelected ? "btn-crimson shadow-sm" : "btn-outline")">
+                    @day
                 </a>
             }
         </div>
     </div>
 
-    <!-- Status Summary Counts -->
-    <div class="flex flex-wrap items-center justify-between md:justify-start gap-3 sm:gap-5 text-[11px] sm:text-xs art-text-sec tabular-nums">
-        <span class="inline-flex items-center gap-1.5 sm:gap-2">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm status-available inline-block"></span>
-            <span>Available</span>
-            <strong class="art-text">@Model.AvailableCount</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 sm:gap-2">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm status-inuse inline-block"></span>
-            <span>In use</span>
-            <strong class="art-text">@Model.InUseCount</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 sm:gap-2">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm status-broken inline-block"></span>
-            <span>Broken</span>
-            <strong class="art-text">@Model.BrokenCount</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 sm:gap-2">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm status-unusable inline-block"></span>
-            <span>Unusable</span>
-            <strong class="art-text">@Model.UnusableCount</strong>
-        </span>
-    </div>
-
-    <!-- Main Content: Vertical Corridor Map (S501-S506) + Tablet/Desktop Inspector -->
-    <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_1.25fr] gap-6 items-stretch">
-        <!-- Vertical Corridor Map (Consistent on Mobile, Tablet, and Desktop) -->
-        <div class="art-card rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-base sm:text-xl font-bold art-text inline-flex items-center gap-1.5">
-                    <span>South Wing &middot; 5th Floor (@Model.SelectedDayFullName)</span>
-                    <span class="relative inline-flex items-center">
-                        <button type="button"
-                                data-info-tip-toggle="floor-tip"
-                                aria-expanded="false"
-                                aria-label="Floor map help"
-                                class="w-5 h-5 rounded-full inline-flex items-center justify-center art-elevated art-text-muted hover:art-text cursor-pointer">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="12" y1="16" x2="12" y2="12" />
-                                <line x1="12" y1="8" x2="12.01" y2="8" />
-                            </svg>
-                        </button>
-                        <span id="floor-tip"
-                              data-info-tip-panel
-                              role="tooltip"
-                              class="hidden absolute left-0 top-full mt-2 w-64 sm:w-72 z-30 art-card rounded-2xl p-3 shadow-2xl border art-border text-xs font-sans font-normal art-text-sec leading-relaxed">
-                            Select any classroom tile along the corridor (S501&ndash;S506) to inspect its live occupancy and Friday schedule.
-                        </span>
-                    </span>
-                </h2>
-                <span class="md:hidden text-[11px] art-text-muted tabular-nums">@Model.SnapshotTimeLabel</span>
-            </div>
-
-            <div class="grid grid-cols-[1fr_24px_1fr] sm:grid-cols-[1fr_36px_1fr] gap-2.5 sm:gap-3.5 items-stretch flex-1">
-                <!-- Left Wing: S501 - S503 -->
-                <div class="flex flex-col justify-between gap-2.5 sm:gap-3">
-                    @foreach (var room in Model.LeftCorridorRooms)
-                    {
-                        @renderRoomTile(room)
-                    }
-                </div>
-
-                <!-- Center Vertical Corridor Divider -->
-                <div class="art-elevated rounded-xl sm:rounded-2xl flex items-center justify-center border art-border">
-                    <span class="text-[9px] sm:text-[11px] font-bold tracking-[0.25em] sm:tracking-[0.32em] uppercase art-text-muted select-none"
-                          style="writing-mode: vertical-rl; transform: rotate(180deg);">
-                        CORRIDOR
-                    </span>
-                </div>
-
-                <!-- Right Wing: S504 - S506 -->
-                <div class="flex flex-col justify-between gap-2.5 sm:gap-3">
-                    @foreach (var room in Model.RightCorridorRooms)
-                    {
-                        @renderRoomTile(room)
-                    }
-                </div>
-            </div>
+    <div class="floor-mobile">
+        <div class="mobile-legend">
+            <span><i class="legend-available"></i>Avail @Model.AvailableCount</span>
+            <span><i class="legend-inuse"></i>In use @Model.InUseCount</span>
+            <span><i class="legend-broken"></i>Broken @Model.BrokenCount</span>
+            <span><i class="legend-unusable"></i>Unusable @Model.UnusableCount</span>
         </div>
 
-        <!-- Room Inspector Panel (Tablet & Desktop) -->
-        <aside class="hidden md:flex art-card rounded-2xl p-5 flex-col min-h-0 overflow-hidden" aria-label="Room @selected.Code details">
-            <div class="flex items-start justify-between mb-3 shrink-0">
-                <div>
-                    <div class="text-[11px] font-semibold tracking-[0.1em] uppercase art-text-muted">ROOM</div>
-                    <h2 class="text-3xl font-bold tabular-nums art-text leading-tight inline-flex items-center gap-2">
-                        <span>@selected.Code</span>
-                        <span class="relative inline-flex items-center">
-                            <button type="button"
-                                    data-info-tip-toggle="inspector-tip"
-                                    aria-expanded="false"
-                                    aria-label="Room inspector help"
-                                    class="w-5 h-5 rounded-full inline-flex items-center justify-center art-elevated art-text-muted hover:art-text cursor-pointer">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="12" y1="16" x2="12" y2="12" />
-                                    <line x1="12" y1="8" x2="12.01" y2="8" />
-                                </svg>
-                            </button>
-                            <span id="inspector-tip"
-                                  data-info-tip-panel
-                                  role="tooltip"
-                                  class="hidden absolute left-0 top-full mt-2 w-72 z-30 art-card rounded-2xl p-3 shadow-2xl border art-border text-xs font-sans font-normal art-text-sec leading-relaxed">
-                                Shows active class details, next open slot, pending requests, and verified @Model.SelectedDayFullName timetable entries.
-                            </span>
-                        </span>
-                    </h2>
+        <div class="art-card rounded-3xl p-3 mobile-map">
+            <div class="mobile-corridor">
+                <div class="mobile-col">
+                    @foreach (var tile in south)
+                    {
+                        if (tile is not null)
+                        {
+                            @renderMobileTile(tile)
+                        }
+                    }
                 </div>
-                <span class="px-3.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 @StatusBadgeClass(selected.Status)">
-                    @Html.Raw(RenderStatusSvg(selected.Status))
-                    <span>@selected.StatusLabel</span>
-                </span>
-            </div>
-
-            <div class="flex-1 mobile-scroll pr-1 space-y-3">
-                @if (selected.CurrentClass is not null)
-                {
-                    <div class="art-subtle rounded-xl p-3.5">
-                        <div class="text-[10px] font-bold tracking-[0.1em] uppercase mb-2" style="color: var(--art-crimson-text);">
-                            ACTIVE CLASS
-                        </div>
-                        <div class="grid grid-cols-[84px_1fr] gap-y-1.5 text-xs">
-                            <span class="art-text-muted">Faculty</span>
-                            <span class="font-semibold art-text">@selected.CurrentClass.Faculty</span>
-                            <span class="art-text-muted">Section</span>
-                            <span class="font-semibold art-text">@selected.CurrentClass.Section</span>
-                            <span class="art-text-muted">Subject</span>
-                            <span class="font-semibold art-text">@selected.CurrentClass.Subject</span>
-                            <span class="art-text-muted">Time</span>
-                            <span class="font-semibold art-text tabular-nums">@selected.CurrentClass.TimeRange</span>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="art-subtle rounded-xl p-3.5 text-xs art-text-sec">
-                        @selected.DetailNote
-                    </div>
-                }
-
-                <div class="status-broken rounded-xl px-3.5 py-2 text-xs font-medium">
-                    @selected.NextBanner
+                <div class="mobile-hall"><span>Corridor</span></div>
+                <div class="mobile-col">
+                    @foreach (var tile in mobileRight)
+                    {
+                        if (tile is not null)
+                        {
+                            @renderMobileTile(tile)
+                        }
+                    }
                 </div>
-
-                @if (selected.PendingRequests.Count > 0)
-                {
-                    <div class="status-info rounded-xl px-3.5 py-2 text-xs">
-                        <strong>Pending request:</strong>
-                        @string.Join(", ", selected.PendingRequests.Select(p => $"{p.Section} · {p.TimeLabel} ({p.Badge ?? "Pending"})"))
-                    </div>
-                }
-
-                <div class="text-xs font-bold art-text pt-1">@Model.SelectedDayFullName Timetable</div>
-                @renderTimetable(selected)
             </div>
-        </aside>
-    </div>
+            @if (east is not null)
+            {
+                <div class="mobile-anchor">
+                    @renderMobileTile(east)
+                </div>
+            }
+        </div>
 
-    <!-- Mobile Bottom Sheet Backdrop & Drawer -->
-    <div data-sheet-backdrop class="hidden md:hidden fixed inset-0 bg-black/35 z-30"></div>
-
-    <section data-bottom-sheet
-             role="region"
-             aria-label="Room @selected.Code details"
-             class="md:hidden fixed inset-x-0 bottom-0 z-40 art-card rounded-t-3xl border-t-2 shadow-2xl flex flex-col"
-             style="border-color: var(--art-border-strong); max-height: 78vh;">
-        <div data-sheet-handle class="px-5 pt-2.5 pb-2 select-none shrink-0 cursor-pointer">
-            <div class="w-11 h-1.5 rounded-full bg-neutral-400/60 mx-auto mb-2.5"></div>
-            <div class="flex items-center justify-between gap-2">
+        <div class="art-card rounded-3xl p-3.5 mobile-detail">
+            <div class="flex items-start justify-between gap-2">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-2xl font-bold tabular-nums art-text leading-none">@selected.Code</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 @StatusBadgeClass(selected.Status)">
-                            @Html.Raw(RenderStatusSvg(selected.Status))
-                            <span>@selected.StatusLabel</span>
-                        </span>
+                        <span class="text-lg font-bold art-text tabular-nums">@selected.DisplayCode</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold @StatusBadgeClass(selected.Status)">@selected.StatusLabel</span>
                     </div>
-                    <div class="text-[11px] art-text-muted mt-1">
-                        @Model.SelectedDayFullName &middot; @selected.Schedule.Count @(selected.Schedule.Count == 1 ? "class" : "classes")
-                    </div>
+                    <div class="text-[11px] art-text-muted mt-1 tabular-nums">@Model.SelectedDayFullName · @selected.Schedule.Count @(selected.Schedule.Count == 1 ? "class" : "classes")</div>
                 </div>
-
-                <button type="button"
-                        data-sheet-toggle
-                        aria-expanded="false"
-                        aria-controls="mobile-sheet-timetable"
-                        class="px-2.5 py-1 rounded-full art-elevated text-[11px] font-semibold art-text-sec inline-flex items-center gap-1 cursor-pointer">
-                    <span data-sheet-toggle-label>Schedule</span>
-                    <svg data-sheet-chevron class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                        <polyline points="18 15 12 9 6 15" />
-                    </svg>
-                </button>
             </div>
-        </div>
 
-        <div class="px-5 pb-6 overflow-y-auto mobile-scroll space-y-3">
-            @if (selected.CurrentClass is not null)
+            @if (selected.Status is "broken" or "unusable")
             {
-                <div class="art-subtle rounded-xl p-3">
-                    <div class="grid grid-cols-[72px_1fr] gap-y-1 text-xs">
-                        <span class="art-text-muted">Faculty</span>
-                        <span class="font-semibold art-text truncate">@selected.CurrentClass.Faculty</span>
-                        <span class="art-text-muted">Section</span>
-                        <span class="font-semibold art-text">@selected.CurrentClass.Section</span>
-                        <span class="art-text-muted">Subject</span>
-                        <span class="font-semibold art-text truncate">@selected.CurrentClass.Subject</span>
-                        <span class="art-text-muted">Time</span>
-                        <span class="font-semibold art-text tabular-nums">@selected.CurrentClass.TimeRange</span>
-                    </div>
+                <div class="@StatusBadgeClass(selected.Status) rounded-2xl p-3 text-xs font-semibold mt-3">@selected.DetailNote</div>
+            }
+            else if (featured is not null)
+            {
+                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs space-y-1.5">
+                    <div class="mobile-field"><span>Faculty</span><strong>@featured.Faculty</strong></div>
+                    <div class="mobile-field"><span>Section</span><strong>@featured.Section</strong></div>
+                    <div class="mobile-field"><span>Subject</span><strong>@featured.Subject</strong></div>
+                    <div class="mobile-field"><span>Time</span><strong class="tabular-nums">@featured.TimeRange</strong></div>
                 </div>
             }
             else
             {
-                <div class="text-xs art-text-sec art-subtle rounded-xl p-3">@selected.DetailNote</div>
+                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs art-text-sec">No section class in this room on @Model.SelectedDayFullName.</div>
             }
 
-            <div class="status-broken rounded-xl px-3.5 py-2 text-xs font-medium">
-                @selected.NextBanner
-            </div>
-
-            @if (selected.PendingRequests.Count > 0)
-            {
-                <div class="status-info rounded-xl px-3.5 py-2 text-xs">
-                    <strong>Pending:</strong>
-                    @string.Join(", ", selected.PendingRequests.Select(p => $"{p.Section} ({p.TimeLabel})"))
+            <details class="mobile-schedule mt-3">
+                <summary>Schedule</summary>
+                <div class="space-y-1 mt-2">
+                    @if (selected.Schedule.Count == 0)
+                    {
+                        <div class="text-[11px] art-text-muted text-center">No scheduled classes</div>
+                    }
+                    else
+                    {
+                        foreach (var slot in selected.Schedule)
+                        {
+                            <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[11px] @(slot.IsNow ? "status-inuse font-bold" : "art-card")">
+                                <span class="truncate">@slot.Section · @slot.Subject</span>
+                                <span class="tabular-nums shrink-0">@slot.TimeLabel</span>
+                            </div>
+                        }
+                    }
                 </div>
-            }
+            </details>
 
-            <div id="mobile-sheet-timetable" data-sheet-timetable class="hidden pt-2 border-t art-border space-y-2.5">
-                <div class="text-xs font-bold art-text">@Model.SelectedDayFullName Timetable</div>
-                @renderTimetable(selected)
+            @if (nextBanner is not null)
+            {
+                <div class="next-banner mt-3">Next: @nextBanner.TimeLabel · @nextBanner.Section</div>
+            }
+        </div>
+    </div>
+
+    <div class="blueprint-board floor-desktop">
+        <div class="bp-top">
+            @foreach (var tile in north)
+            {
+                if (tile is null)
+                {
+                    <div class="blueprint-zone rounded-2xl"></div>
+                }
+                else
+                {
+                    @renderTile(tile)
+                }
+            }
+            <div class="blueprint-zone rounded-2xl flex items-center justify-center text-center">
+                <span class="text-[10px] font-bold uppercase tracking-widest leading-tight">Faculty<br />Room</span>
+            </div>
+            <div class="blueprint-zone rounded-2xl flex items-center justify-center text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider leading-tight">Emergency<br />Exit</span>
             </div>
         </div>
-    </section>
+
+        <div class="bp-hall-upper blueprint-hallway rounded-lg py-1 text-center">
+            <span class="text-[9px] font-bold uppercase tracking-widest art-text-muted">5th Floor Hallway</span>
+        </div>
+
+        <div class="bp-middle">
+            <div class="flex flex-col gap-1.5">
+                <div class="blueprint-zone rounded-xl flex-1 flex items-center justify-center min-h-16">
+                    <span class="bp-label-side text-[8px] font-bold uppercase">Elevator</span>
+                </div>
+                <div class="blueprint-zone rounded-xl flex-1 flex items-center justify-center min-h-16">
+                    <span class="bp-label-side text-[8px] font-bold uppercase">Stairs</span>
+                </div>
+            </div>
+
+            <div class="bp-inspector art-card rounded-2xl p-3 flex flex-col gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Open Area · Live</span>
+                        <span class="text-base font-bold art-text tabular-nums">@selected.DisplayCode</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold @StatusBadgeClass(selected.Status)">@selected.StatusLabel</span>
+                        @if (!string.IsNullOrWhiteSpace(selected.Spec))
+                        {
+                            <span class="text-[11px] art-text-muted truncate">· @selected.Spec</span>
+                        }
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                        @foreach (var chip in tiles.OrderBy(item => item.DisplayCode))
+                        {
+                            var current = string.Equals(chip.DisplayCode, selected.DisplayCode, StringComparison.OrdinalIgnoreCase);
+                            <a asp-controller="@targetController"
+                               asp-action="@targetAction"
+        asp-route-tab="@targetTab"
+                               asp-route-room="@chip.DisplayCode"
+                               asp-route-filter="@Model.ActiveFilter"
+                               asp-route-day="@Model.SelectedDay"
+                               class="room-chip px-2 py-0.5 rounded-full text-[9px] font-bold tabular-nums no-underline @(current ? "is-current" : "art-text-muted")">
+                                @chip.DisplayCode.TrimStart('S')
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <div class="bp-inspector-grid">
+                    @if (selected.Status is "broken" or "unusable")
+                    {
+                        <div class="@StatusBadgeClass(selected.Status) rounded-xl p-2.5 flex flex-col justify-center">
+                            <div class="text-[9px] font-bold uppercase tracking-wider">Facilities lock active</div>
+                            <div class="text-xs font-bold mt-1">@selected.DetailNote</div>
+                        </div>
+                    }
+                    else if (featured is not null)
+                    {
+                        <div class="art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">@(selected.CurrentClass is null ? "Next instructor" : "Active instructor")</div>
+                                <div class="font-bold art-text truncate">@featured.Faculty</div>
+                            </div>
+                            <div>
+                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
+                                <div class="font-bold art-text truncate">@featured.Section</div>
+                            </div>
+                            <div>
+                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Subject</div>
+                                <div class="font-bold art-text truncate">@featured.Subject</div>
+                            </div>
+                            <div>
+                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time window</div>
+                                <div class="font-bold art-text tabular-nums truncate">@featured.TimeRange</div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="art-subtle rounded-xl p-2.5 flex flex-col justify-center text-xs">
+                            <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Open status</div>
+                            <div class="font-bold art-text mt-1">No section class in this room on @Model.SelectedDayFullName.</div>
+                        </div>
+                    }
+
+                    <div class="art-subtle rounded-xl p-2 flex flex-col min-w-0">
+                        <div class="flex items-center justify-between gap-2 pb-1 border-b art-border">
+                            <span class="text-[9px] font-bold uppercase tracking-wider art-text-muted">@selected.DisplayCode today's slots</span>
+                            <span class="text-[9px] font-bold tabular-nums art-text-sec">@selected.Schedule.Count total</span>
+                        </div>
+                        <div class="pt-1 space-y-1">
+                            @if (selected.Schedule.Count == 0)
+                            {
+                                <div class="text-[11px] art-text-muted py-2 text-center">No scheduled classes</div>
+                            }
+                            else
+                            {
+                                foreach (var slot in selected.Schedule)
+                                {
+                                    <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[10px] @(slot.IsNow ? "status-inuse font-bold" : "art-card")">
+                                        <span class="truncate">@slot.Section · @slot.Subject</span>
+                                        <span class="tabular-nums shrink-0 font-semibold">@slot.TimeLabel</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blueprint-zone rounded-xl flex items-center justify-center">
+                <span class="bp-label-side text-[8px] font-bold uppercase">Stairs</span>
+            </div>
+        </div>
+
+        <div class="bp-hall-lower blueprint-hallway rounded-lg py-1 text-center">
+            <span class="text-[9px] font-bold uppercase tracking-widest art-text-muted">5th Floor Hallway</span>
+        </div>
+
+        <div class="bp-bottom">
+            @foreach (var tile in south)
+            {
+                if (tile is null)
+                {
+                    <div class="blueprint-zone rounded-2xl"></div>
+                }
+                else
+                {
+                    @renderTile(tile)
+                }
+            }
+        </div>
+
+        <div class="bp-faculty-span blueprint-zone rounded-2xl flex items-center justify-center">
+            <span class="bp-label-vertical text-[10px] font-bold uppercase">Faculty Area</span>
+        </div>
+
+        <div class="bp-side-room">
+            @if (east is null)
+            {
+                <div class="blueprint-zone rounded-2xl h-full"></div>
+            }
+            else
+            {
+                @renderTile(east)
+            }
+        </div>
+    </div>
 </section>
