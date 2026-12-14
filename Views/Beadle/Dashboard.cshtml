@@ -40,7 +40,7 @@
     @if (Model.ActiveTab == "schedule")
     {
         <div class="schedule-split">
-            <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.FloorSchedules })" />
+            <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.FloorSchedules, Rooms = Model.RoomChoices.Select(room => new RoomTileViewModel { Code = room.Code, DisplayCode = room.Code, Status = room.IsLocked ? room.LockLabel ?? "unusable" : "available", StatusLabel = room.IsLocked ? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(room.LockLabel ?? "unusable") : "Available" }).ToList() })" />
             <aside class="art-card rounded-2xl p-4 space-y-3">
                 <h2 class="text-sm font-bold art-text">Request Classroom</h2>
                 <form method="post" asp-action="SubmitRequest" data-confirm="Submit room request?" data-confirm-message="Send the room request to your instructor for review?" class="space-y-3">
@@ -127,6 +127,14 @@
                     </div>
                     <h3 class="text-sm font-bold art-text">@req.Description</h3>
                     <p class="text-xs art-text-sec">@req.Section · @req.Subject</p>
+                    @if (req.Status.StartsWith("pending", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <form method="post" asp-action="WithdrawRequest" data-confirm="Withdraw this request?">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="requestId" value="@req.Id" />
+                            <button class="btn-outline rounded-full px-3 py-1 text-xs font-semibold" type="submit">Withdraw</button>
+                        </form>
+                    }
                 </article>
             }
         </div>

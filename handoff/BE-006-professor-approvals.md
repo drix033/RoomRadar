@@ -1,28 +1,26 @@
 # BE-006: Professor approval decisions
 
-**Status:** Not started as persistent decisions. Approve and decline update the in-memory lists.
+**Status:** Partial. Approve and decline are saved in the workflow snapshot and in the history table. The public map changes when utility confirms the request.
 
 **Where it lives:** `InstructorController.ApproveRequest` and `DeclineRequest`.
 
 ## What the MVC app does now
 
 - A professor session is required.
-- Approve rechecks the chosen option with the in-memory overlap and maintenance rules before applying it.
-- Decline removes the request and leaves the active in-memory schedule as it was.
-- A request can be approved or declined once because it leaves the pending list. There is no second stale path.
-- The decision is not written to the SQLite schedule table or to a history table.
+- Approve rechecks the chosen option against the SQL schedule for that weekday before forwarding it to utility.
+- Decline removes the request and, when a pending slot was linked, removes that slot. It does not replace a published class.
+- A request leaves the pending list after Approve, Decline, or Withdraw. There is no Stale path.
+- The decision is written to the history table. The public schedule row is written when utility confirms.
 
 ## Still not done
 
-- A rule that only the professor for that subject can decide, once accounts are real.
-- A recorded rejection, which BE-009 still has to store.
-- Restart-safe state.
+- A rule that only the professor for a stored subject can decide. That subject record is still open.
 
 ## Acceptance still open
 
-- [x] In-memory approve rechecks conflicts. In-memory decline does not replace the active schedule.
-- [ ] The decision is stored once and applied to the same tables the public map reads.
-- [ ] Rejection is recorded without a Stale state.
+- [x] Approve rechecks the stored schedule for that weekday. Decline does not replace a published class.
+- [x] Utility confirmation writes one schedule row in the table the public map reads.
+- [x] A decline is stored as rejected. There is no Stale state.
 
 ## Depends on
 
@@ -30,4 +28,4 @@ BE-002, BE-003, and BE-005.
 
 ## Handoff evidence
 
-`PlaceholderFloorData` approval path. No audit table.
+`InstructorController.ApproveRequest` and `DeclineRequest`, with history through `CampusDatabase.RecordAsync`.

@@ -1,8 +1,8 @@
 # BE-001: Room availability read model
 
-**Status:** Partial. The public read exists. Staff workflows do not use it yet. The app is ASP.NET Core MVC with SQLite and Entity Framework.
+**Status:** Partial. The public map and the staff Friday boards read SQL Server. Confirmed schedule writes and maintenance locks update those same rows. Pending requests still live in the workflow snapshot.
 
-**Where it lives:** `Services/RoomAvailabilityService.cs`, used by `StudentController.Index`. Rooms and section schedules come from the SQLite database seeded in `Data/SeedData.cs`.
+**Where it lives:** `Services/RoomAvailabilityService.cs`, used by `StudentController.Index`. Rooms and section schedules come from SQL Server.
 
 ## What the MVC app does now
 
@@ -15,17 +15,15 @@
 
 ## Still not done
 
-- Instructor, beadle, and utility maps and writes still use `PlaceholderFloorData`, not these tables.
-- Exact inventory fields and the update source are still open.
-- Schedule increment size is still open.
-- Whether a class that ends at the same minute the next one starts is an overlap is still open. This read model does not write schedules.
+- Exact inventory fields and the failed-read response are still open.
+- This read model does not invent those fields. Hourly slots and touching times are already decided for writes.
 
 ## Acceptance still open
 
-- [x] The public floor map has a server-side read model on SQLite.
+- [x] The public floor map has a server-side read model on SQL Server.
 - [x] Broken and Unusable take precedence over Available and In Use.
-- [ ] Staff reads and writes share this model.
-- [ ] Inventory fields, increment size, and a failed-read response are confirmed.
+- [x] Staff Friday reads and confirmed writes share this model. Maintenance locks update the same rooms.
+- [ ] Inventory fields and a failed-read response are confirmed. Hourly slots and touching times are already decided.
 
 ## Depends on
 

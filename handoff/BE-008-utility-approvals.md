@@ -1,28 +1,26 @@
 # BE-008: Utility account and room-use approvals
 
-**Status:** Not started for account approval. Room-request confirmation and faculty invite exist only in memory. Room-use requests as a separate Should workflow stay future.
+**Status:** Partial. Professor accounts stay inactive until a utility decision. Later utility accounts wait as well. The named verifier is still open. Faculty invite links reload with the workflow snapshot.
 
 **Where it lives:** `UtilityController.FinalizeRequest` and `InviteFaculty`.
 
 ## What the MVC app does now
 
 - A utility session is required.
-- Finalize approves or declines a request that the in-memory flow already treats as professor-approved.
-- Invite faculty stores the email on the in-memory invite list.
-- No professor account is activated or blocked by these posts.
-- No utility account is verified by a system administrator.
+- Finalize confirms or declines a professor-approved request. Confirmation publishes the class when it does not clash.
+- Invite faculty is stored in the workflow snapshot.
+- A professor account stays inactive until a utility decision on the Accounts tab.
+- The first utility account is active. Later utility accounts stay inactive until a named verifier exists. This brief does not name that person.
 
 ## Still not done
 
-- Professor account states and the decision that activates them.
-- The actor who verifies utility accounts. This brief does not choose that person.
-- A persistent room-use sequence beyond the current in-memory request.
+- The actor who verifies later utility accounts. This brief does not choose that person.
 
 ## Acceptance still open
 
-- [x] Utility can confirm or decline an in-memory professor-approved request.
-- [ ] Professor accounts stay inactive until a utility decision.
-- [ ] Utility accounts stay inactive until the named verifier decides.
+- [x] Utility can confirm or decline a professor-approved request, and confirmation publishes the class.
+- [x] Professor accounts stay inactive until a utility decision.
+- [ ] Utility accounts stay inactive until the named verifier decides. The first utility account is active only so this screen can be used.
 
 ## Depends on
 
@@ -30,4 +28,4 @@ BE-002 and the open verifier question. The room-request card does not block or r
 
 ## Handoff evidence
 
-`PlaceholderFloorData` final-approval list and faculty invites. No account table.
+`AccountService` and `UtilityController.DecideAccount`. Users are rows in SQL Server.

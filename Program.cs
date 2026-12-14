@@ -5,15 +5,21 @@ using RoomRadar.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // MVC services.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.AddService<WorkflowSaveFilter>();
+});
 
-// Data layer: SQLite keeps local setup dependency-free; swap the provider when the
-// team confirms the hosted database.
+// SQL Server (SSMS connects to localhost\SQLEXPRESS, database RoomRadar).
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RoomAvailabilityService>();
+builder.Services.AddScoped<IEmailSender, OutboxEmailSender>();
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<CampusDatabase>();
+builder.Services.AddScoped<WorkflowSaveFilter>();
 
 var app = builder.Build();
 
@@ -22,7 +28,17 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
-    await SeedData.EnsureSeededAsync(db);
+    var sqlitePath = Path.Combine(app.Environment.ContentRootPath, "roomradar.db");
+    var imported = await SqliteFloorImporter.TryImportAsync(db, sqlitePath);
+    if (!imported)
+    {
+        await SeedData.EnsureSeededAsync(db);
+    }
+
+    var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
+    await accounts.EnsureDemoUsersAsync();
+    var campus = scope.ServiceProvider.GetRequiredService<CampusDatabase>();
+    await campus.LoadWorkflowAsync();
 }
 
 // Configure the HTTP request pipeline.

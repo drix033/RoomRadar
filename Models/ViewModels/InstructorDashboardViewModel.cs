@@ -19,6 +19,7 @@ public class InstructorDashboardViewModel
 
     public IReadOnlyList<PendingInboxRequestViewModel> InboxRequests { get; set; } = Array.Empty<PendingInboxRequestViewModel>();
     public IReadOnlyList<BeadleAssignmentViewModel> Beadles { get; set; } = Array.Empty<BeadleAssignmentViewModel>();
+    public IReadOnlyList<string> History { get; set; } = Array.Empty<string>();
     public InviteBeadleForm InviteBeadleForm { get; set; } = new();
 }
 

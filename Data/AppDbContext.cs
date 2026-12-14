@@ -13,6 +13,16 @@ public class AppDbContext : DbContext
 
     public DbSet<Schedule> Schedules => Set<Schedule>();
 
+    public DbSet<AppUser> Users => Set<AppUser>();
+
+    public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
+
+    public DbSet<LoginCode> LoginCodes => Set<LoginCode>();
+
+    public DbSet<ChangeLog> ChangeLogs => Set<ChangeLog>();
+
+    public DbSet<WorkflowState> WorkflowStates => Set<WorkflowState>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Room>()
@@ -27,6 +37,10 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Schedule>()
             .HasIndex(schedule => new { schedule.RoomId, schedule.DayOfWeek });
+
+        modelBuilder.Entity<AppUser>()
+            .HasIndex(user => user.Email)
+            .IsUnique();
 
         base.OnModelCreating(modelBuilder);
     }

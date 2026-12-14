@@ -9,8 +9,11 @@ public sealed class UtilityViewModels
     public IReadOnlyList<UtilityRoomViewModel> Rooms { get; set; } = Array.Empty<UtilityRoomViewModel>();
     public IReadOnlyList<PendingInboxRequestViewModel> FinalApprovals { get; set; } = Array.Empty<PendingInboxRequestViewModel>();
     public IReadOnlyList<TimetableSlotViewModel> Schedules { get; set; } = Array.Empty<TimetableSlotViewModel>();
+    public TimetableSlotViewModel? SelectedSchedule { get; set; }
+    public string? EditingScheduleId { get; set; }
     public IReadOnlyList<string> FacultyInvites { get; set; } = Array.Empty<string>();
     public IReadOnlyList<string> AuditLogs { get; set; } = Array.Empty<string>();
+    public IReadOnlyList<AccountApprovalItem> PendingAccounts { get; set; } = Array.Empty<AccountApprovalItem>();
     public IReadOnlyList<string> RoomCodes { get; set; } = Array.Empty<string>();
     public IReadOnlyList<TimeOptionViewModel> TimeOptions { get; set; } = Array.Empty<TimeOptionViewModel>();
     public InstructorAddScheduleForm ScheduleForm { get; set; } = new();
@@ -28,6 +31,14 @@ public sealed class UtilityRoomActionViewModel
     [Required] public string Room { get; set; } = string.Empty;
     [Required, StringLength(240)] public string Reason { get; set; } = string.Empty;
     [Required] public string Status { get; set; } = string.Empty;
+}
+
+public sealed class AccountApprovalItem
+{
+    public int Id { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
 }
 
 public sealed class UtilityFacultyInviteViewModel

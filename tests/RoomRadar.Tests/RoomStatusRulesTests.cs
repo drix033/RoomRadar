@@ -23,6 +23,21 @@ public class RoomStatusRulesTests
     };
 
     [Fact]
+    public void DateLabelMapsToItsWeekday()
+    {
+        Assert.Equal(DayOfWeek.Friday, Room_Radar_App.Models.PlaceholderFloorData.DayOfLabel("Fri, Dec 18"));
+        Assert.Equal(DayOfWeek.Thursday, Room_Radar_App.Models.PlaceholderFloorData.DayOfLabel("Thu, Dec 17"));
+        Assert.Equal(DayOfWeek.Friday, Room_Radar_App.Models.PlaceholderFloorData.DayOfLabel(null));
+    }
+
+    [Fact]
+    public void TouchingRangesAreNotAnOverlap()
+    {
+        Assert.False(ScheduleOverlap.Conflicts(480, 540, 540, 600));
+        Assert.True(ScheduleOverlap.Conflicts(480, 541, 540, 600));
+    }
+
+    [Fact]
     public void ReturnsAvailableWhenNoClassIsScheduled()
     {
         var status = RoomStatusRules.Resolve(MakeRoom(), Array.Empty<Schedule>(), MondayMorning);

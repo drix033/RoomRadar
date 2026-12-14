@@ -4,7 +4,7 @@
     ViewData["HeaderEyebrow"] = "INSTRUCTOR WORKSPACE · 5TH FLOOR";
     ViewData["HeaderSubtitle"] = "Inspect classroom availability, manage class schedules, and review beadle requests.";
     ViewData["HeaderTitle"] = "PUP RoomRadar";
-    var tabs = new[] { "status", "schedules", "inbox", "beadles" };
+    var tabs = new[] { "status", "schedules", "inbox", "beadles", "history" };
     var activeTab = Model.ActiveTab == "add" ? "schedules" : Model.ActiveTab;
     var rooms = Model.FloorMap.LeftCorridorRooms.Concat(Model.FloorMap.RightCorridorRooms).ToList();
     var selected = Model.SelectedSchedule;
@@ -34,6 +34,11 @@
                     {
                         <span class="tab-count @(active ? "is-on" : "btn-crimson")">@Model.PendingInboxCount</span>
                     }
+                }
+                else if (tab == "history")
+                {
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>History</span>
                 }
                 else
                 {
@@ -125,6 +130,14 @@
                                 <div class="flex justify-between"><span class="art-text-muted">Time</span><span class="font-bold art-text tabular-nums">@selected.TimeLabel</span></div>
                                 <div class="flex justify-between"><span class="art-text-muted">Instructor</span><span class="font-bold art-text">@selected.Faculty</span></div>
                             </div>
+                            @if (selected.IsMine && !selected.IsPending)
+                            {
+                                <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this class from the Friday timetable?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="scheduleId" value="@selected.Id" />
+                                    <button type="submit" class="btn-decline w-full rounded-full py-2 text-xs font-semibold">Remove class</button>
+                                </form>
+                            }
                         }
                     }
                 </section>
@@ -226,6 +239,20 @@
                 </article>
             }
         </div>
+    }
+    else if (activeTab == "history")
+    {
+        <h2 class="text-base font-bold art-text">Schedule history</h2>
+        <section class="art-card rounded-2xl divide-y" style="border-color:var(--art-border)">
+            @if (Model.History.Count == 0)
+            {
+                <p class="p-4 text-sm art-text-muted">No schedule changes are recorded for this account yet.</p>
+            }
+            @foreach (var line in Model.History)
+            {
+                <div class="px-4 py-3 text-sm art-text">@line</div>
+            }
+        </section>
     }
     else
     {

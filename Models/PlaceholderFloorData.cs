@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Room_Radar_App.Models.ViewModels;
 
 namespace Room_Radar_App.Models;
@@ -18,7 +19,7 @@ public static class PlaceholderFloorData
 
     private sealed class RoomMaintRecord
     {
-        public string Code { get; init; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
         public string MaintenanceStatus { get; set; } = "none";
         public string MaintenanceNote { get; set; } = string.Empty;
     }
@@ -42,6 +43,21 @@ public static class PlaceholderFloorData
         public bool IsPending { get; set; }
         public string? Badge { get; set; }
         public string? DateLabel { get; set; }
+        public int? SqlId { get; set; }
+    }
+
+    public sealed class PublishedSchedule
+    {
+        public string Id { get; init; } = string.Empty;
+        public int? SqlId { get; init; }
+        public string Room { get; init; } = string.Empty;
+        public int StartMinutes { get; init; }
+        public int EndMinutes { get; init; }
+        public string Section { get; init; } = string.Empty;
+        public string Subject { get; init; } = string.Empty;
+        public string Faculty { get; init; } = string.Empty;
+        public DayOfWeek Day { get; init; } = DayOfWeek.Friday;
+        public bool IsPending { get; init; }
     }
 
     private sealed class RequestSlot
@@ -240,6 +256,22 @@ public static class PlaceholderFloorData
         return ("Fri", "Friday", DayOfWeek.Friday);
     }
 
+    public readonly record struct PendingBooking(string Room, int StartMinutes, int EndMinutes, DayOfWeek Day);
+
+    public static DayOfWeek DayOfLabel(string? label) => WeekdayOfLabel(label) ?? DayOfWeek.Friday;
+
+    public static PendingBooking? ReadPendingOption(string? requestId, int option)
+    {
+        if (string.IsNullOrWhiteSpace(requestId)) return null;
+        lock (SyncRoot)
+        {
+            var request = Requests.FirstOrDefault(item => item.Id == requestId && item.Status == "pending_professor");
+            if (request is null || request.Kind == "handover") return null;
+            var chosen = option == 2 && request.Option2 is not null ? request.Option2 : request.Option1;
+            return chosen is null ? null : new PendingBooking(chosen.Room, chosen.StartMin, chosen.EndMin, DayOfLabel(chosen.DateLabel));
+        }
+    }
+
     private static DayOfWeek? WeekdayOfLabel(string? label)
     {
         if (string.IsNullOrWhiteSpace(label))
@@ -354,7 +386,7 @@ public static class PlaceholderFloorData
     public static IReadOnlyList<TimeOptionViewModel> GetThirtyMinuteTimeOptions()
     {
         var list = new List<TimeOptionViewModel>();
-        for (var m = 450; m <= 1260; m += 30)
+        for (var m = 450; m <= 1260; m += m == 450 ? 30 : 60)
         {
             list.Add(new TimeOptionViewModel
             {
@@ -435,6 +467,7 @@ public static class PlaceholderFloorData
                 "schedule" or "schedules" or "add" => tab.Trim().ToLowerInvariant() == "add" ? "add" : "schedules",
                 "inbox" => "inbox",
                 "beadles" => "beadles",
+                "history" => "history",
                 "status" => "status",
                 _ => "status"
             };
@@ -649,12 +682,79 @@ public static class PlaceholderFloorData
         }
     }
 
-    public static (bool Ok, string Message) TryAddSchedule(InstructorAddScheduleForm form)
+    public static string? DescribeTimeProblem(int startMinutes, int endMinutes) =>
+        ValidateTimeRange(startMinutes, endMinutes);
+
+    public static string? DescribeBookingConflict(string room, int startMinutes, int endMinutes, string? excludeScheduleId)
+    {
+        lock (SyncRoot)
+        {
+            return CheckConflictUnlocked(room, UpcomingFridayLabel(NowInManila()), startMinutes, endMinutes, excludeScheduleId);
+        }
+    }
+
+    public static IReadOnlyList<TimetableSlotViewModel> WithFridayClasses(
+        IReadOnlyList<TimetableSlotViewModel> memorySlots,
+        IReadOnlyList<TimetableSlotViewModel> fridaySlots)
+    {
+        var pending = memorySlots.Where(slot => slot.IsPending);
+        return pending
+            .Concat(fridaySlots)
+            .OrderBy(slot => slot.Room)
+            .ThenBy(slot => slot.StartMinutes)
+            .ToList();
+    }
+
+    public static PublishedSchedule? FindSchedule(string? scheduleId)
+    {
+        if (string.IsNullOrWhiteSpace(scheduleId)) return null;
+        lock (SyncRoot)
+        {
+            var schedule = Schedules.FirstOrDefault(item => item.Id == scheduleId);
+            return schedule is null ? null : CopySchedule(schedule);
+        }
+    }
+
+    public static string? LinkedScheduleId(string? requestId)
+    {
+        if (string.IsNullOrWhiteSpace(requestId)) return null;
+        lock (SyncRoot)
+        {
+            return Requests.FirstOrDefault(item => item.Id == requestId)?.LinkedScheduleId;
+        }
+    }
+
+    public static void RememberSqlId(string scheduleId, int sqlId)
+    {
+        lock (SyncRoot)
+        {
+            var schedule = Schedules.FirstOrDefault(item => item.Id == scheduleId);
+            if (schedule is not null) schedule.SqlId = sqlId;
+        }
+    }
+
+    private static PublishedSchedule CopySchedule(ScheduleRecord schedule) => new()
+    {
+        Id = schedule.Id,
+        SqlId = schedule.SqlId,
+        Room = schedule.Room,
+        StartMinutes = schedule.StartMin,
+        EndMinutes = schedule.EndMin,
+        Section = schedule.Section,
+        Subject = schedule.Subject,
+        Faculty = schedule.Faculty,
+        Day = string.Equals(schedule.Kind, "permanent", StringComparison.OrdinalIgnoreCase)
+            ? DayOfWeek.Friday
+            : WeekdayOfLabel(schedule.DateLabel) ?? DayOfWeek.Friday,
+        IsPending = schedule.IsPending
+    };
+
+    public static (bool Ok, string Message, string? ScheduleId) TryAddSchedule(InstructorAddScheduleForm form)
     {
         var room = (form.Room ?? string.Empty).Trim().ToUpperInvariant();
-        if (!RoomCodes.Contains(room, StringComparer.OrdinalIgnoreCase)) return (false, "Select a valid room on the 5th floor.");
+        if (!RoomCodes.Contains(room, StringComparer.OrdinalIgnoreCase)) return (false, "Select a valid room on the 5th floor.", null);
         var timeErr = ValidateTimeRange(form.StartMinutes, form.EndMinutes);
-        if (timeErr is not null) return (false, timeErr);
+        if (timeErr is not null) return (false, timeErr, null);
 
         var section = string.IsNullOrWhiteSpace(form.Section) ? "BSIT31D" : form.Section.Trim();
         var subject = string.IsNullOrWhiteSpace(form.Subject) ? "Web Development" : form.Subject.Trim();
@@ -665,13 +765,14 @@ public static class PlaceholderFloorData
         lock (SyncRoot)
         {
             var conflict = CheckConflictUnlocked(room, UpcomingFridayLabel(NowInManila()), form.StartMinutes, form.EndMinutes, null);
-            if (conflict is not null) return (false, conflict);
+            if (conflict is not null) return (false, conflict, null);
 
             var startLabel = FormatMinutesToTimeLabel(form.StartMinutes);
             var endLabel = FormatMinutesToTimeLabel(form.EndMinutes);
+            var scheduleId = $"sch-{Guid.NewGuid():N}";
             Schedules.Add(new ScheduleRecord
             {
-                Id = $"sch-{Guid.NewGuid():N}",
+                Id = scheduleId,
                 Room = room,
                 StartCol = startCol,
                 SpanCols = endCol - startCol,
@@ -687,7 +788,7 @@ public static class PlaceholderFloorData
                 DateLabel = UpcomingFridayLabel(NowInManila())
             });
 
-            return (true, $"Scheduled {section} in {room} ({startLabel}–{endLabel}).");
+            return (true, $"Scheduled {section} in {room} ({startLabel}–{endLabel}).", scheduleId);
         }
     }
 
@@ -837,6 +938,23 @@ public static class PlaceholderFloorData
         }
     }
 
+    public static (bool Ok, string Message) TryWithdrawRequest(string requestId, string beadleName)
+    {
+        lock (SyncRoot)
+        {
+            var request = Requests.FirstOrDefault(item => item.Id == requestId);
+            if (request is null) return (false, "Request not found.");
+            if (!SamePerson(request.RequesterName, beadleName))
+                return (false, "You can only withdraw your own request.");
+            if (!request.Status.StartsWith("pending", StringComparison.OrdinalIgnoreCase))
+                return (false, "Only a pending request can be withdrawn.");
+            Requests.Remove(request);
+            if (!string.IsNullOrWhiteSpace(request.LinkedScheduleId))
+                Schedules.RemoveAll(slot => slot.Id == request.LinkedScheduleId && slot.IsPending);
+            return (true, "Request withdrawn.");
+        }
+    }
+
     public static (bool Ok, string Message) TryRemoveBeadle(int beadleId)
     {
         lock (SyncRoot)
@@ -844,7 +962,13 @@ public static class PlaceholderFloorData
             var target = Beadles.FirstOrDefault(b => b.Id == beadleId);
             if (target is null) return (false, "Beadle record not found.");
             Beadles.Remove(target);
-            return (true, $"Removed beadle assignment for {target.Name}.");
+            var removed = Requests.RemoveAll(request =>
+                request.Status.StartsWith("pending", StringComparison.OrdinalIgnoreCase) &&
+                (SamePerson(request.RequesterName, target.Name) ||
+                 SamePerson(request.RequesterName, target.Email)));
+            return (true, removed == 0
+                ? $"Removed beadle assignment for {target.Name}."
+                : $"Removed beadle assignment for {target.Name} and {removed} pending request{(removed == 1 ? "" : "s")}.");
         }
     }
 
@@ -1027,13 +1151,14 @@ public static class PlaceholderFloorData
         status = (status ?? string.Empty).Trim().ToLowerInvariant();
         reason = (reason ?? string.Empty).Trim();
         if (!Rooms.TryGetValue(roomCode, out var room)) return (false, "Select a valid room.");
-        if (status is not ("broken" or "unusable" or "none")) return (false, "Select a valid maintenance action.");
+        var usable = status is "none" or "repaired" or "usable" or "available";
+        if (status is not ("broken" or "unusable") && !usable) return (false, "Select a valid maintenance action.");
         if (string.IsNullOrWhiteSpace(reason)) return (false, "A reason is required for every room status change.");
         lock (SyncRoot)
         {
-            room.MaintenanceStatus = status;
-            room.MaintenanceNote = status == "none" ? string.Empty : reason;
-            return (true, status == "none" ? $"Released {roomCode} from maintenance lock." : $"Marked {roomCode} {status}.");
+            room.MaintenanceStatus = usable ? "none" : status;
+            room.MaintenanceNote = usable ? string.Empty : reason;
+            return (true, usable ? $"Marked {roomCode} usable." : $"Marked {roomCode} {status}.");
         }
     }
 
@@ -1044,8 +1169,22 @@ public static class PlaceholderFloorData
             var request = Requests.FirstOrDefault(r => r.Id == requestId && r.Status == "pending_utility");
             if (request is null) return (false, "Final approval request not found.");
             request.Status = approve ? "approved" : "rejected";
-            if (!approve && !string.IsNullOrWhiteSpace(request.LinkedScheduleId))
-                Schedules.RemoveAll(s => s.Id == request.LinkedScheduleId);
+            if (!string.IsNullOrWhiteSpace(request.LinkedScheduleId))
+            {
+                if (approve)
+                {
+                    var linked = Schedules.FirstOrDefault(item => item.Id == request.LinkedScheduleId);
+                    if (linked is not null)
+                    {
+                        linked.IsPending = false;
+                        linked.Badge = "Confirmed";
+                    }
+                }
+                else
+                {
+                    Schedules.RemoveAll(item => item.Id == request.LinkedScheduleId);
+                }
+            }
             return (true, approve ? "Request approved and confirmed." : "Request declined and removed from the schedule.");
         }
     }
@@ -1053,13 +1192,69 @@ public static class PlaceholderFloorData
     public static (bool Ok, string Message) TryInviteFaculty(string email, string displayName)
     {
         email = (email ?? string.Empty).Trim().ToLowerInvariant();
-        if (!email.EndsWith("@pup.edu.ph", StringComparison.OrdinalIgnoreCase)) return (false, "Enter a valid @pup.edu.ph faculty email.");
+        if (!email.Contains('@') || email.StartsWith('@') || email.EndsWith('@')) return (false, "Enter a valid personal email address.");
         lock (SyncRoot)
         {
             if (Schedules.Any(s => string.Equals(s.Faculty, displayName, StringComparison.OrdinalIgnoreCase)))
                 return (false, "This faculty member already appears in the schedule list.");
             return (true, $"Instructor invitation prepared for {email}.");
         }
+    }
+
+    public static string ExportJson()
+    {
+        lock (SyncRoot)
+        {
+            return JsonSerializer.Serialize(new WorkflowSnapshot
+            {
+                Schedules = Schedules.ToList(),
+                Requests = Requests.ToList(),
+                Beadles = Beadles.ToList(),
+                Rooms = Rooms.Values.ToList(),
+                Invites = Room_Radar_App.Controllers.InvitationRegistry.Export()
+            });
+        }
+    }
+
+    public static void ImportJson(string json)
+    {
+        var snapshot = JsonSerializer.Deserialize<WorkflowSnapshot>(json);
+        if (snapshot is null) return;
+        lock (SyncRoot)
+        {
+            Schedules.Clear();
+            Schedules.AddRange(snapshot.Schedules);
+            Requests.Clear();
+            Requests.AddRange(snapshot.Requests);
+            Beadles.Clear();
+            Beadles.AddRange(snapshot.Beadles);
+            Room_Radar_App.Controllers.InvitationRegistry.Import(snapshot.Invites);
+            foreach (var room in snapshot.Rooms)
+            {
+                if (Rooms.TryGetValue(room.Code, out var existing))
+                {
+                    existing.MaintenanceStatus = room.MaintenanceStatus;
+                    existing.MaintenanceNote = room.MaintenanceNote;
+                }
+            }
+        }
+    }
+
+    public static IReadOnlyList<(string Code, string Status, string Note)> MaintenanceSnapshot()
+    {
+        lock (SyncRoot)
+        {
+            return Rooms.Values.Select(room => (room.Code, room.MaintenanceStatus, room.MaintenanceNote)).ToList();
+        }
+    }
+
+    private sealed class WorkflowSnapshot
+    {
+        public List<ScheduleRecord> Schedules { get; set; } = new();
+        public List<RoomRequestRecord> Requests { get; set; } = new();
+        public List<BeadleAssignmentViewModel> Beadles { get; set; } = new();
+        public List<RoomMaintRecord> Rooms { get; set; } = new();
+        public List<Room_Radar_App.Controllers.StoredInvite> Invites { get; set; } = new();
     }
 
     public static void ResetSemester()
@@ -1086,8 +1281,25 @@ public static class PlaceholderFloorData
         {
             return "End time cannot be earlier than start time.";
         }
+        if (!IsHourIncrement(startMinutes) || !IsHourIncrement(endMinutes))
+        {
+            return "Choose a time on the hour, or 7:30 AM at the opening edge.";
+        }
         return null;
     }
+
+    private static bool SamePerson(string left, string right)
+    {
+        left = (left ?? string.Empty).Trim();
+        right = (right ?? string.Empty).Trim();
+        if (left.Length == 0 || right.Length == 0) return false;
+        return left.Equals(right, StringComparison.OrdinalIgnoreCase)
+            || left.StartsWith(right, StringComparison.OrdinalIgnoreCase)
+            || right.StartsWith(left, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsHourIncrement(int minutes) =>
+        minutes == 450 || (minutes >= 480 && minutes <= 1260 && (minutes - 480) % 60 == 0);
 
     private static string? CheckConflictUnlocked(string roomCode, string dateLabel, int startMin, int endMin, string? excludeScheduleId)
     {
@@ -1105,8 +1317,9 @@ public static class PlaceholderFloorData
         {
             if (!string.Equals(item.Room, roomCode, StringComparison.OrdinalIgnoreCase)) continue;
             if (!string.IsNullOrWhiteSpace(excludeScheduleId) && item.Id == excludeScheduleId) continue;
+            if (!item.IsPending && item.SqlId is null) continue;
 
-            if (!(startMin < item.EndMin && endMin > item.StartMin)) continue;
+            if (!RoomRadar.Services.ScheduleOverlap.Conflicts(startMin, endMin, item.StartMin, item.EndMin)) continue;
 
             var dateMatches = item.Kind == "permanent"
                 ? isFridayDate

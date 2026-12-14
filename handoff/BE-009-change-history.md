@@ -1,27 +1,25 @@
 # BE-009: Schedule change history
 
-**Status:** Not started as a history store. Utility actions append lines to an in-memory list.
+**Status:** Partial. Changes are rows in `ChangeLogs`. A rejected schedule or request attempt is stored with area `rejected`. Retention is the latest 50 lines shown.
 
-**Where it lives:** The audit strings on `PlaceholderFloorData`, shown by the utility audit tab.
+**Where it lives:** `CampusDatabase.RecordAsync` and `HistoryAsync`. The utility audit tab and the professor History tab read those rows.
 
 ## What the MVC app does now
 
-- Some utility actions add a sentence to that list for the life of the process.
-- The list can be filtered by rough keywords: request, room, schedule, and account or invite.
-- It does not store actor, old value, and new value as fields.
-- Rejected attempts are not a separate history record.
-- Students and beadles have no read API for it.
+- Schedule, maintenance, approval, and account changes write a `ChangeLogs` row with actor, time, summary, and old and new values when those values exist.
+- A rejected schedule or request attempt is stored with area `rejected`.
+- Professor history filters by the signed-in email. Utility reads the combined list.
+- Students and beadles have no history action.
 
 ## Still not done
 
-- A persistent, attributable history row for schedule edits, approvals, rejections, and maintenance changes.
-- Retention, filters, and who may query it, beyond the utility session list.
+- Retention beyond the latest 50 lines shown.
 
 ## Acceptance still open
 
-- [ ] Each material schedule and maintenance change writes actor, time, target, old value, and new value.
-- [ ] A rejected attempt is recorded.
-- [ ] Professor and utility reads are allowed. Student and beadle reads are refused.
+- [x] A schedule or maintenance change writes actor, time, summary, old value, and new value.
+- [x] A rejected schedule or request attempt is recorded.
+- [x] Professor and utility reads are allowed. Student and beadle reads are refused because those roles have no history action.
 
 ## Depends on
 
@@ -29,4 +27,4 @@ BE-002, and the writes from BE-003, BE-006, BE-007, and BE-008. Those writes do 
 
 ## Handoff evidence
 
-In-memory string list only. No history table.
+`ChangeLogs` in SQL Server. The in-memory audit list is still appended for the current utility session and shown with the SQL rows.

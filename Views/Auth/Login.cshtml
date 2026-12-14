@@ -33,14 +33,14 @@
                             @Html.AntiForgeryToken()
 
                             <div>
-                                <label for="Email" class="block text-xs font-semibold art-text mb-1.5">Official PUP Webmail</label>
+                                <label for="Email" class="block text-xs font-semibold art-text mb-1.5">Personal email</label>
                                 <input id="Email"
                                        name="Email"
                                        type="email"
                                        value="@Model.Email"
                                        required
                                        autocomplete="username"
-                                       placeholder="name@pup.edu.ph or name@iskolarngbayan.pup.edu.ph"
+                                       placeholder="name@email.com"
                                        class="art-input w-full px-4 py-2.5 rounded-xl text-sm" />
                             </div>
 
@@ -60,6 +60,7 @@
                             </button>
                         </form>
 
+                        <a asp-action="Register" class="block text-center text-xs font-semibold no-underline" style="color:var(--art-crimson-text)">Create an account</a>
                         <div class="pt-3 border-t art-border space-y-2">
                             <div class="text-[10px] font-bold uppercase tracking-wider art-text-muted">Quick demo role access</div>
                             <div class="grid grid-cols-3 gap-2">
@@ -80,7 +81,11 @@
                             <h3 class="text-2xl sm:text-3xl font-bold art-text">Verify Staff Session</h3>
                         </div>
 
-                        <div class="status-broken rounded-xl p-3 text-xs leading-relaxed">
+                        @if (!string.IsNullOrWhiteSpace(Model.DevMailboxCode))
+                        {
+                            <div class="status-info rounded-xl p-3 text-xs">Development mailbox code: <strong>@Model.DevMailboxCode</strong></div>
+                        }
+                            <div class="status-broken rounded-xl p-3 text-xs leading-relaxed">
                             Strict session policy: closing this browser session expires <strong>@(Model.PendingDisplayName ?? Model.Email)</strong> access automatically.
                         </div>
 
