@@ -138,7 +138,14 @@
                                             <span>Expires in <strong class="art-text" data-otp-countdown="@Model.OtpExpiresInSeconds">@initialCountdown</strong></span>
                                         }
                                     </span>
-                                    <span>Local placeholder code <strong class="art-text">482901</strong> until email delivery is connected.</span>
+                                    @if (!string.IsNullOrWhiteSpace(Model.DevMailboxCode))
+                                    {
+                                        <span>Demo accounts show the code on this screen.</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Enter the code from your email.</span>
+                                    }
                                 </div>
                             </div>
 

@@ -46,7 +46,8 @@ public sealed class BeadleController : Controller
     public IActionResult RequestHandover(BeadleHandoverForm form)
     {
         if (!StaffSession.HasRole(Request, "beadle")) return RedirectToAction("Login", "Auth");
-        var result = PlaceholderFloorData.TrySubmitBeadleHandover(form.RecipientEmail, StaffSession.Read(Request)!.DisplayName);
+        var staff = StaffSession.Read(Request)!;
+        var result = PlaceholderFloorData.TrySubmitBeadleHandover(form.RecipientEmail, staff.DisplayName, form.AssignmentKey);
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
         return RedirectToAction(nameof(Dashboard), new { tab = "status" });
     }

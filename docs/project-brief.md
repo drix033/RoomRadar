@@ -61,18 +61,19 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-12-13 | A request stays pending until Approve or Decline. There is no Stale label. | Chosen by project owner | Recorded in the design brief and in FE-005, FE-006, BE-005, and BE-006. |
 | 2026-12-14 | Store rooms and section schedules in SQL Server Express (`localhost\SQLEXPRESS`, database `RoomRadar`). | Chosen by project owner | Replaces SQLite for the public map. Staff requests and beadle assignments reload from a workflow snapshot. Newly added and utility-confirmed schedules are written to the same schedule table; the imported section list is not replaced by the demo timetable. |
 | 2026-12-14 | Schedule times step by the hour: 7:30 AM, then each clock hour through 9:00 PM. A class that ends at the same minute the next one starts is not an overlap. | Chosen by project owner | Touching endpoints are allowed. A range that crosses the other range is rejected. |
-| 2026-12-14 | Signup uses a personal email. The message is stored in the database outbox. | Chosen by project owner | Not PUP webmail and not SMTP. |
-| 2026-12-14 | A new professor stays inactive until a utility account approves them. The first utility account is active. Later utility accounts wait. | Chosen by project owner | The person who verifies later utility accounts is still unnamed. |
+| 2026-12-14 | Signup uses a personal email. | Chosen by project owner | Not PUP webmail. The later decision on this date sends the verification code to that inbox. |
+| 2026-12-14 | A new professor stays inactive until a utility account approves them. The first utility account is active. Later utility accounts wait. | Chosen by project owner | A main utility admin or a representative approves later utility accounts. |
 | 2026-12-14 | A professor can read history for their own changes. | Chosen by project owner | Utility keeps the combined audit list. Students and beadles have no history page. |
 | 2026-12-14 | A beadle can withdraw their own pending request. Removing a beadle removes that beadle's pending requests. | Chosen by project owner | There is no Stale label. |
 | 2026-12-14 | Marking a room repaired makes it usable. Repaired is not a separate status. | Chosen by project owner | Broken and Unusable remain the on-screen alert. |
-| 2026-12-14 | Semester reset deletes the schedule rows the public map reads, then clears in-memory schedules, requests, and locks. | Chosen by project owner | Recovery and a repeated post are not decided. The action was not run on the live database. |
+| 2026-12-14 | Semester reset deletes the schedule rows the public map reads, then clears in-memory schedules, requests, and locks. | Chosen by project owner | The old schedules are not restored. The empty map is where the new semester's schedules are added. A second reset leaves the map empty. The action was not run on the live database. |
+| 2026-12-14 | A signed-in session lasts at most 6 hours. | Chosen by project owner | Schedules vary, so the session is not a 12-hour day. The cap is 6 hours from sign-in. |
+| 2026-12-14 | A room's class detail shows the professor and subject on the left, and the section and time on the right. A schedule stores a course code that matches one subject name. | Chosen by project owner | COMP-018 is Web Development. The other codes match subjects already on the floor. |
+| 2026-12-14 | The lecture and hands-on labs are S511, S510, S508, and S501 through S504, in that drawn order. | Chosen by project owner | A room shows its code, name, seats, and status. A selected class shows the professor, subject, course code, section, and time. S505, S506, and the faculty areas are faculty rooms, not labs. Classes are scheduled only in those labs. |
+| 2026-12-14 | Room-use requests stay out of this release. | Chosen by project owner | A room is used for a lecture or a related class. A separate request to borrow a room for a meeting or an activity is not part of the handoff. |
+| 2026-12-14 | The section and subject on a schedule are the list a professor uses. | Chosen by project owner | No separate year-and-section directory. A course code fills the subject name. That professor owns the section and subject on their schedule. |
+| 2026-12-14 | A verification code is emailed to the person's inbox. | Chosen by project owner | The message is a standard sign-in code that expires in 10 minutes. Demo accounts still show the code on the verify screen. |
 
 ## Open questions
 
-- What are the exact room inventory and class-record fields, the sort order, and what a failed database read shows?
-- Who verifies utility accounts created after the first one?
-- Which stored subject belongs to which professor, and which of those subjects a beadle may propose?
-- What should semester reset do about recovery and a repeated post?
-- What session lifetime applies beyond the current staff cookie? Twelve-hour sessions stay future.
-- Which deployment target will the team approve? The app is ASP.NET Core MVC and Razor on SQL Server Express. Staff flows do not have a separate JSON API. Email stays in the database outbox until a provider is chosen.
+- Which deployment target will the team approve? The app is ASP.NET Core MVC and Razor on SQL Server Express. Staff flows do not have a separate JSON API. Verification email uses SMTP. The mailbox host, address, and password still have to be set on the machine.

@@ -13,6 +13,7 @@ public class BeadleDashboardViewModel
     public IReadOnlyList<TimeOptionViewModel> TimeOptions { get; set; } = Array.Empty<TimeOptionViewModel>();
     public IReadOnlyList<DateChoiceViewModel> DateChoices { get; set; } = Array.Empty<DateChoiceViewModel>();
 
+    public IReadOnlyList<SubjectChoiceViewModel> AssignedSubjects { get; set; } = Array.Empty<SubjectChoiceViewModel>();
     public IReadOnlyList<BeadleSectionScheduleViewModel> SectionSchedules { get; set; } = Array.Empty<BeadleSectionScheduleViewModel>();
     public IReadOnlyList<TimetableSlotViewModel> FloorSchedules { get; set; } = Array.Empty<TimetableSlotViewModel>();
     public BeadleDualRequestForm RequestForm { get; set; } = new();
@@ -49,8 +50,17 @@ public class BeadleSectionScheduleViewModel
     public string StatusLabel { get; set; } = "Confirmed";
 }
 
+public sealed class SubjectChoiceViewModel
+{
+    public string Key { get; set; } = string.Empty;
+    public string Section { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
+    public string Label => $"{Section} · {Subject}";
+}
+
 public class BeadleDualRequestForm
 {
+    public string AssignmentKey { get; set; } = string.Empty;
     public string Opt1Date { get; set; } = "Fri, Dec 4";
     public string Opt1Room { get; set; } = "S510";
     public int? Opt1StartMinutes { get; set; } = 600; // 10:00 AM
@@ -77,5 +87,6 @@ public class BeadleRequestTrackerViewModel
 
 public class BeadleHandoverForm
 {
+    public string AssignmentKey { get; set; } = string.Empty;
     public string RecipientEmail { get; set; } = string.Empty;
 }

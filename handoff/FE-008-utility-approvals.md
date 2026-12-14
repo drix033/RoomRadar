@@ -1,6 +1,6 @@
 # FE-008: Utility account and room-use approvals
 
-**Status:** Layout accepted. The Accounts tab approves or declines a waiting user. The named verifier for later utility accounts is still open. Room-use requests beyond this card stay future.
+**Status:** Layout accepted. The Accounts tab approves or declines a waiting user. A main utility admin or a representative approves a later utility account. Room-use requests beyond this card stay future.
 
 **Where it lives:** `Utility/Dashboard` tabs `approvals` and `faculty`. Posts: `FinalizeRequest`, `InviteFaculty`.
 
@@ -13,14 +13,13 @@
 
 ## Still not done
 
-- Who verifies utility accounts created after the first one.
-- Room-use requests beyond this card stay future.
+- Room-use requests stay out. The owner limited rooms to a lecture or a related class. A main utility admin or a representative approves a later utility account from this tab.
 
 ## Acceptance still open
 
 - [x] Professor-approved room requests can be confirmed or declined on this card.
 - [x] Professor account approval has an Accounts tab. Waiting, approved, and declined are stored on the user.
-- [ ] The utility-account verifier is named before that flow is treated as finished.
+- [x] A main utility admin or a representative approves a later utility account from the Accounts tab.
 
 ## Depends on
 

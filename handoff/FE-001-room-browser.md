@@ -1,6 +1,6 @@
 # FE-001: Public room browser
 
-**Status:** Layout accepted and reading SQL Server. The failed-read page and the final inventory fields are still open.
+**Status:** Layout accepted and reading SQL Server. A failed read shows a retry page. The lecture labs and their drawn order are confirmed.
 
 **Where it lives:** `Student/Index`, rendered by `Views/Shared/_StudentFloorMap.cshtml`. `Home/Index` is not this map.
 
@@ -16,15 +16,16 @@
 
 ## Still not done
 
-- The room inventory fields, sort order, and the page shown when the database read fails are still open in the project brief.
-- Empty coverage is the "no class this day" note.
+- The lecture labs are S511, S510, S508, and S501 through S504. S505, S506, and the faculty areas are not labs.
+- Empty coverage is the "no class this day" note. A failed database read uses `Views/Student/Unavailable.cshtml`.
 
 ## Acceptance still open
 
 - [x] Public browsing works without authentication.
 - [x] Status labels are Available, In use, Broken, and Unusable, and Broken/Unusable win.
 - [x] The schedule window shown around this map is 7:30 AM–9:00 PM.
-- [ ] The team confirms the room list fields, sort order, and what a failed read shows.
+- [x] A failed database read shows a retry page and does not show the error detail.
+- [x] The lecture labs and their drawn order are confirmed. A room shows its code, name, seats, and status. A selected class shows the professor, subject, course code, section, and time.
 
 ## Depends on
 

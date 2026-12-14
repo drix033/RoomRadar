@@ -1,6 +1,6 @@
 # FE-010: Semester schedule clearing
 
-**Status:** Layout accepted. The menu action clears the public schedules. Recovery is not decided, so this stays a future item.
+**Status:** Layout accepted. The menu action clears the map schedules so the new semester's schedules can be added. There is no undo.
 
 **Where it lives:** The header menu reset action, posted to `Utility/ResetSemester`. There is no separate clearing page.
 
@@ -13,12 +13,12 @@
 
 ## Still not done
 
-- Recovery and what a second post should do. This brief does not add undo.
+- Nothing further on recovery. The old schedules are not restored. A second reset leaves the map empty.
 
 ## Acceptance still open
 
 - [x] The control stays in the menu and asks for confirmation.
-- [ ] Recovery is decided before this is treated as a finished Should feature.
+- [x] Recovery is the new semester's schedules. The clear does not restore the old map.
 - [x] After the post, the utility screen says the semester schedules and requests were reset.
 
 ## Depends on

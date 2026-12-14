@@ -21,7 +21,8 @@ public sealed class InstructorController : Controller
     {
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
-        var model = PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, tab, filter, room, scheduleId, editId, day: day);
+        var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
+        var model = PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, tab, filter, room, scheduleId, editId, day: day, storedSubjects: storedSubjects);
         model.FloorMap = await _availability.GetFloorMapAsync(room, filter, day, staff.DisplayName, cancellationToken);
         model.History = await _campus.HistoryAsync(staff.Email, cancellationToken);
         await ApplyFridayBoardAsync(model, staff.DisplayName, scheduleId, editId, cancellationToken);
@@ -151,6 +152,11 @@ public sealed class InstructorController : Controller
     {
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
+        if (!await ProfessorOwnsAsync(requestId, staff, cancellationToken))
+        {
+            TempData["Error"] = "Only the professor for that subject can decide this request.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "inbox" });
+        }
         var preview = PlaceholderFloorData.ReadPendingOption(requestId, option);
         if (preview is PlaceholderFloorData.PendingBooking booking)
         {
@@ -175,6 +181,11 @@ public sealed class InstructorController : Controller
     {
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
+        if (!await ProfessorOwnsAsync(requestId, staff, cancellationToken))
+        {
+            TempData["Error"] = "Only the professor for that subject can decide this request.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "inbox" });
+        }
         var linked = PlaceholderFloorData.FindSchedule(PlaceholderFloorData.LinkedScheduleId(requestId));
         var result = PlaceholderFloorData.TryDeclineRequest(requestId);
         if (result.Ok && linked?.SqlId is int sqlId)
@@ -194,7 +205,8 @@ public sealed class InstructorController : Controller
     {
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
-        var result = PlaceholderFloorData.TryInviteBeadle(form);
+        var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
+        var result = PlaceholderFloorData.TryInviteBeadle(form, staff.DisplayName, storedSubjects);
         var inviteMessage = result.Message;
         if (result.Ok)
         {
@@ -211,13 +223,25 @@ public sealed class InstructorController : Controller
     {
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
-        var result = PlaceholderFloorData.TryRemoveBeadle(beadleId);
+        var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
+        var result = PlaceholderFloorData.TryRemoveBeadle(beadleId, staff.DisplayName, storedSubjects);
         if (result.Ok)
         {
             await _campus.RecordAsync(staff.Email, staff.DisplayName, "beadle", result.Message, cancellationToken);
         }
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
         return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+    }
+
+    private async Task<bool> ProfessorOwnsAsync(string requestId, AuthController.StaffSessionInfo staff, CancellationToken cancellationToken)
+    {
+        var subject = PlaceholderFloorData.FindRequestSubject(requestId);
+        if (subject is null) return true;
+        var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
+        var owns = PlaceholderFloorData.OwnsSubject(staff.DisplayName, subject.Value.Section, subject.Value.Subject, storedSubjects);
+        if (!owns)
+            await _campus.RecordAsync(staff.Email, staff.DisplayName, "rejected", "Only the professor for that subject can decide this request.", cancellationToken);
+        return owns;
     }
 
     private async Task ApplyFridayBoardAsync(InstructorViewModels model, string instructorName, string? scheduleId, string? editId, CancellationToken cancellationToken)

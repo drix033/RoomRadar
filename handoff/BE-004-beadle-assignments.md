@@ -1,6 +1,6 @@
 # BE-004: Beadle assignment permissions
 
-**Status:** Partial. Invite, remove, and the pending-request cleanup reload from the workflow snapshot. A subject is not yet tied to one professor row in the database.
+**Status:** Partial. Invite, remove, and the pending-request cleanup reload from the workflow snapshot. A professor can assign or remove a beadle only for a section and subject on their own schedule.
 
 **Where it lives:** `InstructorController.InviteBeadle` and `RemoveBeadle`. `AuthController.Invite` accepts the in-memory token.
 
@@ -13,13 +13,14 @@
 
 ## Still not done
 
-- A stored subject tied to one responsible professor. This brief does not invent that record.
+- A separate subject catalog was not supplied. The schedule row is the subject record.
 
 ## Acceptance still open
 
 - [x] Invite and remove posts exist for the signed-in professor.
-- [ ] Only the responsible professor for that subject can change the beadle, enforced against a persistent subject record.
+- [x] Only the professor whose schedule carries that section and subject can assign or remove the beadle.
 - [x] Removing a beadle removes that beadle's pending requests.
+- [x] Utility personnel can remove any beadle assignment.
 
 ## Depends on
 

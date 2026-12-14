@@ -82,7 +82,7 @@ public class AccountService
         if (role == "professor")
             return (true, "Account created. A utility admin must approve it before you can sign in.");
         if (role == "utility" && !active)
-            return (true, "Account created. An active utility admin must approve it before you can sign in.");
+            return (true, "Account created. A main utility admin or a representative must approve it before you can sign in.");
         return (true, "Account created. Sign in with your email to receive a verification code.");
     }
 
@@ -95,6 +95,23 @@ public class AccountService
         if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
         if (!PasswordHasher.Verify(password, user.PasswordHash)) return (false, "The email or password is incorrect.", null);
 
+        var issued = await IssueCodeAsync(user, cancellationToken);
+        return issued;
+    }
+
+    public async Task<(bool Ok, string Message, string? Code)> ResendCodeAsync(string email, CancellationToken cancellationToken = default)
+    {
+        email = email.Trim().ToLowerInvariant();
+        var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
+        if (user is null) return (false, "missing", null);
+        if (user.IsRejected) return (false, "This account was declined.", null);
+        if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
+        return await IssueCodeAsync(user, cancellationToken);
+    }
+
+    private async Task<(bool Ok, string Message, string? Code)> IssueCodeAsync(AppUser user, CancellationToken cancellationToken)
+    {
+        var email = user.Email;
         var code = user.IsDemo ? DemoCode : RandomCode();
         var stale = await _db.LoginCodes.Where(item => item.Email == email && !item.Used).ToListAsync(cancellationToken);
         _db.LoginCodes.RemoveRange(stale);
@@ -105,9 +122,34 @@ public class AccountService
             ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10)
         });
         await _db.SaveChangesAsync(cancellationToken);
-        await _email.SendAsync(email, "RoomRadar verification code", $"Your RoomRadar code is {code}. It expires in 10 minutes.", cancellationToken);
-        return (true, "sent", code);
+
+        if (user.IsDemo)
+            return (true, "sent", code);
+
+        try
+        {
+            await _email.SendAsync(email, "Your RoomRadar verification code", VerificationMessage(code), cancellationToken);
+        }
+        catch (Exception)
+        {
+            return (false, "The verification email could not be sent. Check the address and try again.", null);
+        }
+
+        return (true, "sent", null);
     }
+
+    private static string VerificationMessage(string code) =>
+        $"""
+        Hello,
+
+        Use this code to verify your RoomRadar sign-in:
+
+        {code}
+
+        This code expires in 10 minutes. If you did not try to sign in, you can ignore this email.
+
+        RoomRadar
+        """;
 
     public async Task<(bool Ok, string Message, int Remaining)> VerifyCodeAsync(string email, string code, CancellationToken cancellationToken = default)
     {

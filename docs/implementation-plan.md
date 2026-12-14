@@ -22,26 +22,26 @@ The app is already ASP.NET Core MVC on .NET 11. Do not reopen the stack choice f
 
 | Task ID | Description | Priority | Owner | Status | Dependencies |
 |---|---|---|---|---|---|
-| FE-001 | Public room browser | Must (FR-008–012); maintenance alert addition | John Rafael | Partial — SQL Server map works; failed-read page still open | BE-001 |
-| BE-001 | Room availability read model | Must (FR-008–012); maintenance alert addition | Backend lead | Partial — public read and Friday writes share SQL Server | Inventory fields and failed-read response |
-| FE-002 | Sign-in and session screens | Must (FR-001–004, 006–007); Should (FR-005) future | John Rafael | Partial — code expiry, attempts, resend, and inactive accounts work | Session policy beyond the staff cookie |
-| BE-002 | Authentication and role authorization | Must (FR-001–004, 006–007); Should (FR-005) future | Backend lead | Partial — hashed passwords and email codes | Named utility verifier |
+| FE-001 | Public room browser | Must (FR-008–012); maintenance alert addition | John Rafael | Lecture labs and drawn order are confirmed | — |
+| BE-001 | Room availability read model | Must (FR-008–012); maintenance alert addition | Backend lead | Public read returns the seven lecture labs | — |
+| FE-002 | Sign-in and session screens | Must (FR-001–004, 006–007); Should (FR-005) future | John Rafael | Sign-in session ends after 6 hours | — |
+| BE-002 | Authentication and role authorization | Must (FR-001–004, 006–007); Should (FR-005) future | Backend lead | Hashed passwords, email codes, and a main utility approves later utility accounts | — |
 | FE-003 | Professor schedule management | Must (FR-015–019); maintenance alert addition | John Rafael | Friday board and own-class edits are in place | — |
 | BE-003 | Professor schedule API | Must (FR-015–019); maintenance alert addition | Backend lead | Confirmed Friday writes use the public schedule table | — |
 | FE-004 | Beadle assignment screens | Must (FR-020–021, 025) | John Rafael | List, removal, and invitation reload | — |
-| BE-004 | Beadle assignment permissions | Must (FR-020–021, 025) | Backend lead | Partial — removal clears that beadle's pending requests | Subject tied to one professor |
-| FE-005 | Beadle change proposals | Must (FR-017–018, 021–024) | John Rafael | Partial — requests persist and stay pending | Subject list for that beadle |
-| BE-005 | Beadle change proposal handling | Must (FR-017–024) | Backend lead | Partial — weekday clash check, withdraw, and removal | Assignment check on every proposal |
+| BE-004 | Beadle assignment permissions | Must (FR-020–021, 025) | Backend lead | A professor changes only their own subjects. Utility can remove any beadle. | — |
+| FE-005 | Beadle change proposals | Must (FR-017–018, 021–024) | John Rafael | The request form offers only that beadle's assigned subjects | — |
+| BE-005 | Beadle change proposal handling | Must (FR-017–024) | Backend lead | Every proposal is checked against the beadle's stored subjects | — |
 | FE-006 | Professor proposal approvals | Must (FR-019, 022–024, 029) | John Rafael | Utility confirmation publishes; decline does not replace a published class | — |
 | BE-006 | Approval decisions and schedule updates | Must (FR-018–019, 022–024, 029) | Backend lead | Decisions persist; no Stale state | — |
 | FE-007 | Utility room administration | Must (FR-013–014); maintenance alert addition | John Rafael | Lock matches the public map; Friday classes can be edited | — |
 | BE-007 | Utility room and maintenance operations | Must (FR-013–014); maintenance alert addition | Backend lead | Locks and history are stored | — |
-| FE-008 | Utility account approvals (Must); room-use approvals (Should, future) | Must FR-007; Should FR-028 future | John Rafael | Partial — Accounts tab exists | Named utility verifier |
-| BE-008 | Utility account approvals (Must); room-use requests (Should, future) | Must FR-007; Should FR-028 future | Backend lead | Partial — professors wait for a utility decision | Named utility verifier |
-| FE-009 | Schedule change history view | Must (FR-029–030) | John Rafael | Professor history and utility audit read the same table | — |
-| BE-009 | Schedule change history | Must (FR-023, 029–030) | Backend lead | Changes and rejected attempts are stored | — |
-| FE-010 | Semester schedule clearing flow | Should (FR-032–033), future | John Rafael | Menu action confirms and reports the clear | Recovery behavior |
-| BE-010 | Semester schedule clearing operation | Should (FR-032–033), future | Backend lead | Clear deletes the public schedules | Recovery and repeat-post behavior |
+| FE-008 | Utility account approvals (Must); room-use approvals left out | Must FR-007; FR-028 left out | John Rafael | Accounts tab: a main utility or a representative approves later utility accounts | — |
+| BE-008 | Utility account approvals (Must); room-use requests left out | Must FR-007; FR-028 left out | Backend lead | Professors and later utility accounts wait for an active utility decision | — |
+| FE-009 | Schedule change history view | Must (FR-029–030) | John Rafael | Professor history and utility audit list every stored row | — |
+| BE-009 | Schedule change history | Must (FR-023, 029–030) | Backend lead | Changes and rejected attempts are stored, with no 50-line cap | — |
+| FE-010 | Semester schedule clearing flow | Should (FR-032–033), future | John Rafael | Menu action clears the map so the new semester's schedules can be added | — |
+| BE-010 | Semester schedule clearing operation | Should (FR-032–033), future | Backend lead | Clear deletes the public schedules. A second clear leaves the map empty | — |
 
 Handoff details and acceptance notes live in the linked [`handoff/`](../handoff/) briefs. The [traceability matrix](requirements-traceability.md) maps every FSD ID and calls out partial coverage. Keep implementation status here; add a dated evidence link when work is verified.
 

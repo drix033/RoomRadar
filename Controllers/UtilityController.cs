@@ -46,6 +46,7 @@ public sealed class UtilityController : Controller
             SelectedSchedule = selectedSchedule,
             EditingScheduleId = editingSchedule ? editId : null,
             FacultyInvites = FacultyInvites.ToArray(),
+            Beadles = PlaceholderFloorData.ListBeadles(),
             AuditLogs = history.Concat(Audit).ToArray(),
             PendingAccounts = pending.Select(user => new AccountApprovalItem
             {
@@ -241,6 +242,21 @@ public sealed class UtilityController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RevokeBeadle(int beadleId, CancellationToken cancellationToken)
+    {
+        if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
+        var staff = StaffSession.Read(Request)!;
+        var result = PlaceholderFloorData.TryRevokeBeadle(beadleId);
+        if (result.Ok)
+            await _campus.RecordAsync(staff.Email, staff.DisplayName, "beadle", result.Message, cancellationToken);
+        else
+            await _campus.RecordAsync(staff.Email, staff.DisplayName, "rejected", result.Message, cancellationToken);
+        RecordAudit(result.Message);
+        TempData[result.Ok ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
     [Route("Utility/ResetSemester")]
     public async Task<IActionResult> ResetSemester(CancellationToken cancellationToken)
     {
@@ -249,7 +265,7 @@ public sealed class UtilityController : Controller
         await _campus.ResetAsync(staff.Email, staff.DisplayName, cancellationToken);
         PlaceholderFloorData.ResetSemester();
         RecordAudit("Semester data reset by " + staff.DisplayName);
-        TempData["Success"] = "Semester schedules and requests have been reset.";
+        TempData["Success"] = "The map schedules were cleared. Add this semester's schedules when they are ready.";
         return RedirectToAction(nameof(Dashboard), new { tab = "audit" });
     }
 

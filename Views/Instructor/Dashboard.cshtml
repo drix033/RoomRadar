@@ -125,11 +125,29 @@
                         }
                         else
                         {
-                            <div class="art-subtle rounded-xl p-3 text-xs space-y-1.5">
-                                <div class="flex justify-between"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@selected.Room</span></div>
-                                <div class="flex justify-between"><span class="art-text-muted">Time</span><span class="font-bold art-text tabular-nums">@selected.TimeLabel</span></div>
-                                <div class="flex justify-between"><span class="art-text-muted">Instructor</span><span class="font-bold art-text">@selected.Faculty</span></div>
+                            <div class="art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                                <div>
+                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
+                                    <div class="font-bold art-text truncate">@selected.Faculty</div>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
+                                    <div class="font-bold art-text truncate">@selected.Section</div>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Subject</div>
+                                    <div class="font-bold art-text truncate">@selected.Subject</div>
+                                    @if (!string.IsNullOrWhiteSpace(selected.CourseCode))
+                                    {
+                                        <div class="text-[10px] art-text-muted">@selected.CourseCode</div>
+                                    }
+                                </div>
+                                <div>
+                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time</div>
+                                    <div class="font-bold art-text tabular-nums truncate">@selected.TimeLabel</div>
+                                </div>
                             </div>
+                            <div class="flex justify-between text-xs px-1"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@selected.Room</span></div>
                             @if (selected.IsMine && !selected.IsPending)
                             {
                                 <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this class from the Friday timetable?">
@@ -170,9 +188,19 @@
                                 </select>
                             </label>
                         </div>
+                        <input name="Section" required maxlength="30" value="BSIT31D" placeholder="Section (e.g. BSIT31D)" class="art-input w-full rounded-xl px-2.5 py-1.5 text-xs" />
                         <div class="grid grid-cols-2 gap-2">
-                            <input name="Section" required maxlength="30" value="BSIT31D" placeholder="Section (e.g. BSIT31D)" class="art-input rounded-xl px-2.5 py-1.5 text-xs" />
-                            <input name="Subject" required maxlength="100" value="Web Development" placeholder="Subject" class="art-input rounded-xl px-2.5 py-1.5 text-xs" />
+                            <label class="text-[10px] font-bold art-text-muted">Course code
+                                <select name="CourseCode" required data-course-code="instructor-subject" class="art-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+                                    @foreach (var course in RoomRadar.Services.CourseCatalog.All)
+                                    {
+                                        <option value="@course.Code" data-subject="@course.Subject" selected="@(course.Code == "COMP-018")">@course.Code</option>
+                                    }
+                                </select>
+                            </label>
+                            <label class="text-[10px] font-bold art-text-muted">Subject
+                                <input id="instructor-subject" name="Subject" readonly value="Web Development" class="art-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-xs" />
+                            </label>
                         </div>
                         <button type="submit" class="btn-crimson w-full py-2 rounded-full text-xs font-bold">Confirm Booking</button>
                     </form>
@@ -259,6 +287,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
             <section class="art-card rounded-2xl p-4 space-y-3">
                 <h2 class="text-base font-bold art-text">Assigned Section Beadles (@Model.Beadles.Count)</h2>
+                @if (Model.Beadles.Count == 0)
+                {
+                    <p class="text-xs art-text-sec">No beadles are assigned to your subjects.</p>
+                }
                 <div class="divide-y art-border">
                     @foreach (var beadle in Model.Beadles)
                     {
@@ -281,15 +313,26 @@
             </section>
             <section class="art-card rounded-2xl p-4 space-y-2.5">
                 <div class="text-sm font-bold art-text">Invite Section Beadle</div>
+                @if (Model.OwnedSubjects.Count == 0)
+                {
+                    <p class="text-xs art-text-sec">This account has no subject on the schedule, so it cannot assign a beadle.</p>
+                }
+                else
+                {
                 <form method="post" asp-action="InviteBeadle" data-confirm="Send beadle invitation?" class="space-y-2.5">
                     @Html.AntiForgeryToken()
                     <input type="email" name="Email" required placeholder="student@iskolarngbayan.pup.edu.ph" class="art-input w-full rounded-xl px-3 py-2 text-xs" />
-                    <div class="grid grid-cols-2 gap-2">
-                        <input name="Section" required value="@Model.InviteBeadleForm.Section" placeholder="Section" class="art-input rounded-xl px-3 py-2 text-xs" />
-                        <input name="Subject" required value="@Model.InviteBeadleForm.Subject" placeholder="Subject" class="art-input rounded-xl px-3 py-2 text-xs" />
-                    </div>
+                    <label class="block text-[10px] font-bold uppercase art-text-muted">Subject
+                        <select name="AssignmentKey" required class="art-input mt-1 w-full rounded-xl px-3 py-2 text-xs">
+                            @foreach (var subject in Model.OwnedSubjects)
+                            {
+                                <option value="@subject.Key">@subject.Label</option>
+                            }
+                        </select>
+                    </label>
                     <button class="btn-crimson w-full py-2 rounded-full text-xs font-bold" type="submit">Send Beadle Invite</button>
                 </form>
+                }
             </section>
         </div>
     }

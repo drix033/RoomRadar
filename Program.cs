@@ -16,7 +16,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RoomAvailabilityService>();
-builder.Services.AddScoped<IEmailSender, OutboxEmailSender>();
+builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("Mail"));
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<CampusDatabase>();
 builder.Services.AddScoped<WorkflowSaveFilter>();

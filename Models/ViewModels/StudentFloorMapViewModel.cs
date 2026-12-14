@@ -49,6 +49,7 @@ public class ActiveClassViewModel
     public string Faculty { get; set; } = string.Empty;
     public string Section { get; set; } = string.Empty;
     public string Subject { get; set; } = string.Empty;
+    public string CourseCode { get; set; } = string.Empty;
     public string TimeRange { get; set; } = string.Empty;
 }
 
@@ -58,6 +59,7 @@ public class RoomScheduleItemViewModel
     public string TimeLabel { get; set; } = string.Empty;
     public string Section { get; set; } = string.Empty;
     public string Subject { get; set; } = string.Empty;
+    public string CourseCode { get; set; } = string.Empty;
     public string Faculty { get; set; } = string.Empty;
     public string Kind { get; set; } = "permanent";
     public string? DateLabel { get; set; }

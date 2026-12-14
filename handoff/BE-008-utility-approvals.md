@@ -1,6 +1,6 @@
 # BE-008: Utility account and room-use approvals
 
-**Status:** Partial. Professor accounts stay inactive until a utility decision. Later utility accounts wait as well. The named verifier is still open. Faculty invite links reload with the workflow snapshot.
+**Status:** Partial. Professor accounts stay inactive until a utility decision. A main utility admin or a representative approves a later utility account. Faculty invite links reload with the workflow snapshot.
 
 **Where it lives:** `UtilityController.FinalizeRequest` and `InviteFaculty`.
 
@@ -14,13 +14,13 @@
 
 ## Still not done
 
-- The actor who verifies later utility accounts. This brief does not choose that person.
+- Room-use requests stay out. The owner limited rooms to a lecture or a related class. A main utility admin or a representative approves a later utility account.
 
 ## Acceptance still open
 
 - [x] Utility can confirm or decline a professor-approved request, and confirmation publishes the class.
 - [x] Professor accounts stay inactive until a utility decision.
-- [ ] Utility accounts stay inactive until the named verifier decides. The first utility account is active only so this screen can be used.
+- [x] Later utility accounts stay inactive until a main utility admin or a representative approves them. The first utility account is active.
 
 ## Depends on
 

@@ -4,8 +4,8 @@ using RoomRadar.Models;
 namespace RoomRadar.Data;
 
 /// <summary>
-/// Sample data so a fresh checkout renders the room browser. Replace with the
-/// confirmed room inventory once it is supplied.
+/// Sample data so a fresh checkout renders the room browser.
+/// S505 and S506 stay stored as faculty rooms. They are not lecture labs.
 /// </summary>
 public static class SeedData
 {

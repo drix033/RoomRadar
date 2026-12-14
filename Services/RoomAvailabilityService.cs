@@ -31,10 +31,13 @@ public class RoomAvailabilityService
         var rooms = await _db.Rooms
             .AsNoTracking()
             .Include(room => room.Schedules.Where(schedule => schedule.DayOfWeek == now.DayOfWeek))
-            .OrderBy(room => room.Code)
             .ToListAsync(cancellationToken);
 
-        return rooms.Select(room => ToCard(room, now)).ToList();
+        return rooms
+            .Where(room => IsLabRoom(room.Code))
+            .OrderBy(room => LabRoomOrder(room.Code))
+            .Select(room => ToCard(room, now))
+            .ToList();
     }
 
     public async Task<RoomDetailsViewModel?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
@@ -87,7 +90,8 @@ public class RoomAvailabilityService
             .ToListAsync(cancellationToken);
 
         rooms = rooms
-            .Where(room => FloorDisplayCodes.Contains(DisplayCode(room.Code)))
+            .Where(room => IsLabRoom(room.Code))
+            .OrderBy(room => LabRoomOrder(room.Code))
             .ToList();
 
         var chosen = rooms.FirstOrDefault(room => RoomMatches(room.Code, selectedRoomCode))
@@ -141,6 +145,7 @@ public class RoomAvailabilityService
                 TimeLabel = $"{FormatTime(schedule.StartTime)}–{FormatTime(schedule.EndTime)}",
                 Section = schedule.YearSection,
                 Subject = schedule.Subject,
+                CourseCode = string.IsNullOrWhiteSpace(schedule.CourseCode) ? CourseCatalog.CodeFor(schedule.Subject) ?? "" : schedule.CourseCode,
                 Faculty = schedule.Professor,
                 Kind = "class",
                 IsNow = occurring,
@@ -205,6 +210,7 @@ public class RoomAvailabilityService
                     Faculty = active.Professor,
                     Section = active.YearSection,
                     Subject = active.Subject,
+                    CourseCode = string.IsNullOrWhiteSpace(active.CourseCode) ? CourseCatalog.CodeFor(active.Subject) ?? "" : active.CourseCode,
                     TimeRange = $"{FormatTime(active.StartTime)}–{FormatTime(active.EndTime)}"
                 };
             }
@@ -265,16 +271,27 @@ public class RoomAvailabilityService
                     Faculty = upcoming.Professor,
                     Section = upcoming.YearSection,
                     Subject = upcoming.Subject,
+                    CourseCode = string.IsNullOrWhiteSpace(upcoming.CourseCode) ? CourseCatalog.CodeFor(upcoming.Subject) ?? "" : upcoming.CourseCode,
                     TimeRange = $"{FormatTime(upcoming.StartTime)}–{FormatTime(upcoming.EndTime)}"
                 },
             Schedule = visibleSchedule
         };
     }
 
-    private static readonly HashSet<string> FloorDisplayCodes = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>
+    /// Lecture and hands-on labs, in the drawn floor order.
+    /// S505, S506, and the faculty areas are not labs.
+    /// </summary>
+    private static readonly string[] LabRoomCodes = ["S511", "S510", "S508", "S501", "S502", "S503", "S504"];
+
+    private static bool IsLabRoom(string code) =>
+        LabRoomCodes.Contains(DisplayCode(code), StringComparer.OrdinalIgnoreCase);
+
+    private static int LabRoomOrder(string code)
     {
-        "S501", "S502", "S503", "S504", "S508", "S510", "S511"
-    };
+        var index = Array.FindIndex(LabRoomCodes, item => string.Equals(item, DisplayCode(code), StringComparison.OrdinalIgnoreCase));
+        return index < 0 ? int.MaxValue : index;
+    }
 
     private static string DisplayCode(string code)
     {

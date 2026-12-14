@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Floor map unavailable";
+    ViewData["HeaderEyebrow"] = "SOUTH WING · 5TH FLOOR";
+    ViewData["HeaderTitle"] = "PUP RoomRadar";
+    ViewData["HeaderSubtitle"] = "The floor map could not be loaded.";
+}
+
+<section class="max-w-xl mx-auto">
+    <div class="art-card rounded-2xl p-6 space-y-3">
+        <h1 class="text-base font-bold art-text">The floor map could not be loaded.</h1>
+        <p class="text-sm art-text-sec">The room list is still unavailable. Try the map again.</p>
+        <a class="btn-crimson inline-flex rounded-full px-4 py-2 text-sm font-semibold no-underline" asp-controller="Student" asp-action="Index">Try again</a>
+    </div>
+</section>

@@ -4,10 +4,17 @@ namespace Room_Radar_App.Controllers;
 
 internal static class StaffSession
 {
+    public static readonly TimeSpan MaxLength = TimeSpan.FromHours(6);
+
     public static AuthController.StaffSessionInfo? Read(HttpRequest request)
     {
         if (!request.Cookies.TryGetValue(AuthController.StaffSessionCookie, out var raw) || string.IsNullOrWhiteSpace(raw)) return null;
-        try { return JsonSerializer.Deserialize<AuthController.StaffSessionInfo>(raw); }
+        try
+        {
+            var staff = JsonSerializer.Deserialize<AuthController.StaffSessionInfo>(raw);
+            if (staff is null || staff.StartedAtUtc.Add(MaxLength) <= DateTimeOffset.UtcNow) return null;
+            return staff;
+        }
         catch (JsonException) { return null; }
     }
 
