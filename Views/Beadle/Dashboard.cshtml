@@ -43,8 +43,30 @@
             <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.FloorSchedules, Rooms = Model.RoomChoices.Select(room => new RoomTileViewModel { Code = room.Code, DisplayCode = room.Code, Status = room.IsLocked ? room.LockLabel ?? "unusable" : "available", StatusLabel = room.IsLocked ? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(room.LockLabel ?? "unusable") : "Available" }).ToList() })" />
             <aside class="art-card rounded-2xl p-4 space-y-3">
                 <h2 class="text-sm font-bold art-text">Request Classroom</h2>
-                <form method="post" asp-action="SubmitRequest" data-confirm="Submit room request?" data-confirm-message="Send the room request to your instructor for review?" class="space-y-3">
+                    @if (Model.AssignedSubjects.Count == 0)
+                    {
+                        <p class="text-xs art-text-sec">No subject is assigned to this account, so a room request cannot be sent.</p>
+                    }
+                    else
+                    {
+                    <form method="post" asp-action="SubmitRequest" data-confirm="Submit room request?" data-confirm-message="Send the room request to your instructor for review?" class="space-y-3">
                     @Html.AntiForgeryToken()
+                    @if (Model.AssignedSubjects.Count == 1)
+                    {
+                        <input type="hidden" name="AssignmentKey" value="@Model.AssignedSubjects[0].Key" />
+                        <p class="text-xs art-text-sec">@Model.AssignedSubjects[0].Label</p>
+                    }
+                    else
+                    {
+                        <label class="block text-[10px] font-bold uppercase art-text-muted">Subject
+                            <select name="AssignmentKey" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                @foreach (var subject in Model.AssignedSubjects)
+                                {
+                                    <option value="@subject.Key">@subject.Label</option>
+                                }
+                            </select>
+                        </label>
+                    }
                     <div class="grid grid-cols-2 gap-1 text-xs font-semibold">
                         <span class="rounded-full px-2 py-1 text-center btn-crimson">Option 1 (Required)</span>
                         <span class="rounded-full px-2 py-1 text-center art-text-muted">Option 2 (Backup)</span>
@@ -82,12 +104,12 @@
                         </label>
                         <label class="text-[10px] font-bold uppercase art-text-muted">Start
                             <select name="Opt1StartMinutes" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
-                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }
+                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes" selected="@(time.Minutes == 600)">@time.Label</option> }
                             </select>
                         </label>
                         <label class="text-[10px] font-bold uppercase art-text-muted">End
                             <select name="Opt1EndMinutes" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
-                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }
+                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes" selected="@(time.Minutes == 720)">@time.Label</option> }
                             </select>
                         </label>
                     </div>
@@ -108,6 +130,7 @@
                     </details>
                     <button class="btn-crimson w-full rounded-full py-2.5 text-sm font-semibold" type="submit">Submit Room Request</button>
                 </form>
+                    }
             </aside>
         </div>
     }
@@ -144,11 +167,33 @@
         <section class="art-card rounded-3xl max-w-md mx-auto p-6 space-y-3">
             <h2 class="text-base font-bold art-text">Transfer Section Beadle Role</h2>
             <p class="text-xs art-text-sec">Transfer @Model.Section room booking privileges to another classmate’s official PUP webmail. Requires instructor approval.</p>
+            @if (Model.AssignedSubjects.Count == 0)
+            {
+                <p class="text-xs art-text-sec">No subject is assigned to this account, so the role cannot be transferred.</p>
+            }
+            else
+            {
             <form method="post" asp-action="RequestHandover" data-confirm="Request beadle handover?" class="space-y-3">
                 @Html.AntiForgeryToken()
+                @if (Model.AssignedSubjects.Count == 1)
+                {
+                    <input type="hidden" name="AssignmentKey" value="@Model.AssignedSubjects[0].Key" />
+                }
+                else
+                {
+                    <label class="block text-[10px] font-bold uppercase art-text-muted">Subject
+                        <select name="AssignmentKey" required class="art-input w-full rounded-xl p-3 text-sm">
+                            @foreach (var subject in Model.AssignedSubjects)
+                            {
+                                <option value="@subject.Key">@subject.Label</option>
+                            }
+                        </select>
+                    </label>
+                }
                 <input type="email" name="RecipientEmail" required placeholder="classmate@iskolarngbayan.pup.edu.ph" class="art-input w-full rounded-xl p-3 text-sm" />
                 <button class="btn-crimson w-full rounded-full py-3 text-sm font-semibold" type="submit">Request Beadle Handover</button>
             </form>
+            }
         </section>
     }
 </section>

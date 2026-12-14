@@ -33,7 +33,14 @@ public class StudentController : Controller
             }
         }
 
-        var model = await _availability.GetFloorMapAsync(room, filter, day, facultyName, cancellationToken);
-        return View(model);
+        try
+        {
+            var model = await _availability.GetFloorMapAsync(room, filter, day, facultyName, cancellationToken);
+            return View(model);
+        }
+        catch (Exception ex) when (ex is System.Data.Common.DbException || ex.GetBaseException() is System.Data.Common.DbException)
+        {
+            return View("Unavailable");
+        }
     }
 }

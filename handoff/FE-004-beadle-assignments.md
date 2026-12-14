@@ -13,13 +13,13 @@
 
 ## Still not done
 
-- Eligible beadles are not chosen from a confirmed year/section directory.
-- A subject is not yet stored as belonging to one professor.
+- Eligible beadles are not chosen from a separate year/section directory. The subject list is the schedule.
 
 ## Acceptance still open
 
 - [x] The list, invite card, and two-step invitation form exist.
 - [x] Removing a beadle removes that beadle's pending requests. There is no Stale label.
+- [x] Utility personnel can remove a beadle from the Instructors tab.
 - [x] The invitation is stored with the workflow snapshot and reloads on startup.
 
 ## Depends on

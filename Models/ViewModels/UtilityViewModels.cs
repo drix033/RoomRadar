@@ -12,6 +12,7 @@ public sealed class UtilityViewModels
     public TimetableSlotViewModel? SelectedSchedule { get; set; }
     public string? EditingScheduleId { get; set; }
     public IReadOnlyList<string> FacultyInvites { get; set; } = Array.Empty<string>();
+    public IReadOnlyList<BeadleAssignmentViewModel> Beadles { get; set; } = Array.Empty<BeadleAssignmentViewModel>();
     public IReadOnlyList<string> AuditLogs { get; set; } = Array.Empty<string>();
     public IReadOnlyList<AccountApprovalItem> PendingAccounts { get; set; } = Array.Empty<AccountApprovalItem>();
     public IReadOnlyList<string> RoomCodes { get; set; } = Array.Empty<string>();

@@ -5,7 +5,7 @@ using Room_Radar_App.Models.ViewModels;
 namespace Room_Radar_App.Models;
 
 /// <summary>
-/// Thread-safe in-memory placeholder store for South Wing 5th Floor (S501-S506) schedules,
+/// Thread-safe in-memory placeholder store for the South Wing 5th Floor lecture labs.
 /// beadle requests, and role assignments until BE-001/BE-003/BE-006 database services are wired.
 /// </summary>
 public static class PlaceholderFloorData
@@ -37,6 +37,7 @@ public static class PlaceholderFloorData
         public string TimeLabel { get; set; } = string.Empty;
         public string Section { get; set; } = string.Empty;
         public string Subject { get; set; } = string.Empty;
+        public string? CourseCode { get; set; }
         public string Faculty { get; set; } = string.Empty;
         public string Kind { get; set; } = "permanent";
         public bool IsNow { get; set; }
@@ -55,6 +56,7 @@ public static class PlaceholderFloorData
         public int EndMinutes { get; init; }
         public string Section { get; init; } = string.Empty;
         public string Subject { get; init; } = string.Empty;
+        public string? CourseCode { get; init; }
         public string Faculty { get; init; } = string.Empty;
         public DayOfWeek Day { get; init; } = DayOfWeek.Friday;
         public bool IsPending { get; init; }
@@ -458,7 +460,8 @@ public static class PlaceholderFloorData
         string? scheduleId,
         string? editId,
         string? prefillRoom = null,
-        string? day = null)
+        string? day = null,
+        IReadOnlyCollection<(string Section, string Subject)>? storedSubjects = null)
     {
         lock (SyncRoot)
         {
@@ -490,6 +493,7 @@ public static class PlaceholderFloorData
                     DateLabel = s.DateLabel ?? "Friday",
                     Section = s.Section,
                     Subject = s.Subject,
+                    CourseCode = CourseCodeFor(s.CourseCode, s.Subject),
                     Faculty = s.Faculty,
                     Kind = s.Kind,
                     IsMine = string.Equals(s.Faculty, instructorName, StringComparison.OrdinalIgnoreCase),
@@ -508,8 +512,13 @@ public static class PlaceholderFloorData
                 ? floorSchedules.FirstOrDefault(s => s.Id == editId && s.IsMine && !s.IsPending)
                 : null;
 
+            var owned = OwnedSubjectChoices(instructorName, storedSubjects);
+            bool Owns(string section, string subject) =>
+                owned.Any(item => string.Equals(item.Section, section, StringComparison.OrdinalIgnoreCase) &&
+                                  string.Equals(item.Subject, subject, StringComparison.OrdinalIgnoreCase));
+
             var inbox = Requests
-                .Where(r => r.Status == "pending_professor")
+                .Where(r => r.Status == "pending_professor" && Owns(r.Section, r.Subject))
                 .Select(r => new PendingInboxRequestViewModel
                 {
                     Id = r.Id,
@@ -566,7 +575,9 @@ public static class PlaceholderFloorData
                         ScheduleType = editingSched.Kind
                     },
                 InboxRequests = inbox,
-                Beadles = Beadles.Select(b => new BeadleAssignmentViewModel
+                Beadles = Beadles
+                .Where(b => Owns(b.Section, b.Subject))
+                .Select(b => new BeadleAssignmentViewModel
                 {
                     Id = b.Id,
                     Name = b.Name,
@@ -577,6 +588,7 @@ public static class PlaceholderFloorData
                     StatusClass = b.StatusClass,
                     ActionLabel = b.ActionLabel
                 }).ToList(),
+                OwnedSubjects = owned,
                 InviteBeadleForm = new InviteBeadleForm()
             };
         }
@@ -595,8 +607,12 @@ public static class PlaceholderFloorData
                 _ => "schedule"
             };
 
+            var assignments = AssignmentsFor(beadleName);
+            var primary = assignments.FirstOrDefault();
             var sectionSchedules = Schedules
-                .Where(s => string.Equals(s.Section, "BSIT31D", StringComparison.OrdinalIgnoreCase))
+                .Where(s => assignments.Any(item =>
+                    string.Equals(s.Section, item.Section, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(s.Subject, item.Subject, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(s => s.StartCol)
                 .Select(s => new BeadleSectionScheduleViewModel
                 {
@@ -612,8 +628,7 @@ public static class PlaceholderFloorData
                 .ToList();
 
             var submitted = Requests
-                .Where(r => string.Equals(r.Section, "BSIT31D", StringComparison.OrdinalIgnoreCase) ||
-                            string.Equals(r.RequesterName, beadleName, StringComparison.OrdinalIgnoreCase))
+                .Where(r => SamePerson(r.RequesterName, beadleName))
                 .Select(r =>
                 {
                     var isRejected = r.Status == "rejected";
@@ -636,9 +651,15 @@ public static class PlaceholderFloorData
             return new BeadleViewModels
             {
                 BeadleName = beadleName,
-                Section = "BSIT31D",
-                Subject = "Web Development",
-                InstructorName = "Prof. D. Reyes",
+                Section = primary?.Section ?? "No assignment",
+                Subject = primary?.Subject ?? "",
+                InstructorName = primary is null ? "" : FacultyFor(primary.Section, primary.Subject),
+                AssignedSubjects = assignments.Select(item => new SubjectChoiceViewModel
+                {
+                    Key = SubjectKey(item.Section, item.Subject),
+                    Section = item.Section,
+                    Subject = item.Subject
+                }).ToList(),
                 ActiveTab = normalizedTab,
                 PendingRequestCount = submitted.Count(r => r.Status.StartsWith("pending", StringComparison.Ordinal)),
                 RoomChoices = RoomCodes.Select(code =>
@@ -670,6 +691,7 @@ public static class PlaceholderFloorData
                         DateLabel = s.DateLabel ?? "Friday",
                         Section = s.Section,
                         Subject = s.Subject,
+                        CourseCode = CourseCodeFor(s.CourseCode, s.Subject),
                         Faculty = s.Faculty,
                         Kind = s.Kind,
                         IsPending = s.IsPending,
@@ -733,6 +755,9 @@ public static class PlaceholderFloorData
         }
     }
 
+    private static string? CourseCodeFor(string? stored, string subject) =>
+        string.IsNullOrWhiteSpace(stored) ? RoomRadar.Services.CourseCatalog.CodeFor(subject) : stored;
+
     private static PublishedSchedule CopySchedule(ScheduleRecord schedule) => new()
     {
         Id = schedule.Id,
@@ -742,6 +767,7 @@ public static class PlaceholderFloorData
         EndMinutes = schedule.EndMin,
         Section = schedule.Section,
         Subject = schedule.Subject,
+        CourseCode = schedule.CourseCode,
         Faculty = schedule.Faculty,
         Day = string.Equals(schedule.Kind, "permanent", StringComparison.OrdinalIgnoreCase)
             ? DayOfWeek.Friday
@@ -757,7 +783,8 @@ public static class PlaceholderFloorData
         if (timeErr is not null) return (false, timeErr, null);
 
         var section = string.IsNullOrWhiteSpace(form.Section) ? "BSIT31D" : form.Section.Trim();
-        var subject = string.IsNullOrWhiteSpace(form.Subject) ? "Web Development" : form.Subject.Trim();
+        if (!RoomRadar.Services.CourseCatalog.TrySubject(form.CourseCode, out var subject))
+            return (false, "Choose a course code. Each code matches one subject.", null);
         var professor = string.IsNullOrWhiteSpace(form.Professor) ? "Prof. D. Reyes" : form.Professor.Trim();
         var startCol = MinutesToGridCol(form.StartMinutes);
         var endCol = MinutesToGridCol(form.EndMinutes);
@@ -783,6 +810,7 @@ public static class PlaceholderFloorData
                 TimeLabel = $"{startLabel}–{endLabel}",
                 Section = section,
                 Subject = subject,
+                CourseCode = form.CourseCode.Trim().ToUpperInvariant(),
                 Faculty = professor,
                 Kind = form.ScheduleType == "permanent" ? "permanent" : "onetime",
                 DateLabel = UpcomingFridayLabel(NowInManila())
@@ -847,21 +875,38 @@ public static class PlaceholderFloorData
 
             if (req.Kind == "handover")
             {
+                if (string.IsNullOrWhiteSpace(req.HandoverEmail))
+                    return (false, "The handover is missing a classmate email.");
+                if (Beadles.Any(item =>
+                        string.Equals(item.Email, req.HandoverEmail, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(item.Section, req.Section, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(item.Subject, req.Subject, StringComparison.OrdinalIgnoreCase)))
+                    return (false, "That classmate is already the beadle for this subject.");
+
                 req.Status = "approved";
-                if (!string.IsNullOrWhiteSpace(req.HandoverEmail))
+                var current = Beadles.Where(item =>
+                    string.Equals(item.Section, req.Section, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(item.Subject, req.Subject, StringComparison.OrdinalIgnoreCase) &&
+                    (SamePerson(item.Name, req.RequesterName) || SamePerson(item.Email, req.RequesterName))).ToList();
+                foreach (var row in current)
+                    Beadles.Remove(row);
+                Requests.RemoveAll(request =>
+                    request.Id != req.Id &&
+                    request.Status.StartsWith("pending", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(request.Section, req.Section, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(request.Subject, req.Subject, StringComparison.OrdinalIgnoreCase) &&
+                    (SamePerson(request.RequesterName, req.RequesterName)));
+                Beadles.Add(new BeadleAssignmentViewModel
                 {
-                    Beadles.Add(new BeadleAssignmentViewModel
-                    {
-                        Id = Beadles.Count == 0 ? 1 : Beadles.Max(b => b.Id) + 1,
-                        Email = req.HandoverEmail,
-                        Name = req.HandoverEmail.Split('@')[0],
-                        Section = req.Section,
-                        Subject = req.Subject,
-                        Status = "Active",
-                        StatusClass = "status-available",
-                        ActionLabel = "Remove"
-                    });
-                }
+                    Id = Beadles.Count == 0 ? 1 : Beadles.Max(b => b.Id) + 1,
+                    Email = req.HandoverEmail,
+                    Name = req.HandoverEmail.Split('@')[0],
+                    Section = req.Section,
+                    Subject = req.Subject,
+                    Status = "Active",
+                    StatusClass = "status-available",
+                    ActionLabel = "Remove"
+                });
                 return (true, $"Approved beadle handover for {req.Section}.");
             }
 
@@ -910,7 +955,7 @@ public static class PlaceholderFloorData
         }
     }
 
-    public static (bool Ok, string Message) TryInviteBeadle(InviteBeadleForm form)
+    public static (bool Ok, string Message) TryInviteBeadle(InviteBeadleForm form, string instructorName, IReadOnlyCollection<(string Section, string Subject)>? storedSubjects = null)
     {
         var email = (form.Email ?? string.Empty).Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(email) || !email.EndsWith("@iskolarngbayan.pup.edu.ph", StringComparison.OrdinalIgnoreCase))
@@ -918,8 +963,11 @@ public static class PlaceholderFloorData
             return (false, "Enter a valid PUP student webmail (@iskolarngbayan.pup.edu.ph).");
         }
 
-        var section = string.IsNullOrWhiteSpace(form.Section) ? "BSIT31D" : form.Section.Trim();
-        var subject = string.IsNullOrWhiteSpace(form.Subject) ? "Web Development" : form.Subject.Trim();
+        if (!TryReadSubjectKey(form.AssignmentKey, out var section, out var subject) ||
+            !OwnsSubject(instructorName, section, subject, storedSubjects))
+        {
+            return (false, "You can assign a beadle only for a subject on your schedule.");
+        }
 
         lock (SyncRoot)
         {
@@ -955,21 +1003,56 @@ public static class PlaceholderFloorData
         }
     }
 
-    public static (bool Ok, string Message) TryRemoveBeadle(int beadleId)
+    public static (bool Ok, string Message) TryRemoveBeadle(int beadleId, string instructorName, IReadOnlyCollection<(string Section, string Subject)>? storedSubjects = null)
     {
         lock (SyncRoot)
         {
             var target = Beadles.FirstOrDefault(b => b.Id == beadleId);
             if (target is null) return (false, "Beadle record not found.");
-            Beadles.Remove(target);
-            var removed = Requests.RemoveAll(request =>
-                request.Status.StartsWith("pending", StringComparison.OrdinalIgnoreCase) &&
-                (SamePerson(request.RequesterName, target.Name) ||
-                 SamePerson(request.RequesterName, target.Email)));
-            return (true, removed == 0
-                ? $"Removed beadle assignment for {target.Name}."
-                : $"Removed beadle assignment for {target.Name} and {removed} pending request{(removed == 1 ? "" : "s")}.");
+            if (!OwnsSubject(instructorName, target.Section, target.Subject, storedSubjects))
+                return (false, "Only the professor for that subject can remove this beadle.");
+            return RemoveBeadleUnlocked(target);
         }
+    }
+
+    public static IReadOnlyList<BeadleAssignmentViewModel> ListBeadles()
+    {
+        lock (SyncRoot)
+        {
+            return Beadles.Select(item => new BeadleAssignmentViewModel
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Email = item.Email,
+                Section = item.Section,
+                Subject = item.Subject,
+                Status = item.Status,
+                StatusClass = item.StatusClass,
+                ActionLabel = item.ActionLabel
+            }).ToList();
+        }
+    }
+
+    public static (bool Ok, string Message) TryRevokeBeadle(int beadleId)
+    {
+        lock (SyncRoot)
+        {
+            var target = Beadles.FirstOrDefault(item => item.Id == beadleId);
+            if (target is null) return (false, "Beadle record not found.");
+            return RemoveBeadleUnlocked(target);
+        }
+    }
+
+    private static (bool Ok, string Message) RemoveBeadleUnlocked(BeadleAssignmentViewModel target)
+    {
+        Beadles.Remove(target);
+        var removed = Requests.RemoveAll(request =>
+            request.Status.StartsWith("pending", StringComparison.OrdinalIgnoreCase) &&
+            (SamePerson(request.RequesterName, target.Name) ||
+             SamePerson(request.RequesterName, target.Email)));
+        return (true, removed == 0
+            ? $"Removed beadle assignment for {target.Name}."
+            : $"Removed beadle assignment for {target.Name} and {removed} pending request{(removed == 1 ? "" : "s")}.");
     }
 
     public static (bool Ok, string Message) TrySubmitBeadleRequest(BeadleDualRequestForm form, string beadleName)
@@ -1003,6 +1086,10 @@ public static class PlaceholderFloorData
 
         lock (SyncRoot)
         {
+            var assignment = AssignmentFor(beadleName, form.AssignmentKey);
+            if (assignment is null)
+                return (false, "You can request a room only for a subject assigned to you.");
+
             var sCol1 = MinutesToGridCol(form.Opt1StartMinutes.Value);
             var eCol1 = MinutesToGridCol(form.Opt1EndMinutes.Value);
             var conflict1 = CheckConflictUnlocked(opt1Room, form.Opt1Date, form.Opt1StartMinutes.Value, form.Opt1EndMinutes.Value, null);
@@ -1059,9 +1146,9 @@ public static class PlaceholderFloorData
                 StartTimeLabel = slot1.StartTimeLabel,
                 EndTimeLabel = slot1.EndTimeLabel,
                 TimeLabel = slot1.TimeLabel,
-                Section = "BSIT31D",
-                Subject = "Web Development",
-                Faculty = "Prof. D. Reyes",
+                Section = assignment.Section,
+                Subject = assignment.Subject,
+                Faculty = FacultyFor(assignment.Section, assignment.Subject),
                 Kind = "onetime",
                 IsPending = true,
                 Badge = slot2 is null ? "Awaiting Prof" : "Pending (Opt 1)",
@@ -1078,9 +1165,9 @@ public static class PlaceholderFloorData
                 Kind = "room_booking",
                 Status = "pending_professor",
                 LinkedScheduleId = schedId,
-                Section = "BSIT31D",
-                Subject = "Web Development",
-                Faculty = "Prof. D. Reyes",
+                Section = assignment.Section,
+                Subject = assignment.Subject,
+                Faculty = FacultyFor(assignment.Section, assignment.Subject),
                 RequesterName = beadleName,
                 CreatedAt = "Just now",
                 Description = desc,
@@ -1088,11 +1175,11 @@ public static class PlaceholderFloorData
                 Option2 = slot2
             });
 
-            return (true, "Room request sent to Prof. D. Reyes.");
+            return (true, $"Room request sent to {FacultyFor(assignment.Section, assignment.Subject)}.");
         }
     }
 
-    public static (bool Ok, string Message) TrySubmitBeadleHandover(string recipientEmail, string beadleName)
+    public static (bool Ok, string Message) TrySubmitBeadleHandover(string recipientEmail, string beadleName, string? assignmentKey = null)
     {
         var email = (recipientEmail ?? string.Empty).Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(email) || !email.EndsWith("@iskolarngbayan.pup.edu.ph", StringComparison.OrdinalIgnoreCase))
@@ -1102,20 +1189,26 @@ public static class PlaceholderFloorData
 
         lock (SyncRoot)
         {
+            var assignment = AssignmentFor(beadleName, assignmentKey);
+            if (assignment is null)
+                return (false, "You can hand over only a subject assigned to you.");
+            if (string.Equals(assignment.Email, email, StringComparison.OrdinalIgnoreCase))
+                return (false, "Enter a classmate's webmail. This address already holds the role.");
+
             Requests.Insert(0, new RoomRequestRecord
             {
                 Id = $"req-handover-{Guid.NewGuid():N}",
                 Kind = "handover",
                 Status = "pending_professor",
-                Section = "BSIT31D",
-                Subject = "Web Development",
-                Faculty = "Prof. D. Reyes",
+                Section = assignment.Section,
+                Subject = assignment.Subject,
+                Faculty = FacultyFor(assignment.Section, assignment.Subject),
                 RequesterName = beadleName,
                 CreatedAt = "Just now",
                 HandoverEmail = email,
-                Description = $"Transfer BSIT31D beadle role to {email}."
+                Description = $"Transfer {assignment.Section} beadle role to {email}."
             });
-            return (true, $"Handover request for {email} submitted to Prof. D. Reyes.");
+            return (true, $"Handover request for {email} submitted to {FacultyFor(assignment.Section, assignment.Subject)}.");
         }
     }
 
@@ -1288,6 +1381,96 @@ public static class PlaceholderFloorData
         return null;
     }
 
+    public static string SubjectKey(string section, string subject) =>
+        Uri.EscapeDataString((section ?? string.Empty).Trim()) + "|" + Uri.EscapeDataString((subject ?? string.Empty).Trim());
+
+    public static bool TryReadSubjectKey(string? key, out string section, out string subject)
+    {
+        section = string.Empty;
+        subject = string.Empty;
+        var parts = (key ?? string.Empty).Split('|', 2);
+        if (parts.Length != 2) return false;
+        section = Uri.UnescapeDataString(parts[0]).Trim();
+        subject = Uri.UnescapeDataString(parts[1]).Trim();
+        return section.Length > 0 && subject.Length > 0;
+    }
+
+    public static bool OwnsSubject(string instructorName, string section, string subject, IReadOnlyCollection<(string Section, string Subject)>? storedSubjects = null)
+    {
+        lock (SyncRoot)
+        {
+            return OwnedSubjectChoices(instructorName, storedSubjects).Any(item =>
+                string.Equals(item.Section, section, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(item.Subject, subject, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    public static (string Section, string Subject)? FindRequestSubject(string requestId)
+    {
+        lock (SyncRoot)
+        {
+            var request = Requests.FirstOrDefault(item => item.Id == requestId);
+            return request is null ? null : (request.Section, request.Subject);
+        }
+    }
+
+    private static List<SubjectChoiceViewModel> OwnedSubjectChoices(string instructorName, IReadOnlyCollection<(string Section, string Subject)>? storedSubjects)
+    {
+        var owned = new List<SubjectChoiceViewModel>();
+        void Add(string? section, string? subject)
+        {
+            var normalizedSection = (section ?? string.Empty).Trim();
+            var normalizedSubject = (subject ?? string.Empty).Trim();
+            if (normalizedSection.Length == 0 || normalizedSubject.Length == 0) return;
+            if (owned.Any(item => string.Equals(item.Section, normalizedSection, StringComparison.OrdinalIgnoreCase) &&
+                                  string.Equals(item.Subject, normalizedSubject, StringComparison.OrdinalIgnoreCase)))
+                return;
+            owned.Add(new SubjectChoiceViewModel
+            {
+                Key = SubjectKey(normalizedSection, normalizedSubject),
+                Section = normalizedSection,
+                Subject = normalizedSubject
+            });
+        }
+
+        foreach (var schedule in Schedules)
+        {
+            if (string.Equals(schedule.Faculty, instructorName, StringComparison.OrdinalIgnoreCase))
+                Add(schedule.Section, schedule.Subject);
+        }
+
+        if (storedSubjects is not null)
+        {
+            foreach (var pair in storedSubjects)
+                Add(pair.Section, pair.Subject);
+        }
+
+        return owned;
+    }
+
+    private static List<BeadleAssignmentViewModel> AssignmentsFor(string beadleName) =>
+        Beadles.Where(item => SamePerson(item.Name, beadleName) || SamePerson(item.Email, beadleName)).ToList();
+
+    private static BeadleAssignmentViewModel? AssignmentFor(string beadleName, string? key)
+    {
+        var mine = AssignmentsFor(beadleName);
+        if (mine.Count == 0) return null;
+        if (TryReadSubjectKey(key, out var section, out var subject))
+            return mine.FirstOrDefault(item =>
+                string.Equals(item.Section, section, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(item.Subject, subject, StringComparison.OrdinalIgnoreCase));
+        return mine.Count == 1 ? mine[0] : null;
+    }
+
+    private static string FacultyFor(string section, string subject)
+    {
+        var match = Schedules.FirstOrDefault(item =>
+            string.Equals(item.Section, section, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(item.Subject, subject, StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrWhiteSpace(item.Faculty));
+        return match?.Faculty ?? "your professor";
+    }
+
     private static bool SamePerson(string left, string right)
     {
         left = (left ?? string.Empty).Trim();
@@ -1365,6 +1548,7 @@ public static class PlaceholderFloorData
             TimeLabel = s.TimeLabel,
             Section = s.Section,
             Subject = s.Subject,
+            CourseCode = CourseCodeFor(s.CourseCode, s.Subject) ?? "",
             Faculty = s.Faculty,
             Kind = s.Kind,
             DateLabel = s.DateLabel,
@@ -1434,6 +1618,7 @@ public static class PlaceholderFloorData
                     Faculty = activeNow.Faculty,
                     Section = activeNow.Section,
                     Subject = activeNow.Subject,
+                    CourseCode = CourseCodeFor(activeNow.CourseCode, activeNow.Subject) ?? "",
                     TimeRange = activeNow.TimeLabel
                 };
             }

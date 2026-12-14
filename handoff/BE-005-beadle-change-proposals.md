@@ -14,12 +14,12 @@
 
 ## Still not done
 
-- A check that this beadle is assigned to that subject against a stored subject list.
+- Nothing further on the assignment check. A proposal for another subject is rejected.
 
 ## Acceptance still open
 
 - [x] A beadle post can create a pending request without publishing it to the public map.
-- [ ] Assignment is verified on every proposal against a stored subject list.
+- [x] Assignment is verified on every proposal against that beadle's stored subjects.
 - [x] A beadle can withdraw their own pending request. Removing that beadle removes their pending requests.
 
 ## Depends on

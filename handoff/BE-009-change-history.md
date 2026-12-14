@@ -1,6 +1,6 @@
 # BE-009: Schedule change history
 
-**Status:** Partial. Changes are rows in `ChangeLogs`. A rejected schedule or request attempt is stored with area `rejected`. Retention is the latest 50 lines shown.
+**Status:** Partial. Changes are rows in `ChangeLogs`. A rejected schedule or request attempt is stored with area `rejected`. The list includes every stored row.
 
 **Where it lives:** `CampusDatabase.RecordAsync` and `HistoryAsync`. The utility audit tab and the professor History tab read those rows.
 
@@ -13,7 +13,7 @@
 
 ## Still not done
 
-- Retention beyond the latest 50 lines shown.
+- Nothing further on retention. The read returns every stored row.
 
 ## Acceptance still open
 

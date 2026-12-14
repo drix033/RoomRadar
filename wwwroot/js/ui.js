@@ -479,6 +479,20 @@
     initConfirmModal();
     initWorkspaceGuide();
     initDatePicker();
+    initCourseCodes();
+  }
+
+  function initCourseCodes() {
+    document.querySelectorAll("[data-course-code]").forEach(function (select) {
+      var target = document.getElementById(select.getAttribute("data-course-code"));
+      if (!target) return;
+      var apply = function () {
+        var option = select.options[select.selectedIndex];
+        target.value = option ? option.getAttribute("data-subject") || "" : "";
+      };
+      select.addEventListener("change", apply);
+      apply();
+    });
   }
 
   if (document.readyState === "loading") {

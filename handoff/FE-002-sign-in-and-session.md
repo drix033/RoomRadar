@@ -1,6 +1,6 @@
 # FE-002: Sign-in and session
 
-**Status:** Layout accepted. Password then email code is enforced for database accounts. The session is still the staff cookie. Twelve-hour sessions stay future.
+**Status:** Layout accepted. Password then email code is enforced for database accounts. A signed-in session lasts at most 6 hours.
 
 **Where it lives:** `Auth/Login` and `Auth/Verify2FA`, in `Views/Auth/Login.cshtml`. Sign-out is `Auth/Logout`. The header menu reads the staff session cookie.
 
@@ -14,14 +14,13 @@
 
 ## Still not done
 
-- The code is stored in the database outbox and shown on the development verify screen. It is not sent through SMTP.
-- Twelve-hour expiry is not built. The session is the staff cookie.
+- A real account receives the 6-digit code by email. Demo accounts still show the code on the verify screen. Mail is sent when Mail:Host, FromAddress, Username, and Password are set. The password stays out of the project files.
 
 ## Acceptance still open
 
 - [x] The two-step card and the login redirect exist.
 - [x] The code expires in 10 minutes, allows 3 attempts, can be resent, and an inactive account is told it is waiting for approval.
-- [ ] Sign-out and session persistence match an agreed policy beyond the staff cookie. Twelve-hour sessions stay future.
+- [x] Sign-out clears the staff cookie. The session ends after 6 hours.
 
 ## Depends on
 

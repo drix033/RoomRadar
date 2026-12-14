@@ -15,15 +15,15 @@
 
 ## Still not done
 
-- Exact inventory fields and the failed-read response are still open.
-- This read model does not invent those fields. Hourly slots and touching times are already decided for writes.
+- The read model returns the seven lecture labs in drawn order. S505 and S506 stay in the database as faculty rooms and are not returned as labs.
 
 ## Acceptance still open
 
 - [x] The public floor map has a server-side read model on SQL Server.
 - [x] Broken and Unusable take precedence over Available and In Use.
 - [x] Staff Friday reads and confirmed writes share this model. Maintenance locks update the same rooms.
-- [ ] Inventory fields and a failed-read response are confirmed. Hourly slots and touching times are already decided.
+- [x] A failed database read returns the retry page.
+- [x] Inventory fields are confirmed. Hourly slots and touching times are already decided.
 
 ## Depends on
 

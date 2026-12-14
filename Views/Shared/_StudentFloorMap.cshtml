@@ -217,11 +217,23 @@
             }
             else if (featured is not null)
             {
-                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs space-y-1.5">
-                    <div class="mobile-field"><span>Faculty</span><strong>@featured.Faculty</strong></div>
-                    <div class="mobile-field"><span>Section</span><strong>@featured.Section</strong></div>
-                    <div class="mobile-field"><span>Subject</span><strong>@featured.Subject</strong></div>
-                    <div class="mobile-field"><span>Time</span><strong class="tabular-nums">@featured.TimeRange</strong></div>
+                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
+                        <strong class="block art-text truncate">@featured.Faculty</strong>
+                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted mt-2">Subject</div>
+                        <strong class="block art-text truncate">@featured.Subject</strong>
+                        @if (!string.IsNullOrWhiteSpace(featured.CourseCode))
+                        {
+                            <span class="block text-[10px] art-text-muted">@featured.CourseCode</span>
+                        }
+                    </div>
+                    <div>
+                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
+                        <strong class="block art-text truncate">@featured.Section</strong>
+                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted mt-2">Time</div>
+                        <strong class="block art-text tabular-nums truncate">@featured.TimeRange</strong>
+                    </div>
                 </div>
             }
             else
@@ -329,9 +341,9 @@
                     }
                     else if (featured is not null)
                     {
-                        <div class="art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-2 text-xs">
+                        <div class="bp-class-detail art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
                             <div>
-                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">@(selected.CurrentClass is null ? "Next instructor" : "Active instructor")</div>
+                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
                                 <div class="font-bold art-text truncate">@featured.Faculty</div>
                             </div>
                             <div>
@@ -341,9 +353,13 @@
                             <div>
                                 <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Subject</div>
                                 <div class="font-bold art-text truncate">@featured.Subject</div>
+                                @if (!string.IsNullOrWhiteSpace(featured.CourseCode))
+                                {
+                                    <div class="text-[10px] art-text-muted">@featured.CourseCode</div>
+                                }
                             </div>
                             <div>
-                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time window</div>
+                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time</div>
                                 <div class="font-bold art-text tabular-nums truncate">@featured.TimeRange</div>
                             </div>
                         </div>

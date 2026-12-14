@@ -174,7 +174,7 @@ public class AuthController : Controller
                 PendingDisplayName = pendingAccount.DisplayName,
                 OtpExpiresInSeconds = 600,
                 RemainingAttempts = 3,
-                DevMailboxCode = _environment.IsDevelopment() ? account.Code : null
+                DevMailboxCode = user.IsDemo && _environment.IsDevelopment() ? account.Code : null
             });
         }
 
@@ -327,7 +327,8 @@ public class AuthController : Controller
             HttpOnly = true,
             IsEssential = true,
             SameSite = SameSiteMode.Lax,
-            Secure = Request.IsHttps
+            Secure = Request.IsHttps,
+            Expires = DateTimeOffset.UtcNow.Add(StaffSession.MaxLength)
         });
 
         TempData["Notice"] = $"Signed in as {pending.DisplayName}.";
@@ -336,9 +337,45 @@ public class AuthController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Resend2FA(string? email)
+    public async Task<IActionResult> Resend2FA(string? email, CancellationToken cancellationToken)
     {
         var lookupEmail = (email ?? ReadPendingCookie()?.Email ?? string.Empty).Trim().ToLowerInvariant();
+        var resent = await _accounts.ResendCodeAsync(lookupEmail, cancellationToken);
+        if (resent.Ok)
+        {
+            var user = await _accounts.FindAsync(lookupEmail, cancellationToken);
+            var pendingAccount = ReadPendingCookie() ?? new PendingTwoFactorState
+            {
+                Email = lookupEmail,
+                Role = user!.Role,
+                Badge = user.Role.ToUpperInvariant(),
+                DisplayName = user.DisplayName,
+                TargetUrl = user.Role switch
+                {
+                    "utility" => "/Utility/Dashboard",
+                    "beadle" => "/Beadle/Dashboard",
+                    _ => "/Instructor/Dashboard"
+                },
+                ExpiresAtUtc = DateTimeOffset.UtcNow.AddMinutes(10),
+                RemainingAttempts = 3
+            };
+            pendingAccount.ExpiresAtUtc = DateTimeOffset.UtcNow.AddMinutes(10);
+            pendingAccount.RemainingAttempts = 3;
+            WritePendingCookie(pendingAccount);
+            TempData["Notice"] = user!.IsDemo
+                ? "A new development code is ready on this screen."
+                : $"A new 6-digit verification code was sent to {lookupEmail}.";
+            var model = BuildStep2Model(pendingAccount, 600, string.Empty);
+            model.DevMailboxCode = user.IsDemo && _environment.IsDevelopment() ? resent.Code : null;
+            return View("Login", model);
+        }
+
+        if (resent.Message != "missing")
+        {
+            ModelState.AddModelError(string.Empty, resent.Message);
+            return View("Login", new LoginViewModel { Step = 1 });
+        }
+
         if (!StaffDirectory.TryGetValue(lookupEmail, out var staff))
         {
             ModelState.AddModelError(string.Empty, "Session expired. Please sign in again.");

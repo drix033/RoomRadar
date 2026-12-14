@@ -15,7 +15,7 @@
 
 ## Still not done
 
-- Which professor may decide stays open until a subject is stored against one professor. The card itself forwards or declines as decided.
+- Nothing further on this card. A request appears only for the professor whose schedule carries that section and subject.
 
 ## Acceptance still open
 

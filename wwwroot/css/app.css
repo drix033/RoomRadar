@@ -563,6 +563,11 @@ button,
   gap: 0.65rem;
   min-height: 0;
   flex: 1;
+  align-items: start;
+}
+
+.bp-class-detail {
+  align-self: start;
 }
 
 .room-chip.is-current {

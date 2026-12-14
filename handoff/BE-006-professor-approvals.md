@@ -14,7 +14,7 @@
 
 ## Still not done
 
-- A rule that only the professor for a stored subject can decide. That subject record is still open.
+- Nothing further on who may decide. The inbox shows a request only when that professor's schedule carries its section and subject.
 
 ## Acceptance still open
 

@@ -1,6 +1,6 @@
 # FE-005: Beadle schedule change proposals
 
-**Status:** Layout accepted. Requests reload from the workflow snapshot and stay visually pending until Approve or Decline. The form is still fixed to the demo section.
+**Status:** Layout accepted. Requests reload from the workflow snapshot and stay visually pending until Approve or Decline. The form offers only subjects assigned to that beadle.
 
 **Where it lives:** `Beadle/Dashboard` tabs `schedule`, `requests`, and `handover`. Posts: `SubmitRequest`, `RequestHandover`.
 
@@ -11,17 +11,17 @@
 - My Requests lists that beadle's requests. The tab count is the pending count.
 - Handover keeps its tabs at the top left and centers the transfer card.
 - A request stays on the card until it is approved or declined. There is no Stale label.
+- A handover asks the professor to move one assigned subject to a classmate. Approval gives that classmate the role and removes it from the current beadle.
 - The active timetable does not change just because a request is pending.
 
 ## Still not done
 
-- The request form is still fixed to BSIT31D and Web Development.
-- Requests are not limited to a stored subject assignment.
+- Nothing further on the request form. The choices come from that beadle's stored assignments.
 
 ## Acceptance still open
 
 - [x] The three tabs, calendar fill, and handover card exist.
-- [ ] The form only offers subjects assigned to that beadle. It is still fixed to BSIT31D.
+- [x] The form only offers subjects assigned to that beadle.
 - [x] Pending requests stay marked pending and reload after a restart, separate from published Friday classes.
 
 ## Depends on

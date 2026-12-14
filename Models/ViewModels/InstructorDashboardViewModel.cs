@@ -19,6 +19,7 @@ public class InstructorDashboardViewModel
 
     public IReadOnlyList<PendingInboxRequestViewModel> InboxRequests { get; set; } = Array.Empty<PendingInboxRequestViewModel>();
     public IReadOnlyList<BeadleAssignmentViewModel> Beadles { get; set; } = Array.Empty<BeadleAssignmentViewModel>();
+    public IReadOnlyList<SubjectChoiceViewModel> OwnedSubjects { get; set; } = Array.Empty<SubjectChoiceViewModel>();
     public IReadOnlyList<string> History { get; set; } = Array.Empty<string>();
     public InviteBeadleForm InviteBeadleForm { get; set; } = new();
 }
@@ -51,6 +52,7 @@ public class TimetableSlotViewModel
     public string DateLabel { get; set; } = string.Empty;
     public string Section { get; set; } = string.Empty;
     public string Subject { get; set; } = string.Empty;
+    public string? CourseCode { get; set; }
     public string Faculty { get; set; } = string.Empty;
     public string Kind { get; set; } = "permanent";
     public bool IsMine { get; set; }
@@ -64,6 +66,7 @@ public class InstructorAddScheduleForm
     public string Room { get; set; } = "S510";
     public int StartMinutes { get; set; } = 600; // 10:00 AM
     public int EndMinutes { get; set; } = 720;   // 12:00 PM
+    public string CourseCode { get; set; } = "COMP-018";
     public string Section { get; set; } = "BSIT31D";
     public string Subject { get; set; } = "Web Development";
     public string Professor { get; set; } = "Prof. D. Reyes";
@@ -118,6 +121,7 @@ public class BeadleAssignmentViewModel
 public class InviteBeadleForm
 {
     public string Email { get; set; } = string.Empty;
-    public string Section { get; set; } = "BSIT31D";
-    public string Subject { get; set; } = "Web Development";
+    public string AssignmentKey { get; set; } = string.Empty;
+    public string Section { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
 }

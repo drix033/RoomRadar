@@ -36,7 +36,7 @@ public class CampusDatabase
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<int?> AddScheduleAsync(string roomCode, int startMinutes, int endMinutes, string section, string subject, string professor, string actorEmail, DayOfWeek day = DayOfWeek.Friday, CancellationToken cancellationToken = default)
+    public async Task<int?> AddScheduleAsync(string roomCode, int startMinutes, int endMinutes, string section, string subject, string professor, string actorEmail, DayOfWeek day = DayOfWeek.Friday, string? courseCode = null, CancellationToken cancellationToken = default)
     {
         var stored = ToStoredCode(roomCode);
         var room = await _db.Rooms.FirstOrDefaultAsync(item => item.Code == stored, cancellationToken);
@@ -45,6 +45,7 @@ public class CampusDatabase
         {
             RoomId = room.Id,
             Subject = subject,
+            CourseCode = string.IsNullOrWhiteSpace(courseCode) ? CourseCatalog.CodeFor(subject) : courseCode.Trim().ToUpperInvariant(),
             Professor = professor,
             YearSection = section,
             DayOfWeek = day,
@@ -74,6 +75,7 @@ public class CampusDatabase
         var previous = $"{ToDisplayCode(previousRoom?.Code ?? "")} {schedule.DayOfWeek} {(int)schedule.StartTime.ToTimeSpan().TotalMinutes}-{(int)schedule.EndTime.ToTimeSpan().TotalMinutes}";
         schedule.RoomId = room.Id;
         schedule.Subject = subject;
+        schedule.CourseCode = string.IsNullOrWhiteSpace(schedule.CourseCode) ? CourseCatalog.CodeFor(subject) : schedule.CourseCode;
         schedule.Professor = professor;
         schedule.YearSection = section;
         schedule.DayOfWeek = day;
@@ -137,6 +139,7 @@ public class CampusDatabase
                 DateLabel = "Friday",
                 Section = schedule.YearSection,
                 Subject = schedule.Subject,
+                CourseCode = string.IsNullOrWhiteSpace(schedule.CourseCode) ? CourseCatalog.CodeFor(schedule.Subject) : schedule.CourseCode,
                 Faculty = schedule.Professor,
                 Kind = "permanent",
                 IsMine = string.Equals(schedule.Professor, instructorName, StringComparison.OrdinalIgnoreCase),
@@ -187,7 +190,7 @@ public class CampusDatabase
 
         if (!createIfMissing) return;
 
-        var created = await AddScheduleAsync(slot.Room, slot.StartMinutes, slot.EndMinutes, slot.Section, slot.Subject, slot.Faculty, actorEmail, slot.Day, cancellationToken);
+        var created = await AddScheduleAsync(slot.Room, slot.StartMinutes, slot.EndMinutes, slot.Section, slot.Subject, slot.Faculty, actorEmail, slot.Day, slot.CourseCode, cancellationToken);
         if (created is int sqlId)
         {
             Room_Radar_App.Models.PlaceholderFloorData.RememberSqlId(slot.Id, sqlId);
@@ -209,7 +212,7 @@ public class CampusDatabase
             ActorEmail = actorEmail.Trim().ToLowerInvariant(),
             ActorName = actorName,
             Area = "reset",
-            Summary = $"Cleared {schedules.Count} schedule{(schedules.Count == 1 ? "" : "s")} and released room locks.",
+            Summary = $"Cleared {schedules.Count} map schedule{(schedules.Count == 1 ? "" : "s")} for the new semester and released room locks.",
             OldValue = schedules.Count.ToString(),
             NewValue = "0"
         });
@@ -281,7 +284,7 @@ public class CampusDatabase
             query = query.Where(item => item.ActorEmail == email);
         }
 
-        var rows = await query.Take(50).ToListAsync(cancellationToken);
+        var rows = await query.ToListAsync(cancellationToken);
         return rows.Select(item =>
         {
             var change = string.IsNullOrWhiteSpace(item.OldValue) && string.IsNullOrWhiteSpace(item.NewValue)
@@ -289,6 +292,19 @@ public class CampusDatabase
                 : $" [{item.OldValue ?? "—"} → {item.NewValue ?? "—"}]";
             return $"{item.AtUtc.ToLocalTime():yyyy-MM-dd HH:mm} · {item.ActorName}: {item.Summary}{change}";
         }).ToList();
+    }
+
+    public async Task<IReadOnlyList<(string Section, string Subject)>> StoredSubjectsAsync(string professorName, CancellationToken cancellationToken = default)
+    {
+        var name = professorName.Trim().ToLowerInvariant();
+        var rows = await _db.Schedules.AsNoTracking()
+            .Where(item => item.Professor.ToLower() == name)
+            .Select(item => new { item.YearSection, item.Subject })
+            .ToListAsync(cancellationToken);
+        return rows
+            .Select(item => (item.YearSection.Trim(), item.Subject.Trim()))
+            .Distinct()
+            .ToList();
     }
 
     public static string ToDisplayCode(string storedCode)

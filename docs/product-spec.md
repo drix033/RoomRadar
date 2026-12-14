@@ -21,7 +21,7 @@ RoomRadar is proposed as a web application for room availability and schedule ma
 - Professors, beadles, and utility personnel sign in with email and password, then verify a code sent to their registered PUP email.
 - The FSD specifies a 5-to-10-minute code lifetime and at most three failed entries per code without account lockout. The exact code lifetime and delivery provider remain to be selected.
 - Twelve-hour session expiry is Should priority and is deferred from the Must-first release unless the team later reprioritizes it.
-- Professor accounts require utility approval; utility-personnel account verification remains an open policy because the FSD assigns it to a project-team/system-administrator role that is not yet defined.
+- Professor accounts require utility approval. A later utility account stays inactive until a main utility admin or a representative approves it. The first utility account is active.
 - Passwords must never be stored in plain text.
 - The application enforces permissions by role for professors, beadles, and utility personnel.
 
@@ -36,7 +36,7 @@ RoomRadar is proposed as a web application for room availability and schedule ma
 - Pending beadle proposals are visible only to beadles, professors, and utility personnel. Every proposal requires professor approval; rejection preserves the active schedule and records the attempt.
 - Professors and utility personnel can remove beadle access. Beadle permission transfer is Should; permanent beadle changes with approval are Could.
 - Utility personnel can clear schedules at semester start (Should); undo/redo is also Should and remains future scope.
-- Room-use requests are Should and remain future scope; a beadle request requires professor review before utility-personnel review.
+- Room-use requests stay out of this release. Labs are scheduled for a lecture or a related class. A beadle handover transfers that subject to a classmate when the professor approves it.
 - Schedule-change history records the actor, old/new values, and time, including rejected attempts; only professors and utility personnel can view it.
 - Email notices to users affected by schedule changes are Should and remain future scope.
 

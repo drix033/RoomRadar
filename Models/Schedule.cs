@@ -15,6 +15,9 @@ public class Schedule
     [Required, StringLength(120)]
     public string Subject { get; set; } = string.Empty;
 
+    [StringLength(20)]
+    public string? CourseCode { get; set; }
+
     [Required, StringLength(120)]
     public string Professor { get; set; } = string.Empty;
 

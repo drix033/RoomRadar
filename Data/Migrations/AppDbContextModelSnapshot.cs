@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214084352_PersistWorkflow";
+    public override string LastMigrationId => "20261214121500_AddCourseCode";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -225,6 +225,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("CourseCode")
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<int>("DayOfWeek")
                     .HasColumnType("int");

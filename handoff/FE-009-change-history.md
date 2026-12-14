@@ -13,7 +13,7 @@
 
 ## Still not done
 
-- The list shows the latest 50 lines. A longer retention rule is not set.
+- Nothing further on the list length. Every stored history row is shown, newest first.
 
 ## Acceptance still open
 
