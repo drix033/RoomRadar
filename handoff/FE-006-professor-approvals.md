@@ -1,6 +1,6 @@
 # FE-006: Professor proposal approvals
 
-**Status:** Layout accepted. Decisions are in memory.
+**Status:** Layout accepted. Professor approval forwards the request to utility. Utility confirmation is what publishes the class. There is no Stale label.
 
 **Where it lives:** `Instructor/Dashboard?tab=inbox`. Posts: `ApproveRequest`, `DeclineRequest`.
 
@@ -21,8 +21,8 @@
 ## Acceptance still open
 
 - [x] Pending cards, primary and backup labels, and confirm on Approve and Decline exist.
-- [ ] After approval, the active schedule shown to students changes in the persistent store.
-- [ ] After decline, the previous schedule remains the one on the public map.
+- [x] Utility confirmation writes the class into the schedule table the public map reads.
+- [x] Decline does not replace a published class. It removes only the linked pending slot.
 
 ## Depends on
 

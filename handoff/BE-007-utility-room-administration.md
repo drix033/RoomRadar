@@ -1,6 +1,6 @@
 # BE-007: Utility room administration
 
-**Status:** Not started as persistent room administration. Locks live in `PlaceholderFloorData`.
+**Status:** Partial. Room locks are stored on the SQL Server room and reloaded from the workflow snapshot. Each change is written to history.
 
 **Where it lives:** `UtilityController.SetRoomStatus`. The utility schedule tab reads the in-memory schedule list. `AddSchedule` also exists on this controller.
 
@@ -21,9 +21,9 @@
 
 ## Acceptance still open
 
-- [x] Utility posts can set and clear an in-memory Broken or Unusable lock.
-- [ ] The public read model shows that lock.
-- [ ] Each change is available to the history task.
+- [x] Utility posts can set Broken or Unusable, and repaired marks the room usable.
+- [x] The public read model shows that lock.
+- [x] Each change is written to the history table with the previous and new status.
 
 ## Depends on
 

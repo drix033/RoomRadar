@@ -1,6 +1,6 @@
 # FE-001: Public room browser
 
-**Status:** Layout accepted. The public map is the one Must screen that reads SQLite. Derived from RoomRadar FSD v0.1 and the 2026-12-13 design brief.
+**Status:** Layout accepted and reading SQL Server. The failed-read page and the final inventory fields are still open.
 
 **Where it lives:** `Student/Index`, rendered by `Views/Shared/_StudentFloorMap.cshtml`. `Home/Index` is not this map.
 

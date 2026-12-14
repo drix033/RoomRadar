@@ -59,6 +59,7 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-12-13 | Accept the current Razor layouts as the visual baseline and fill FE/BE behavior next. | Recorded from owner review | Do not treat in-memory instructor, beadle, or utility actions as finished features. See the implementation tracker for which tasks are layout-accepted, partial, or not started. |
 | 2026-12-13 | The maintenance alert is the Broken or Unusable tile and inspector note. | Chosen by project owner | No email, banner, or other channel. Repair versus still-unusable transitions stay open. |
 | 2026-12-13 | A request stays pending until Approve or Decline. There is no Stale label. | Chosen by project owner | Recorded in the design brief and in FE-005, FE-006, BE-005, and BE-006. |
+| 2026-12-14 | Store rooms and section schedules in SQL Server Express (`localhost\SQLEXPRESS`, database `RoomRadar`). | Chosen by project owner | Replaces SQLite for the public map. Staff requests and beadle assignments reload from a workflow snapshot. Newly added and utility-confirmed schedules are written to the same schedule table; the imported section list is not replaced by the demo timetable. |
 
 ## Open questions
 

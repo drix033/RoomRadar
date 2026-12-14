@@ -1,0 +1,174 @@
+using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using RoomRadar.Data;
+using RoomRadar.Models;
+
+namespace RoomRadar.Services;
+
+public class AccountService
+{
+    public const string DemoCode = "482901";
+
+    private readonly AppDbContext _db;
+    private readonly IEmailSender _email;
+
+    public AccountService(AppDbContext db, IEmailSender email)
+    {
+        _db = db;
+        _email = email;
+    }
+
+    public async Task EnsureDemoUsersAsync(CancellationToken cancellationToken = default)
+    {
+        var demos = new (string Email, string Name, string Role)[]
+        {
+            ("r.bautista@pup.edu.ph", "R. Bautista · Facilities", "utility"),
+            ("d.reyes@pup.edu.ph", "Prof. D. Reyes", "professor"),
+            ("maria.lopez@iskolarngbayan.pup.edu.ph", "Maria Lopez · BSIT31D", "beadle")
+        };
+
+        foreach (var demo in demos)
+        {
+            if (await _db.Users.AnyAsync(user => user.Email == demo.Email, cancellationToken)) continue;
+            _db.Users.Add(new AppUser
+            {
+                Email = demo.Email,
+                DisplayName = demo.Name,
+                Role = demo.Role,
+                PasswordHash = PasswordHasher.Hash("test1234"),
+                IsActive = true,
+                IsDemo = true
+            });
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Message)> RegisterAsync(string email, string password, string displayName, string role, CancellationToken cancellationToken = default)
+    {
+        email = email.Trim().ToLowerInvariant();
+        displayName = displayName.Trim();
+        role = role.Trim().ToLowerInvariant();
+        if (!email.Contains('@') || email.StartsWith('@') || email.EndsWith('@'))
+            return (false, "Enter a personal email address.");
+        if (password.Length < 8)
+            return (false, "Use a password of at least 8 characters.");
+        if (displayName.Length < 2)
+            return (false, "Enter the name to show in RoomRadar.");
+        if (role is not ("professor" or "beadle" or "utility"))
+            return (false, "Choose professor, beadle, or utility.");
+        if (await _db.Users.AnyAsync(user => user.Email == email, cancellationToken))
+            return (false, "An account with that email already exists.");
+
+        var activeUtility = await _db.Users.AnyAsync(user => user.Role == "utility" && user.IsActive, cancellationToken);
+        var active = role switch
+        {
+            "professor" => false,
+            "utility" => !activeUtility,
+            _ => true
+        };
+
+        _db.Users.Add(new AppUser
+        {
+            Email = email,
+            DisplayName = displayName,
+            Role = role,
+            PasswordHash = PasswordHasher.Hash(password),
+            IsActive = active,
+            IsDemo = false
+        });
+        await _db.SaveChangesAsync(cancellationToken);
+
+        if (role == "professor")
+            return (true, "Account created. A utility admin must approve it before you can sign in.");
+        if (role == "utility" && !active)
+            return (true, "Account created. An active utility admin must approve it before you can sign in.");
+        return (true, "Account created. Sign in with your email to receive a verification code.");
+    }
+
+    public async Task<(bool Ok, string Message, string? Code)> BeginSignInAsync(string email, string password, CancellationToken cancellationToken = default)
+    {
+        email = email.Trim().ToLowerInvariant();
+        var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
+        if (user is null) return (false, "missing", null);
+        if (user.IsRejected) return (false, "This account was declined.", null);
+        if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
+        if (!PasswordHasher.Verify(password, user.PasswordHash)) return (false, "The email or password is incorrect.", null);
+
+        var code = user.IsDemo ? DemoCode : RandomCode();
+        var stale = await _db.LoginCodes.Where(item => item.Email == email && !item.Used).ToListAsync(cancellationToken);
+        _db.LoginCodes.RemoveRange(stale);
+        _db.LoginCodes.Add(new LoginCode
+        {
+            Email = email,
+            CodeHash = PasswordHasher.Hash(code),
+            ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10)
+        });
+        await _db.SaveChangesAsync(cancellationToken);
+        await _email.SendAsync(email, "RoomRadar verification code", $"Your RoomRadar code is {code}. It expires in 10 minutes.", cancellationToken);
+        return (true, "sent", code);
+    }
+
+    public async Task<(bool Ok, string Message, int Remaining)> VerifyCodeAsync(string email, string code, CancellationToken cancellationToken = default)
+    {
+        email = email.Trim().ToLowerInvariant();
+        var row = await _db.LoginCodes
+            .Where(item => item.Email == email && !item.Used)
+            .OrderByDescending(item => item.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (row is null) return (false, "Request a new code.", 0);
+        if (row.ExpiresAtUtc < DateTime.UtcNow)
+        {
+            row.Used = true;
+            await _db.SaveChangesAsync(cancellationToken);
+            return (false, "That code expired. Sign in again to request a new one.", 0);
+        }
+
+        var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
+        var matches = PasswordHasher.Verify(code.Trim(), row.CodeHash) || (user?.IsDemo == true && code.Trim() == DemoCode);
+        if (!matches)
+        {
+            row.FailedAttempts++;
+            var left = Math.Max(0, 3 - row.FailedAttempts);
+            if (left == 0) row.Used = true;
+            await _db.SaveChangesAsync(cancellationToken);
+            return (false, left == 0
+                ? "Too many incorrect attempts. This code has been invalidated."
+                : $"Incorrect code. {left} {(left == 1 ? "attempt" : "attempts")} left.", left);
+        }
+
+        row.Used = true;
+        await _db.SaveChangesAsync(cancellationToken);
+        return (true, "verified", 3);
+    }
+
+    public async Task<AppUser?> FindAsync(string email, CancellationToken cancellationToken = default) =>
+        await _db.Users.FirstOrDefaultAsync(user => user.Email == email.Trim().ToLowerInvariant(), cancellationToken);
+
+    public async Task<IReadOnlyList<AppUser>> PendingAccountsAsync(CancellationToken cancellationToken = default) =>
+        await _db.Users.AsNoTracking()
+            .Where(user => !user.IsActive && !user.IsRejected)
+            .OrderBy(user => user.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+
+    public async Task<(bool Ok, string Message)> DecideAccountAsync(int userId, bool approve, string actorEmail, string actorName, CancellationToken cancellationToken = default)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(item => item.Id == userId, cancellationToken);
+        if (user is null || user.IsActive || user.IsRejected) return (false, "That account is no longer waiting.");
+        user.IsActive = approve;
+        user.IsRejected = !approve;
+        _db.ChangeLogs.Add(new ChangeLog
+        {
+            ActorEmail = actorEmail,
+            ActorName = actorName,
+            Area = "account",
+            Summary = approve ? $"Approved {user.Email}." : $"Declined {user.Email}.",
+            OldValue = "pending",
+            NewValue = approve ? "active" : "declined"
+        });
+        await _db.SaveChangesAsync(cancellationToken);
+        return (true, approve ? $"Approved {user.DisplayName}." : $"Declined {user.DisplayName}.");
+    }
+
+    private static string RandomCode() => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+}

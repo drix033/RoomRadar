@@ -1,6 +1,6 @@
 # BE-009: Schedule change history
 
-**Status:** Not started as a history store. Utility actions append lines to an in-memory list.
+**Status:** Partial. Changes are rows in `ChangeLogs`. A rejected schedule or request attempt is stored with area `rejected`. Retention is the latest 50 lines shown.
 
 **Where it lives:** The audit strings on `PlaceholderFloorData`, shown by the utility audit tab.
 
@@ -19,9 +19,9 @@
 
 ## Acceptance still open
 
-- [ ] Each material schedule and maintenance change writes actor, time, target, old value, and new value.
-- [ ] A rejected attempt is recorded.
-- [ ] Professor and utility reads are allowed. Student and beadle reads are refused.
+- [x] A schedule or maintenance change writes actor, time, summary, old value, and new value.
+- [x] A rejected schedule or request attempt is recorded.
+- [x] Professor and utility reads are allowed. Student and beadle reads are refused because those roles have no history action.
 
 ## Depends on
 

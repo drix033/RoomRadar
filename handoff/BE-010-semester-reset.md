@@ -1,6 +1,6 @@
 # BE-010: Semester schedule clearing
 
-**Status:** Not started as a persistent clear. The menu action clears in-memory schedules, requests, and maintenance locks. This is Should and future.
+**Status:** The clear deletes the SQL Server schedules the public map reads and releases room locks. Recovery and repeat-post behavior are not decided. This stays Should and future.
 
 **Where it lives:** `UtilityController.ResetSemester`.
 
@@ -21,9 +21,9 @@
 
 ## Acceptance still open
 
-- [x] A utility post can clear the in-memory floor.
-- [ ] The clear targets the agreed store, including the public schedules if that is the scope.
-- [ ] Repeat posts and recovery are specified before this is built for real.
+- [x] A utility post clears staff schedules, requests, and room locks.
+- [x] The clear also deletes the schedule rows the public map reads.
+- [ ] Repeat posts and recovery are specified before this is treated as finished.
 
 ## Depends on
 

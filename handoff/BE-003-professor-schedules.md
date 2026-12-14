@@ -1,6 +1,6 @@
 # BE-003: Professor schedule management
 
-**Status:** Not started as a persistent API. The rules that exist run in memory inside `PlaceholderFloorData`.
+**Status:** Partial. Confirmed Friday writes use the SQL Server schedule table. A professor can change only a class whose instructor name matches the signed-in account.
 
 **Where it lives:** `InstructorController` posts `AddSchedule`, `EditSchedule`, and `RemoveSchedule`.
 
@@ -21,9 +21,9 @@
 
 ## Acceptance still open
 
-- [x] Window and overlap checks exist for the in-memory instructor posts.
-- [ ] Writes survive a restart and use the same tables as the public map.
-- [ ] One professor cannot change another professor's schedule once accounts are real.
+- [x] Window and overlap checks exist for instructor posts.
+- [x] Confirmed Friday writes survive a restart and use the same schedule table as the public map.
+- [x] One professor cannot change a Friday class assigned to a different instructor name.
 
 ## Depends on
 

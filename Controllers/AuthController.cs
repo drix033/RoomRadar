@@ -2,12 +2,22 @@ using System.Text.Json;
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Mvc;
 using Room_Radar_App.Models.ViewModels;
+using RoomRadar.Services;
 
 namespace Room_Radar_App.Controllers;
 
 /// <summary>Handles staff sign-in, verification, invitations, and sign-out.</summary>
 public class AuthController : Controller
 {
+    private readonly AccountService _accounts;
+    private readonly IWebHostEnvironment _environment;
+
+    public AuthController(AccountService accounts, IWebHostEnvironment environment)
+    {
+        _accounts = accounts;
+        _environment = environment;
+    }
+
     public const string StaffSessionCookie = "rr_staff_session";
     private const string Pending2FaCookie = "rr_pending_2fa";
     private const string VerificationCode = "482901";
@@ -30,6 +40,24 @@ public class AuthController : Controller
     public IActionResult Login()
     {
         return View(new LoginViewModel { Step = 1 });
+    }
+
+    [HttpGet]
+    public IActionResult Register() => View(new RegisterViewModel());
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel input, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return View(input);
+        var result = await _accounts.RegisterAsync(input.Email, input.Password, input.DisplayName, input.Role, cancellationToken);
+        if (!result.Ok)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            return View(input);
+        }
+
+        TempData["Success"] = result.Message;
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpGet]
@@ -87,29 +115,67 @@ public class AuthController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Login(LoginViewModel input)
+    public async Task<IActionResult> Login(LoginViewModel input, CancellationToken cancellationToken)
     {
         var email = (input.Email ?? string.Empty).Trim().ToLowerInvariant();
         var password = (input.Password ?? string.Empty).Trim();
 
-        if (string.IsNullOrWhiteSpace(email) ||
-            (!email.EndsWith("@iskolarngbayan.pup.edu.ph", StringComparison.OrdinalIgnoreCase) &&
-             !email.EndsWith("@pup.edu.ph", StringComparison.OrdinalIgnoreCase)))
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
         {
-            ModelState.AddModelError(nameof(LoginViewModel.Email),
-                "Enter a valid PUP webmail (@iskolarngbayan.pup.edu.ph or @pup.edu.ph).");
+            ModelState.AddModelError(nameof(LoginViewModel.Email), "Enter a valid personal email address.");
         }
 
         if (string.IsNullOrWhiteSpace(password) || password.Length < 4)
         {
-            ModelState.AddModelError(nameof(LoginViewModel.Password),
-                "Enter your PUP webmail password (minimum 4 characters).");
+            ModelState.AddModelError(nameof(LoginViewModel.Password), "Enter your password (minimum 4 characters).");
         }
 
         if (!ModelState.IsValid)
         {
             input.Step = 1;
             return View(input);
+        }
+
+        var account = await _accounts.BeginSignInAsync(email, password, cancellationToken);
+        if (account.Message != "missing")
+        {
+            if (!account.Ok)
+            {
+                ModelState.AddModelError(string.Empty, account.Message);
+                input.Step = 1;
+                return View(input);
+            }
+
+            var user = await _accounts.FindAsync(email, cancellationToken);
+            var pendingAccount = new PendingTwoFactorState
+            {
+                Email = email,
+                Role = user!.Role,
+                Badge = user.Role.ToUpperInvariant(),
+                DisplayName = user.DisplayName,
+                TargetUrl = user.Role switch
+                {
+                    "utility" => "/Utility/Dashboard",
+                    "beadle" => "/Beadle/Dashboard",
+                    _ => "/Instructor/Dashboard"
+                },
+                ExpiresAtUtc = DateTimeOffset.UtcNow.AddMinutes(10),
+                RemainingAttempts = 3,
+                DatabaseAccount = true
+            };
+            WritePendingCookie(pendingAccount);
+            ModelState.Clear();
+            return View(new LoginViewModel
+            {
+                Step = 2,
+                Email = email,
+                PendingRole = pendingAccount.Role,
+                PendingRoleBadge = pendingAccount.Badge,
+                PendingDisplayName = pendingAccount.DisplayName,
+                OtpExpiresInSeconds = 600,
+                RemainingAttempts = 3,
+                DevMailboxCode = _environment.IsDevelopment() ? account.Code : null
+            });
         }
 
         if (!StaffDirectory.TryGetValue(email, out var staff))
@@ -148,7 +214,7 @@ public class AuthController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Verify2FA(Verify2FaViewModel input)
+    public async Task<IActionResult> Verify2FA(Verify2FaViewModel input, CancellationToken cancellationToken)
     {
         var pending = ReadPendingCookie();
         if (pending is null)
@@ -181,7 +247,44 @@ public class AuthController : Controller
             return View("Login", BuildStep2Model(pending, remainingSeconds, otp));
         }
 
-        if (!string.Equals(otp, VerificationCode, StringComparison.Ordinal))
+        var codeAccepted = false;
+        var attemptsLeft = pending.RemainingAttempts;
+        if (pending.DatabaseAccount)
+        {
+            var check = await _accounts.VerifyCodeAsync(pending.Email, otp, cancellationToken);
+            codeAccepted = check.Ok;
+            attemptsLeft = check.Remaining;
+            if (!check.Ok && attemptsLeft == 0)
+            {
+                Response.Cookies.Delete(Pending2FaCookie);
+                ModelState.AddModelError(nameof(Verify2FaViewModel.OtpCode), check.Message);
+                return View("Login", new LoginViewModel
+                {
+                    Step = 2,
+                    Email = pending.Email,
+                    PendingRole = pending.Role,
+                    PendingRoleBadge = pending.Badge,
+                    PendingDisplayName = pending.DisplayName,
+                    OtpExpiresInSeconds = 0,
+                    RemainingAttempts = 0,
+                    CodeInvalidated = true
+                });
+            }
+
+            if (!check.Ok)
+            {
+                pending.RemainingAttempts = attemptsLeft;
+                WritePendingCookie(pending);
+                ModelState.AddModelError(nameof(Verify2FaViewModel.OtpCode), check.Message);
+                return View("Login", BuildStep2Model(pending, remainingSeconds, otp));
+            }
+        }
+        else if (string.Equals(otp, VerificationCode, StringComparison.Ordinal))
+        {
+            codeAccepted = true;
+        }
+
+        if (!codeAccepted)
         {
             pending.RemainingAttempts = Math.Max(0, pending.RemainingAttempts - 1);
 
@@ -331,5 +434,6 @@ public class AuthController : Controller
         public string TargetUrl { get; set; } = "/Home/Index";
         public DateTimeOffset ExpiresAtUtc { get; set; }
         public int RemainingAttempts { get; set; } = 3;
+        public bool DatabaseAccount { get; set; }
     }
 }

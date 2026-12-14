@@ -1,6 +1,6 @@
 # FE-002: Sign-in and session
 
-**Status:** Layout accepted. The card matches the design brief. The session behind it is still a demo. FR-005 twelve-hour sessions stay Should and future.
+**Status:** Layout accepted. Password then email code is enforced for database accounts. The session is still the staff cookie. Twelve-hour sessions stay future.
 
 **Where it lives:** `Auth/Login` and `Auth/Verify2FA`, in `Views/Auth/Login.cshtml`. Sign-out is `Auth/Logout`. The header menu reads the staff session cookie.
 
@@ -22,8 +22,8 @@
 ## Acceptance still open
 
 - [x] The two-step card and the login redirect exist.
-- [ ] Code expiry, attempt limit, resend, and inactive-account states match the FSD.
-- [ ] Sign-out and session persistence match an agreed policy beyond the demo cookie.
+- [x] The code expires in 10 minutes, allows 3 attempts, can be resent, and an inactive account is told it is waiting for approval.
+- [ ] Sign-out and session persistence match an agreed policy beyond the staff cookie. Twelve-hour sessions stay future.
 
 ## Depends on
 

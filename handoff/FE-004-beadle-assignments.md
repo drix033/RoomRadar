@@ -1,6 +1,6 @@
 # FE-004: Beadle assignments
 
-**Status:** Layout accepted for the instructor Beadles tab and the current invitation form. Assignments are in memory.
+**Status:** Layout accepted. Assignments reload from the workflow snapshot. Removing a beadle also removes that beadle's pending requests. Invitation links are saved with that snapshot.
 
 **Where it lives:** `Instructor/Dashboard?tab=beadles`. Posts: `InviteBeadle`, `RemoveBeadle`. The invited person uses `Auth/Invite`.
 
@@ -20,8 +20,8 @@
 ## Acceptance still open
 
 - [x] The list, invite card, and two-step invitation form exist.
-- [ ] Assignment source lists and the effect of removal on a pending request are confirmed.
-- [ ] The invitation survives a restart.
+- [x] Removing a beadle removes that beadle's pending requests. There is no Stale label.
+- [x] The invitation is stored with the workflow snapshot and reloads on startup.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # BE-004: Beadle assignment permissions
 
-**Status:** Not started as persistent permissions. The instructor can invite and remove beadles in memory.
+**Status:** Partial. Invite, remove, and the pending-request cleanup reload from the workflow snapshot. A subject is not yet tied to one professor row in the database.
 
 **Where it lives:** `InstructorController.InviteBeadle` and `RemoveBeadle`. `AuthController.Invite` accepts the in-memory token.
 
@@ -19,9 +19,9 @@
 
 ## Acceptance still open
 
-- [x] Invite and remove posts exist for the demo professor.
-- [ ] Only the responsible professor can change that subject's beadle, and the rule is enforced on the server against persistent data.
-- [ ] Removal behavior for an already pending request is specified.
+- [x] Invite and remove posts exist for the signed-in professor.
+- [ ] Only the responsible professor for that subject can change the beadle, enforced against a persistent subject record.
+- [x] Removing a beadle removes that beadle's pending requests.
 
 ## Depends on
 

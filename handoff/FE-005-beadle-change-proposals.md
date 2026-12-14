@@ -1,6 +1,6 @@
 # FE-005: Beadle schedule change proposals
 
-**Status:** Layout accepted. Requests are in memory.
+**Status:** Layout accepted. Requests reload from the workflow snapshot and stay visually pending until Approve or Decline. The form is still fixed to the demo section.
 
 **Where it lives:** `Beadle/Dashboard` tabs `schedule`, `requests`, and `handover`. Posts: `SubmitRequest`, `RequestHandover`.
 
@@ -22,8 +22,8 @@
 ## Acceptance still open
 
 - [x] The three tabs, calendar fill, and handover card exist.
-- [ ] The form only offers subjects assigned to that beadle.
-- [ ] Pending details stay visibly separate from the active schedule after a restart.
+- [ ] The form only offers subjects assigned to that beadle. It is still fixed to BSIT31D.
+- [x] Pending requests stay marked pending and reload after a restart, separate from published Friday classes.
 
 ## Depends on
 

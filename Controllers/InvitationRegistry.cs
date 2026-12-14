@@ -27,4 +27,34 @@ internal static class InvitationRegistry
     }
 
     internal sealed record Invitation(string Email, string Role, string DisplayName, DateTimeOffset ExpiresAt);
+
+    public static List<StoredInvite> Export() =>
+        Invitations.Select(pair => new StoredInvite
+        {
+            Token = pair.Key,
+            Email = pair.Value.Email,
+            Role = pair.Value.Role,
+            DisplayName = pair.Value.DisplayName,
+            ExpiresAt = pair.Value.ExpiresAt
+        }).ToList();
+
+    public static void Import(IEnumerable<StoredInvite>? invites)
+    {
+        Invitations.Clear();
+        if (invites is null) return;
+        foreach (var invite in invites)
+        {
+            if (string.IsNullOrWhiteSpace(invite.Token) || invite.ExpiresAt <= DateTimeOffset.UtcNow) continue;
+            Invitations[invite.Token] = new Invitation(invite.Email, invite.Role, invite.DisplayName, invite.ExpiresAt);
+        }
+    }
+}
+
+public sealed class StoredInvite
+{
+    public string Token { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+    public DateTimeOffset ExpiresAt { get; set; }
 }

@@ -1,6 +1,6 @@
 # FE-003: Professor schedule management
 
-**Status:** Layout accepted. Schedules are in memory and default to Friday.
+**Status:** Layout accepted. The Friday board shows SQL Server classes plus pending requests. Hourly slots and touching times are the confirmed rules.
 
 **Where it lives:** `Instructor/Dashboard` tabs `status` and `schedules`. Posts: `AddSchedule`, `EditSchedule`, `RemoveSchedule`.
 
@@ -22,8 +22,8 @@
 ## Acceptance still open
 
 - [x] The Status and Schedules screens, confirm step, and form alert exist.
-- [ ] Create, edit, and remove persist for the signed-in professor only.
-- [ ] The increment and touching-boundary rules are the confirmed product rules.
+- [x] Create, edit, and remove of that professor's own Friday class persist in SQL Server.
+- [x] The increment is hourly, and a class that ends when the next one starts is not an overlap.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # BE-005: Beadle schedule change proposals
 
-**Status:** Not started as persistent proposals. Submit and handover run in memory.
+**Status:** Partial. Submit, withdraw, and handover reload from the workflow snapshot. A submit is blocked when it overlaps a stored class on that weekday.
 
 **Where it lives:** `BeadleController.SubmitRequest` and `RequestHandover`.
 
@@ -19,9 +19,9 @@
 
 ## Acceptance still open
 
-- [x] A beadle post can create a pending in-memory request without changing the active schedule.
-- [ ] Assignment is verified on every proposal.
-- [ ] Withdrawal and assignment-removed behavior are specified.
+- [x] A beadle post can create a pending request without publishing it to the public map.
+- [ ] Assignment is verified on every proposal against a stored subject list.
+- [x] A beadle can withdraw their own pending request. Removing that beadle removes their pending requests.
 
 ## Depends on
 

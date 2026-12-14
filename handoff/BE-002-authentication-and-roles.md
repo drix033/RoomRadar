@@ -1,6 +1,6 @@
 # BE-002: Authentication and role authorization
 
-**Status:** Not started as a real auth system. A demo session cookie is all that exists. FR-005 twelve-hour sessions stay Should and future.
+**Status:** Partial. Database accounts use a hashed password and a one-time code. Demo accounts remain. The later utility-account verifier is not named.
 
 **Where it lives:** `Controllers/AuthController.cs`. Instructor, beadle, and utility actions call `StaffSession.HasRole` and redirect to `Auth/Login` when the role does not match.
 
@@ -22,8 +22,9 @@
 ## Acceptance still open
 
 - [x] Wrong-role and signed-out staff posts return to the login card.
-- [ ] The FSD password-then-email-code policy is enforced.
-- [ ] Passwords are hashed, and the utility-account verifier is named.
+- [x] Database accounts require a password and then an emailed code.
+- [x] Passwords are hashed.
+- [ ] The utility-account verifier is named. The first utility account is active only so later approvals can be made.
 
 ## Depends on
 

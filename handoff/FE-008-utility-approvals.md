@@ -1,6 +1,6 @@
 # FE-008: Utility account and room-use approvals
 
-**Status:** Layout accepted for room-request cards and the faculty invite list. Account approval is not a screen. Room-use requests beyond this card stay Should and future.
+**Status:** Layout accepted. The Accounts tab approves or declines a waiting user. The named verifier for later utility accounts is still open. Room-use requests beyond this card stay future.
 
 **Where it lives:** `Utility/Dashboard` tabs `approvals` and `faculty`. Posts: `FinalizeRequest`, `InviteFaculty`.
 
@@ -20,8 +20,8 @@
 ## Acceptance still open
 
 - [x] Professor-approved room requests can be confirmed or declined on this card.
-- [ ] Professor account approval has a screen and a status.
-- [ ] The utility-account verifier is named before that flow is drawn.
+- [x] Professor account approval has an Accounts tab. Waiting, approved, and declined are stored on the user.
+- [ ] The utility-account verifier is named before that flow is treated as finished.
 
 ## Depends on
 

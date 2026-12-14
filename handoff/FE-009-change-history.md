@@ -1,6 +1,6 @@
 # FE-009: Schedule change history
 
-**Status:** Partial. The utility audit list is the only history surface. Professors do not have this view.
+**Status:** Partial. Professors have a History tab for their own rows. Utility Audit Logs read the same table. Each line includes the actor, time, and the before/after values when they were stored.
 
 **Where it lives:** `Utility/Dashboard?tab=audit`.
 
@@ -19,10 +19,10 @@
 
 ## Acceptance still open
 
-- [x] Utility has a session log with those filters.
-- [ ] Professors can read history for their own changes.
-- [ ] Students and beadles cannot read it once the real history exists.
-- [ ] The list shows actor, time, room or schedule, and before/after values.
+- [x] Utility has an audit list with those filters, backed by the history table.
+- [x] Professors can read history for their own changes.
+- [x] Students and beadles have no history page. Opening a staff page without that role returns to login.
+- [x] The list shows actor, time, the action, and before/after values when the change stored them.
 
 ## Depends on
 

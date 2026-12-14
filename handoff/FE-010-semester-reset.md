@@ -1,6 +1,6 @@
 # FE-010: Semester schedule clearing
 
-**Status:** Layout accepted as a menu action. This is Should and future. Recovery behavior is not decided.
+**Status:** Layout accepted. The menu action clears the public schedules. Recovery is not decided, so this stays a future item.
 
 **Where it lives:** The header menu reset action, posted to `Utility/ResetSemester`. There is no separate clearing page.
 
@@ -18,9 +18,9 @@
 
 ## Acceptance still open
 
-- [x] The control stays in the menu.
-- [ ] Scope, confirmation, and recovery are decided before this is treated as a finished Should feature.
-- [ ] The person sees what was cleared.
+- [x] The control stays in the menu and asks for confirmation.
+- [ ] Recovery is decided before this is treated as a finished Should feature.
+- [x] After the post, the utility screen says the semester schedules and requests were reset.
 
 ## Depends on
 

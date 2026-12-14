@@ -1,6 +1,6 @@
 # BE-006: Professor approval decisions
 
-**Status:** Not started as persistent decisions. Approve and decline update the in-memory lists.
+**Status:** Partial. Approve and decline are saved in the workflow snapshot and in the history table. The public map changes when utility confirms the request.
 
 **Where it lives:** `InstructorController.ApproveRequest` and `DeclineRequest`.
 
@@ -20,9 +20,9 @@
 
 ## Acceptance still open
 
-- [x] In-memory approve rechecks conflicts. In-memory decline does not replace the active schedule.
-- [ ] The decision is stored once and applied to the same tables the public map reads.
-- [ ] Rejection is recorded without a Stale state.
+- [x] Approve rechecks the stored schedule for that weekday. Decline does not replace a published class.
+- [x] Utility confirmation writes one schedule row in the table the public map reads.
+- [x] A decline is stored as rejected. There is no Stale state.
 
 ## Depends on
 
