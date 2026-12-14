@@ -9,13 +9,12 @@
 - Requests lists cards already marked professor-approved, with Decline and Confirm & Release. Both confirm first.
 - An empty queue says nothing is waiting. The tab shows the count.
 - Instructors lists invited faculty as "Invite pending" and has an email form to send an invite.
-- There is no screen for approving a professor account, and no Stale label.
+- The Accounts tab lists waiting users and can approve or decline them. There is no Stale label.
 
 ## Still not done
 
-- The FSD's utility approval of professor accounts.
-- Who verifies utility accounts. That stays an open project question.
-- Persistent invites.
+- Who verifies utility accounts created after the first one.
+- Room-use requests beyond this card stay future.
 
 ## Acceptance still open
 

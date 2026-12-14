@@ -14,8 +14,7 @@
 ## Still not done
 
 - Eligible beadles are not chosen from a confirmed year/section directory.
-- Removing an assignment does not define what happens to a request that is already pending. The design brief says a request stays pending until Approve or Decline, with no Stale label.
-- Invites do not persist.
+- A subject is not yet stored as belonging to one professor.
 
 ## Acceptance still open
 
@@ -29,4 +28,4 @@ BE-004 and BE-002.
 
 ## Handoff evidence
 
-Views `Instructor/Dashboard.cshtml` and `Auth/Invite.cshtml`. Data is `PlaceholderFloorData`.
+Views `Instructor/Dashboard.cshtml` and `Auth/Invite.cshtml`. Invites are included in the workflow snapshot.

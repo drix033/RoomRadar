@@ -7,17 +7,14 @@
 ## What the MVC app does now
 
 - A utility session is required.
-- The post clears the in-memory schedule list, the request list, and room locks in `PlaceholderFloorData`. Faculty invites stay.
-- The SQLite schedules that feed the public map are not cleared.
-- One audit sentence is added for the current session. It is not a history record of each removed schedule.
-- There is no undo and no guard against posting the clear twice.
+- The post deletes the SQL Server schedules the public map reads and sets rooms back to usable, then clears in-memory schedules, requests, and locks.
+- Faculty invites are not part of that clear.
+- The clear is recorded in history.
+- There is no undo and no separate rule for posting the clear twice. The action was not run on the live database.
 
 ## Still not done
 
-- Which schedules are in scope, including the SQLite rows.
-- Recovery or undo. This brief does not choose one.
-- A history record of the clear.
-- Partial-failure behavior.
+- Recovery or undo, and what a repeated post should do. This brief does not choose either.
 
 ## Acceptance still open
 
@@ -31,4 +28,4 @@ BE-002. History, if required, is BE-009. The recovery rule is still open.
 
 ## Handoff evidence
 
-`PlaceholderFloorData` reset method. Public SQLite data is untouched.
+`CampusDatabase.ResetAsync`, then `PlaceholderFloorData.ResetSemester`.

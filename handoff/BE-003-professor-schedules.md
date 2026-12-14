@@ -6,18 +6,16 @@
 
 ## What the MVC app does now
 
-- A professor session is required. The demo cookie is the session.
-- Adds and edits check the 7:30 AM–9:00 PM window.
-- The same room cannot take a range that starts before another range ends and ends after that range starts. A range that only touches the next range at one minute is allowed by this check. That touching behavior is not a confirmed product rule.
+- A professor session is required.
+- Adds and edits check the 7:30 AM–9:00 PM window and the hourly slots.
+- The same room cannot take a range that starts before another range ends and ends after that range starts. A range that only touches the next range at one minute is allowed. That touching rule is confirmed.
 - A Broken or Unusable room cannot be booked.
-- The professor edit path is limited to that instructor's own class in the in-memory list.
-- New bookings are stored as Friday entries in `PlaceholderFloorData`.
+- The professor can change a published Friday class only when the instructor name matches.
+- A confirmed add, edit, or remove is written to the SQL Server schedule table.
 
 ## Still not done
 
-- SQLite persistence, ownership that survives a restart, and a shared write path with the public read model.
-- Confirmed increment size and touching-boundary rule.
-- A professor history record for the change. That belongs to BE-009.
+- Bookings from this form are Friday only.
 
 ## Acceptance still open
 
@@ -31,4 +29,4 @@ BE-002 for a real session. Does not depend on BE-004.
 
 ## Handoff evidence
 
-`CheckConflictUnlocked` and `ValidateTimeRange` in `PlaceholderFloorData`. No separate HTTP API.
+`CampusDatabase.FindFridayClashAsync` and `ScheduleOverlap`. No separate HTTP API.

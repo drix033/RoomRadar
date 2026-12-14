@@ -46,7 +46,7 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-11-23 | Use the supplied RoomRadar FSD proposal v0.1 as the working functional scope reference and document team responsibilities. | Working baseline | Proposal supplied by the project owner; technical design and implementation are not yet present in this checkout. |
 | 2026-11-23 | Preserve the original FSD unchanged in `docs/reference/` for shared team access. | Approved by project owner | Owner approved the PDF copy; its SHA-256 was checked against the supplied file. |
 | 2026-11-23 | Utility staff and administrators supply and maintain room/class data. | Approved by project owner | The actual inventory and record fields still need to be provided. |
-| 2026-11-23 | Use `Asia/Manila`; schedules must fit within 7:30 AM–9:00 PM. | Approved by project owner | Increment and endpoint handling remain to be specified. |
+| 2026-11-23 | Use `Asia/Manila`; schedules must fit within 7:30 AM–9:00 PM. | Approved by project owner | Increment and endpoint handling were decided on 2026-12-14. |
 | 2026-11-23 | Make FSD room/schedule details public; Broken/Unusable overrides schedule status and triggers a red alert/reschedule path for the affected scheduler if unresolved. | Approved by project owner | The 2026-12-13 design decision below is the alert channel. Repair transitions remain open. |
 | 2026-11-23 | Prioritize all FSD Must requirements first; retain Should and Could requirements for future updates. | Approved by project owner | See the requirements traceability matrix and task tracker. |
 | 2026-12-10 | Use the six-room S501–S506 floor map as the public app landing page; reserve sign-in for staff and beadles. | Approved by project owner | Confirmed in the current implementation request; the prototype reference still contains older eight-room and student-login flows. |
@@ -60,11 +60,19 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-12-13 | The maintenance alert is the Broken or Unusable tile and inspector note. | Chosen by project owner | No email, banner, or other channel. Repair versus still-unusable transitions stay open. |
 | 2026-12-13 | A request stays pending until Approve or Decline. There is no Stale label. | Chosen by project owner | Recorded in the design brief and in FE-005, FE-006, BE-005, and BE-006. |
 | 2026-12-14 | Store rooms and section schedules in SQL Server Express (`localhost\SQLEXPRESS`, database `RoomRadar`). | Chosen by project owner | Replaces SQLite for the public map. Staff requests and beadle assignments reload from a workflow snapshot. Newly added and utility-confirmed schedules are written to the same schedule table; the imported section list is not replaced by the demo timetable. |
+| 2026-12-14 | Schedule times step by the hour: 7:30 AM, then each clock hour through 9:00 PM. A class that ends at the same minute the next one starts is not an overlap. | Chosen by project owner | Touching endpoints are allowed. A range that crosses the other range is rejected. |
+| 2026-12-14 | Signup uses a personal email. The message is stored in the database outbox. | Chosen by project owner | Not PUP webmail and not SMTP. |
+| 2026-12-14 | A new professor stays inactive until a utility account approves them. The first utility account is active. Later utility accounts wait. | Chosen by project owner | The person who verifies later utility accounts is still unnamed. |
+| 2026-12-14 | A professor can read history for their own changes. | Chosen by project owner | Utility keeps the combined audit list. Students and beadles have no history page. |
+| 2026-12-14 | A beadle can withdraw their own pending request. Removing a beadle removes that beadle's pending requests. | Chosen by project owner | There is no Stale label. |
+| 2026-12-14 | Marking a room repaired makes it usable. Repaired is not a separate status. | Chosen by project owner | Broken and Unusable remain the on-screen alert. |
+| 2026-12-14 | Semester reset deletes the schedule rows the public map reads, then clears in-memory schedules, requests, and locks. | Chosen by project owner | Recovery and a repeated post are not decided. The action was not run on the live database. |
 
 ## Open questions
 
-- What are the exact room inventory and class-record fields, and how are updates supplied?
-- What schedule increments apply, and does a class that ends at the same minute the next one starts count as an overlap? The in-memory check currently allows that touching pair.
-- What status transitions define repaired versus still unusable? The alert itself is the on-screen Broken or Unusable state.
-- Who verifies utility-personnel accounts under the FSD's project-team/system-administrator requirement?
-- Which email delivery provider and deployment target will the team approve? The app stack is ASP.NET Core MVC, Razor, and SQLite. Staff flows do not have a separate JSON API.
+- What are the exact room inventory and class-record fields, the sort order, and what a failed database read shows?
+- Who verifies utility accounts created after the first one?
+- Which stored subject belongs to which professor, and which of those subjects a beadle may propose?
+- What should semester reset do about recovery and a repeated post?
+- What session lifetime applies beyond the current staff cookie? Twelve-hour sessions stay future.
+- Which deployment target will the team approve? The app is ASP.NET Core MVC and Razor on SQL Server Express. Staff flows do not have a separate JSON API. Email stays in the database outbox until a provider is chosen.

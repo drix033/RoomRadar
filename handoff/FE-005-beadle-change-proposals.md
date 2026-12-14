@@ -15,9 +15,8 @@
 
 ## Still not done
 
-- The beadle cannot withdraw a request from this screen.
-- Requests are not limited to a persistent subject assignment.
-- Nothing is stored past the current process.
+- The request form is still fixed to BSIT31D and Web Development.
+- Requests are not limited to a stored subject assignment.
 
 ## Acceptance still open
 
@@ -31,4 +30,4 @@ BE-005 and BE-004.
 
 ## Handoff evidence
 
-`Views/Beadle/Dashboard.cshtml`. Posts go to `PlaceholderFloorData`.
+`Views/Beadle/Dashboard.cshtml` includes Withdraw. Pending requests reload from the workflow snapshot.

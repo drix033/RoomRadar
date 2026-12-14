@@ -15,8 +15,7 @@
 
 ## Still not done
 
-- The resulting schedule is not written to SQLite.
-- The screen does not show a side-by-side "current schedule versus proposal" history after the decision. The card leaves the inbox.
+- Which professor may decide stays open until a subject is stored against one professor. The card itself forwards or declines as decided.
 
 ## Acceptance still open
 
@@ -30,4 +29,4 @@ BE-006.
 
 ## Handoff evidence
 
-`Views/Instructor/Dashboard.cshtml` inbox branch. Design brief: no Stale label.
+`Views/Instructor/Dashboard.cshtml` inbox branch. Design brief: no Stale label. Publishing happens in `UtilityController.FinalizeRequest`.

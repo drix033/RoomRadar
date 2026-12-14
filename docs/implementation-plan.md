@@ -2,7 +2,9 @@
 
 **Status:** Layout review on 2026-12-13 accepted the current Razor screens as the visual baseline. The handoff briefs were rewritten the same day to the MVC app. The next work is the behavior those briefs still mark open, not another layout pass. Priorities follow the FSD and owner-approved Must-first direction. `Must` tasks define the first release; `Should` and `Could` tasks are retained for future updates. The maintenance alert is the Broken or Unusable tile and inspector note. No other channel was added.
 
-**Design review (2026-12-13):** The public floor map, sign-in card, and instructor, beadle, and utility workspaces match the supplied layout set. Light and Dark stay in the menu. Night stays omitted. The invitation page is the current two-step form. Staff writes, approvals, invitations, and audit entries still live in `PlaceholderFloorData`. Those screens are not finished features until the matching BE tasks persist them.
+**Design review (2026-12-13):** The public floor map, sign-in card, and instructor, beadle, and utility workspaces match the supplied layout set. Light and Dark stay in the menu. Night stays omitted. The invitation page is the current two-step form.
+
+**Status note (2026-12-14):** Confirmed Friday classes, maintenance locks, accounts, and history use SQL Server. Pending requests, beadles, and invites reload from the workflow snapshot. The tracker rows below are Partial only where an acceptance box is still open. Those open boxes need a product decision and are not treated as done.
 
 **Integration note (2026-12-14):** The public floor map reads SQL Server through `RoomAvailabilityService`. Staff requests, beadle assignments, and maintenance flags reload from a workflow snapshot. The instructor, utility, and beadle Friday boards show the SQL Server classes plus pending requests. A newly added schedule, a utility-confirmed request, and later edits or removals of those rows update the SQL schedule the map reads. Unpublished sample classes stay off that board.
 

@@ -6,7 +6,7 @@
 
 ## What the MVC app does now
 
-- Step 1 asks for a PUP webmail address and a password. Errors use the alert above the form.
+- Step 1 asks for a personal email address and a password. Errors use the alert above the form.
 - Three demo buttons submit the instructor, utility, and beadle roles.
 - Step 2 asks for a 6-digit code, shows a countdown, and names the pending person.
 - A signed-out visit to a staff workspace, or a visit by the wrong role, returns to this card. The public map stays open.
@@ -14,10 +14,8 @@
 
 ## Still not done
 
-- The code is not sent to a PUP mailbox.
-- Professor accounts are not held until utility approval.
-- The FSD code lifetime, three-attempt invalidation, and resend limits are not the rules on this card.
-- Twelve-hour expiry is not built.
+- The code is stored in the database outbox and shown on the development verify screen. It is not sent through SMTP.
+- Twelve-hour expiry is not built. The session is the staff cookie.
 
 ## Acceptance still open
 
@@ -31,4 +29,4 @@ BE-002. The visual states are in the design brief.
 
 ## Handoff evidence
 
-`AuthController` holds the demo directory and the fixed verification code. Do not treat this screen as a verified sign-in.
+`AuthController` signs in database accounts with a hashed password and a 10-minute code. Demo accounts still use the development path.

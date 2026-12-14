@@ -7,16 +7,14 @@
 ## What the MVC app does now
 
 - A professor session is required.
-- Approve rechecks the chosen option with the in-memory overlap and maintenance rules before applying it.
-- Decline removes the request and leaves the active in-memory schedule as it was.
-- A request can be approved or declined once because it leaves the pending list. There is no second stale path.
-- The decision is not written to the SQLite schedule table or to a history table.
+- Approve rechecks the chosen option against the SQL schedule for that weekday before forwarding it to utility.
+- Decline removes the request and, when a pending slot was linked, removes that slot. It does not replace a published class.
+- A request leaves the pending list after Approve, Decline, or Withdraw. There is no Stale path.
+- The decision is written to the history table. The public schedule row is written when utility confirms.
 
 ## Still not done
 
-- A rule that only the professor for that subject can decide, once accounts are real.
-- A recorded rejection, which BE-009 still has to store.
-- Restart-safe state.
+- A rule that only the professor for a stored subject can decide. That subject record is still open.
 
 ## Acceptance still open
 
@@ -30,4 +28,4 @@ BE-002, BE-003, and BE-005.
 
 ## Handoff evidence
 
-`PlaceholderFloorData` approval path. No audit table.
+`InstructorController.ApproveRequest` and `DeclineRequest`, with history through `CampusDatabase.RecordAsync`.

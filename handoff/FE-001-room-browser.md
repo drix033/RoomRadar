@@ -16,9 +16,8 @@
 
 ## Still not done
 
-- The room inventory fields and how updates are supplied are still open in the project brief.
-- Schedule increment size is still open. This screen does not book rooms.
-- Empty and error coverage is the "no class this day" note. There is no separate failure page when the database read fails.
+- The room inventory fields, sort order, and the page shown when the database read fails are still open in the project brief.
+- Empty coverage is the "no class this day" note.
 
 ## Acceptance still open
 
@@ -29,7 +28,7 @@
 
 ## Depends on
 
-BE-001. Staff writes are out of scope here and stay on `PlaceholderFloorData`.
+BE-001. This screen does not book rooms.
 
 ## Handoff evidence
 

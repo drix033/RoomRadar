@@ -15,8 +15,7 @@
 
 ## Still not done
 
-- Locks are not stored on the SQLite room row, so the public map does not show a lock set from this panel.
-- Which schedule fields utility personnel may edit is not settled. This tab is a view and filter, not a full editor.
+- The Friday editor can change a published class. A preview of every field utility may edit beyond room and time is not a separate spec.
 
 ## Acceptance still open
 
@@ -31,4 +30,4 @@ BE-007 and BE-002.
 
 ## Handoff evidence
 
-`Views/Utility/Dashboard.cshtml`. The public map still uses `RoomAvailabilityService`, not this panel's store.
+`Views/Utility/Dashboard.cshtml`. `SetRoomStatus` writes the SQL Server room that `RoomAvailabilityService` reads. Mark repaired sets the room back to usable.

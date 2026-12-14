@@ -7,16 +7,14 @@
 ## What the MVC app does now
 
 - A utility session is required.
-- Finalize approves or declines a request that the in-memory flow already treats as professor-approved.
-- Invite faculty stores the email on the in-memory invite list.
-- No professor account is activated or blocked by these posts.
-- No utility account is verified by a system administrator.
+- Finalize confirms or declines a professor-approved request. Confirmation publishes the class when it does not clash.
+- Invite faculty is stored in the workflow snapshot.
+- A professor account stays inactive until a utility decision on the Accounts tab.
+- The first utility account is active. Later utility accounts stay inactive until a named verifier exists. This brief does not name that person.
 
 ## Still not done
 
-- Professor account states and the decision that activates them.
-- The actor who verifies utility accounts. This brief does not choose that person.
-- A persistent room-use sequence beyond the current in-memory request.
+- The actor who verifies later utility accounts. This brief does not choose that person.
 
 ## Acceptance still open
 
@@ -30,4 +28,4 @@ BE-002 and the open verifier question. The room-request card does not block or r
 
 ## Handoff evidence
 
-`PlaceholderFloorData` final-approval list and faculty invites. No account table.
+`AccountService` and `UtilityController.DecideAccount`. Users are rows in SQL Server.

@@ -6,16 +6,14 @@
 
 ## What the MVC app does now
 
-- One list for the current session, with chips All, Requests, Room status, Schedule, and Accounts.
+- Utility audit is one list, with chips All, Requests, Room status, Schedule, and Accounts.
 - An empty filter says nothing was recorded.
-- The list is read-only text. It is not the professor history screen from the FSD.
-- Students and beadles do not get this tab. A professor who opens the utility workspace is sent to the login card.
+- Professors have a History tab limited to their own rows.
+- Students and beadles do not get this tab. The wrong role is sent to the login card.
 
 ## Still not done
 
-- Actor, old value, and new value as separate fields.
-- A professor history page.
-- Entries that survive a restart.
+- The list shows the latest 50 lines. A longer retention rule is not set.
 
 ## Acceptance still open
 
@@ -30,4 +28,4 @@ BE-009. The design brief does not add another history layout yet.
 
 ## Handoff evidence
 
-Audit branch of `Views/Utility/Dashboard.cshtml`.
+Utility audit in `Views/Utility/Dashboard.cshtml` and the instructor History tab. Both read `ChangeLogs`.

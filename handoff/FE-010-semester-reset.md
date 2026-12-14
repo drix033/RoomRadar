@@ -13,8 +13,7 @@
 
 ## Still not done
 
-- A preview of what will be cleared.
-- Undo. This brief does not add undo.
+- Recovery and what a second post should do. This brief does not add undo.
 
 ## Acceptance still open
 

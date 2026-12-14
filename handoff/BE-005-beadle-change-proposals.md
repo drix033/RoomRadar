@@ -7,15 +7,14 @@
 ## What the MVC app does now
 
 - A beadle session is required.
-- Submit checks both options with the same in-memory overlap and maintenance checks used by instructor booking.
-- The request is stored apart from the active schedule until a professor approves it.
-- There is no Stale state. The request remains pending until Approve or Decline.
-- Duplicate and withdrawal rules are not defined.
+- Submit checks both options against the SQL schedule for that weekday. A shared endpoint is not an overlap.
+- The request is stored apart from the published schedule until a professor approves it and utility confirms it.
+- There is no Stale state. The request remains pending until Approve, Decline, or Withdraw.
+- The beadle can withdraw their own request. Removing that beadle removes their pending requests.
 
 ## Still not done
 
-- A check that this beadle is assigned to that subject.
-- Persistence, and a defined result when the assignment is removed while the request is pending.
+- A check that this beadle is assigned to that subject against a stored subject list.
 
 ## Acceptance still open
 
@@ -29,4 +28,4 @@ BE-002, BE-003, and BE-004.
 
 ## Handoff evidence
 
-`PlaceholderFloorData` request list. No proposal table.
+`BeadleController.SubmitRequest` calls `FindClashAsync`. Requests stay in the workflow snapshot.
