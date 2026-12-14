@@ -6,11 +6,11 @@ public class LoginViewModel
 {
     public int Step { get; set; } = 1;
 
-    [Required(ErrorMessage = "Enter your PUP webmail address.")]
+    [Required(ErrorMessage = "Enter your personal email address.")]
     [EmailAddress(ErrorMessage = "Enter a valid email address.")]
     public string Email { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Enter your PUP webmail password.")]
+    [Required(ErrorMessage = "Enter your password.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 

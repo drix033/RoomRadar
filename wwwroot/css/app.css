@@ -457,13 +457,14 @@ button,
   min-height: 0;
 }
 .blueprint-board.floor-desktop {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+  align-content: start;
 }
 
 .blueprint-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 132px;
-  grid-template-rows: auto minmax(2rem, 0.45fr) minmax(0, 1.15fr) minmax(2rem, 0.45fr) auto;
+  grid-template-rows: 168px 1.7rem 272px 1.7rem 220px;
   gap: 0.65rem;
   padding: 0.85rem;
   border-radius: 1.5rem;
@@ -518,9 +519,17 @@ button,
 }
 .bp-top > a,
 .bp-bottom > a {
-  min-height: 132px;
-  max-height: 168px;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
+}
+
+.bp-top > a .tabular-nums,
+.bp-bottom > a .tabular-nums,
+.bp-side-room > a .tabular-nums,
+.mobile-room .tabular-nums {
+  font-size: 1.75rem;
+  line-height: 1.05;
 }
 .bp-side-room > a {
   flex: 1;
@@ -537,6 +546,10 @@ button,
 }
 
 .blueprint-hallway {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   background: var(--bp-hallway);
   border-top: 1px solid var(--bp-wall);
   border-bottom: 1px solid var(--bp-wall);
@@ -552,9 +565,13 @@ button,
 }
 
 .bp-inspector {
+  height: 100%;
   border: 2px solid rgba(223, 1, 57, 0.6);
   min-width: 0;
   overflow: hidden;
+  justify-content: flex-start;
+  align-items: stretch;
+  line-height: 1.45;
 }
 
 .bp-inspector-grid {
@@ -562,12 +579,44 @@ button,
   grid-template-columns: 1.15fr 1fr;
   gap: 0.65rem;
   min-height: 0;
-  flex: 1;
+  flex: 0 1 auto;
   align-items: start;
 }
 
 .bp-class-detail {
   align-self: start;
+  align-content: start;
+  justify-items: start;
+  column-gap: 1.35rem;
+  row-gap: 0.9rem;
+  text-align: left;
+}
+
+.floor-canvas .bp-inspector-grid > .art-subtle,
+.floor-canvas .bp-inspector-grid > .status-broken,
+.floor-canvas .bp-inspector-grid > .status-unusable,
+.app-main .bp-class-detail,
+.mobile-detail .bp-class-detail {
+  padding: 1.35rem 1.5rem;
+}
+
+.floor-canvas .bp-inspector-grid > .art-subtle:not(.bp-slot-list) {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.floor-canvas .bp-inspector-grid > .art-subtle:not(.bp-class-detail):not(.bp-slot-list) > :first-child {
+  margin-bottom: 0.65rem;
+}
+
+.bp-class-detail > div > :first-child,
+.bp-slot-list > div:first-child span {
+  letter-spacing: 0.04em;
+}
+
+.bp-slot-list {
+  align-self: start;
+  justify-content: flex-start;
 }
 
 .room-chip.is-current {
@@ -597,7 +646,7 @@ button,
 
 .mobile-corridor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
   gap: 0.5rem;
   align-items: stretch;
 }

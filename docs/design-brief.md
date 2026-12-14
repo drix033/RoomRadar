@@ -15,7 +15,7 @@ Keep the design references, approved visual direction, screen flows, and interac
 
 ## Visual system in the app
 
-- **Type:** Source Sans 3 at weights 400, 600, and 700, served from `wwwroot/fonts`. Fallback is Segoe UI. No font CDN.
+- **Type:** Poppins at weights 400, 500, 600, and 700, served from `wwwroot/fonts`. Fallback is Segoe UI. No font CDN.
 - **Brand mark:** Crimson circle, gold star, gold ring. Header title is white. The eyebrow above the title is gold and changes per screen.
 - **Light theme:** Warm paper background `#F6F4F0`, white cards, PUP crimson `#7B0D1E`, gold `#F5B82E`.
 - **Dark theme:** Charcoal background `#1e1e27`, card `#28242a`, crimson `#df0139`, same gold. Saved in `localStorage` as `rr-theme`. Only `light` and `dark` are valid. A saved `midnight` value maps to dark. The theme is applied before stylesheets so navigation does not flash white.
@@ -42,7 +42,7 @@ Keep the design references, approved visual direction, screen flows, and interac
 | Screen/flow | Primary user | Related feature | What the screen does now | Status |
 |---|---|---|---|---|
 | Public floor map | Student | FE-001 | Landing page. Filters All, Available, In use, and Maintenance, each with a count. Weekday chips. Room click selects that room and fills the inspector: status, faculty, section, subject, time, and the day's class list. Non-matching filters dim tiles. Live Manila clock. | Layout accepted. Reads SQLite. |
-| Sign-in and code verification | Professor / beadle / utility personnel | FE-002 | Centered card. Step 1 asks for PUP webmail and password, then three demo role buttons. Errors sit above the form. Step 2 asks for a 6-digit code with a countdown and names the pending person. | Layout accepted. Demo session only. |
+| Sign-in and code verification | Professor / beadle / utility personnel | FE-002 | Centered card. Step 1 asks for a personal email and password, then three demo role buttons. Errors sit above the form. Step 2 asks for a 6-digit code with a countdown and names the pending person. | Layout accepted. A session lasts 6 hours. |
 | Instructor Status | Professor | FE-003 | Same floor map as the public page, with a "Your class" badge on the signed-in instructor's rooms. Weekday clicks change the highlighted day and the room text. | Layout accepted. Map data is still the in-memory floor for this role. |
 | Instructor Schedules | Professor | FE-003 | Timetable of floor classes, 7:30 AM–9:00 PM. Selecting a block opens the inspector. Own classes can be edited: room, permanent or one-time, start, end. A second card books a room with section and subject. Empty selection says to pick a class. | Layout accepted. Bookings are in memory and default to Friday. |
 | Instructor Inbox | Professor | FE-006 | Cards for room requests and beadle handovers. Primary and backup options are labeled. Approve and Decline each confirm. Empty state when nothing is waiting. The tab shows the pending count. | Layout accepted. Decisions are in memory. |

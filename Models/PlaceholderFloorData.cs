@@ -955,12 +955,15 @@ public static class PlaceholderFloorData
         }
     }
 
+    private static bool IsPersonalEmail(string email) =>
+        email.Contains('@') && !email.StartsWith('@') && !email.EndsWith('@');
+
     public static (bool Ok, string Message) TryInviteBeadle(InviteBeadleForm form, string instructorName, IReadOnlyCollection<(string Section, string Subject)>? storedSubjects = null)
     {
         var email = (form.Email ?? string.Empty).Trim().ToLowerInvariant();
-        if (string.IsNullOrWhiteSpace(email) || !email.EndsWith("@iskolarngbayan.pup.edu.ph", StringComparison.OrdinalIgnoreCase))
+        if (!IsPersonalEmail(email))
         {
-            return (false, "Enter a valid PUP student webmail (@iskolarngbayan.pup.edu.ph).");
+            return (false, "Enter a personal email address.");
         }
 
         if (!TryReadSubjectKey(form.AssignmentKey, out var section, out var subject) ||
@@ -1182,9 +1185,9 @@ public static class PlaceholderFloorData
     public static (bool Ok, string Message) TrySubmitBeadleHandover(string recipientEmail, string beadleName, string? assignmentKey = null)
     {
         var email = (recipientEmail ?? string.Empty).Trim().ToLowerInvariant();
-        if (string.IsNullOrWhiteSpace(email) || !email.EndsWith("@iskolarngbayan.pup.edu.ph", StringComparison.OrdinalIgnoreCase))
+        if (!IsPersonalEmail(email))
         {
-            return (false, "Enter a valid @iskolarngbayan.pup.edu.ph student webmail.");
+            return (false, "Enter a personal email address.");
         }
 
         lock (SyncRoot)
@@ -1193,7 +1196,7 @@ public static class PlaceholderFloorData
             if (assignment is null)
                 return (false, "You can hand over only a subject assigned to you.");
             if (string.Equals(assignment.Email, email, StringComparison.OrdinalIgnoreCase))
-                return (false, "Enter a classmate's webmail. This address already holds the role.");
+                return (false, "Enter a classmate's email. This address already holds the role.");
 
             Requests.Insert(0, new RoomRequestRecord
             {

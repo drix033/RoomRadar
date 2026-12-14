@@ -202,7 +202,7 @@
                     {
                         <a asp-controller="Auth" asp-action="Login" role="menuitem" aria-current="@(Here("Auth", "Login") == "is-current" ? "page" : null)" class="menu-item w-full px-3 py-2 rounded-xl text-xs font-bold btn-crimson no-underline @Here("Auth", "Login")">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-                            Login with PUP Webmail
+                            Sign in
                         </a>
                     }
 
@@ -263,17 +263,17 @@
         {
             <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Schedule &amp; request.</strong> Read the floor timetable, pick a date, and send Option 1. Option 2 is a backup.</div>
             <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">My Requests.</strong> Follow each booking from instructor review to facilities confirmation.</div>
-            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Handover.</strong> Transfer the section beadle role to a classmate’s PUP webmail. Your instructor approves it.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Handover.</strong> Transfer the section beadle role to a classmate’s email. Your instructor approves it.</div>
         }
         else if (string.Equals(accountRole, "professor", StringComparison.OrdinalIgnoreCase))
         {
-            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Status blueprint.</strong> Click a room to inspect who is in it and today’s slots.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Status blueprint.</strong> Click a room to inspect who is in it and that day's slots.</div>
             <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Schedules.</strong> Select a class, or book a slot between 7:30 AM and 9:00 PM. Conflicts are rejected.</div>
-            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Inbox &amp; beadles.</strong> Approve a primary or backup room, and invite section beadles by PUP webmail.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Inbox &amp; beadles.</strong> Approve a primary or backup room, and invite section beadles by email.</div>
         }
         else
         {
-            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Live radar.</strong> Students can inspect the 5th floor without signing in. Staff and beadles use PUP webmail.</div>
+            <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Live radar.</strong> Students can inspect the 5th floor without signing in. Staff and beadles sign in with their account.</div>
             <div class="art-subtle rounded-xl p-3 text-xs art-text-sec"><strong class="art-text">Appearance.</strong> Light and Dark stay in this menu and follow you between pages.</div>
         }
         <div class="flex justify-end">

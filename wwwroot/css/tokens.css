@@ -4,34 +4,42 @@
   box-sizing: border-box;
 }
 
-/* Source Sans 3 (SIL Open Font License). Files live in wwwroot/fonts so the page does not call a font CDN. */
+/* Poppins (SIL Open Font License). Files live in wwwroot/fonts so the page does not call a font CDN. */
 @font-face {
-  font-family: "Source Sans 3";
+  font-family: "Poppins";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../fonts/source-sans-3-latin-400.woff2") format("woff2");
+  src: url("../fonts/poppins-latin-400.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Source Sans 3";
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/poppins-latin-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("../fonts/source-sans-3-latin-600.woff2") format("woff2");
+  src: url("../fonts/poppins-latin-600.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Source Sans 3";
+  font-family: "Poppins";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("../fonts/source-sans-3-latin-700.woff2") format("woff2");
+  src: url("../fonts/poppins-latin-700.woff2") format("woff2");
 }
 
 :root {
-  --font-display: "Source Sans 3", "Segoe UI", sans-serif;
-  --font-interface: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-display: "Poppins", "Segoe UI", sans-serif;
+  --font-interface: "Poppins", "Segoe UI", sans-serif;
 }
 
 :root,

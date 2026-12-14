@@ -37,7 +37,7 @@
         class="text-left rounded-2xl p-3 flex flex-col justify-between h-full no-underline @StatusBadgeClass(item.Status) @(item.IsSelected ? "ring-2 shadow-md" : "") @(item.IsDimmed ? "opacity-25" : "")">
         <div>
             <div class="flex items-center justify-between gap-1">
-                <span class="text-sm font-bold tabular-nums">@item.DisplayCode</span>
+                <span class="text-base font-bold tabular-nums">@item.DisplayCode</span>
                 <span class="shrink-0" aria-hidden="true">
                     @if (item.Status == "available")
                     {
@@ -59,7 +59,7 @@
             </div>
             @if (!string.IsNullOrWhiteSpace(item.Tag))
             {
-                <div class="text-[9px] font-bold uppercase tracking-wider mt-1 truncate">@item.Tag</div>
+                <div class="text-xs font-bold uppercase tracking-wider mt-1 truncate">@item.Tag</div>
             }
             @if (item.IsYourClass)
             {
@@ -67,8 +67,8 @@
             }
         </div>
         <div class="mt-2">
-            <div class="text-[9px] font-bold uppercase tracking-wider">@item.StatusLabel</div>
-            <div class="text-[11px] font-semibold truncate mt-0.5">@item.ShortSubtitle</div>
+            <div class="text-xs font-bold uppercase tracking-wider">@item.StatusLabel</div>
+            <div class="text-sm font-semibold truncate mt-0.5">@item.ShortSubtitle</div>
         </div>
     </a>;
 
@@ -217,28 +217,32 @@
             }
             else if (featured is not null)
             {
-                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs grid grid-cols-2 gap-3">
+                <div class="bp-class-detail art-subtle rounded-2xl px-4 py-3 mt-3 text-base grid grid-cols-2">
                     <div>
-                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
+                        <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Professor</div>
                         <strong class="block art-text truncate">@featured.Faculty</strong>
-                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted mt-2">Subject</div>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Section</div>
+                        <strong class="block art-text truncate">@featured.Section</strong>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Subject</div>
                         <strong class="block art-text truncate">@featured.Subject</strong>
                         @if (!string.IsNullOrWhiteSpace(featured.CourseCode))
                         {
-                            <span class="block text-[10px] art-text-muted">@featured.CourseCode</span>
+                            <span class="block text-sm art-text-muted mt-0.5">@featured.CourseCode</span>
                         }
                     </div>
                     <div>
-                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
-                        <strong class="block art-text truncate">@featured.Section</strong>
-                        <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted mt-2">Time</div>
+                        <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Time</div>
                         <strong class="block art-text tabular-nums truncate">@featured.TimeRange</strong>
                     </div>
                 </div>
             }
             else
             {
-                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs art-text-sec">No section class in this room on @Model.SelectedDayFullName.</div>
+                <div class="art-subtle rounded-2xl p-3 mt-3 text-xs art-text-sec">@selected.DetailNote</div>
             }
 
             <details class="mobile-schedule mt-3">
@@ -289,8 +293,8 @@
             </div>
         </div>
 
-        <div class="bp-hall-upper blueprint-hallway rounded-lg py-1 text-center">
-            <span class="text-[9px] font-bold uppercase tracking-widest art-text-muted">5th Floor Hallway</span>
+        <div class="bp-hall-upper blueprint-hallway rounded-lg text-center">
+            <span class="text-xs font-bold uppercase tracking-widest art-text-muted">5th Floor Hallway</span>
         </div>
 
         <div class="bp-middle">
@@ -303,15 +307,15 @@
                 </div>
             </div>
 
-            <div class="bp-inspector art-card rounded-2xl p-3 flex flex-col gap-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2 min-w-0">
-                        <span class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Open Area · Live</span>
-                        <span class="text-base font-bold art-text tabular-nums">@selected.DisplayCode</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold @StatusBadgeClass(selected.Status)">@selected.StatusLabel</span>
+            <div class="bp-inspector art-card rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                        <span class="text-sm font-bold uppercase tracking-wider art-text-muted">Open Area · Live</span>
+                        <span class="text-xl font-bold art-text tabular-nums">@selected.DisplayCode</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-sm font-bold @StatusBadgeClass(selected.Status)">@selected.StatusLabel</span>
                         @if (!string.IsNullOrWhiteSpace(selected.Spec))
                         {
-                            <span class="text-[11px] art-text-muted truncate">· @selected.Spec</span>
+                            <span class="text-sm art-text-muted truncate">· @selected.Spec</span>
                         }
                     </div>
                     <div class="flex flex-wrap items-center gap-1">
@@ -324,7 +328,7 @@
                                asp-route-room="@chip.DisplayCode"
                                asp-route-filter="@Model.ActiveFilter"
                                asp-route-day="@Model.SelectedDay"
-                               class="room-chip px-2 py-0.5 rounded-full text-[9px] font-bold tabular-nums no-underline @(current ? "is-current" : "art-text-muted")">
+                               class="room-chip px-2 py-0.5 rounded-full text-xs font-bold tabular-nums no-underline @(current ? "is-current" : "art-text-muted")">
                                 @chip.DisplayCode.TrimStart('S')
                             </a>
                         }
@@ -335,31 +339,31 @@
                     @if (selected.Status is "broken" or "unusable")
                     {
                         <div class="@StatusBadgeClass(selected.Status) rounded-xl p-2.5 flex flex-col justify-center">
-                            <div class="text-[9px] font-bold uppercase tracking-wider">Facilities lock active</div>
-                            <div class="text-xs font-bold mt-1">@selected.DetailNote</div>
+                            <div class="text-sm font-bold uppercase tracking-wider">Facilities lock active</div>
+                            <div class="text-base font-bold mt-1">@selected.DetailNote</div>
                         </div>
                     }
                     else if (featured is not null)
                     {
-                        <div class="bp-class-detail art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                        <div class="bp-class-detail art-subtle rounded-xl px-4 py-3 grid grid-cols-2 gap-x-4 gap-y-3 text-base">
                             <div>
-                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
+                                <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Professor</div>
                                 <div class="font-bold art-text truncate">@featured.Faculty</div>
                             </div>
                             <div>
-                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
+                                <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Section</div>
                                 <div class="font-bold art-text truncate">@featured.Section</div>
                             </div>
                             <div>
-                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Subject</div>
+                                <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Subject</div>
                                 <div class="font-bold art-text truncate">@featured.Subject</div>
                                 @if (!string.IsNullOrWhiteSpace(featured.CourseCode))
                                 {
-                                    <div class="text-[10px] art-text-muted">@featured.CourseCode</div>
+                                    <div class="text-sm art-text-muted mt-0.5">@featured.CourseCode</div>
                                 }
                             </div>
                             <div>
-                                <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time</div>
+                                <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Time</div>
                                 <div class="font-bold art-text tabular-nums truncate">@featured.TimeRange</div>
                             </div>
                         </div>
@@ -367,26 +371,26 @@
                     else
                     {
                         <div class="art-subtle rounded-xl p-2.5 flex flex-col justify-center text-xs">
-                            <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Open status</div>
-                            <div class="font-bold art-text mt-1">No section class in this room on @Model.SelectedDayFullName.</div>
+                            <div class="text-sm font-bold uppercase tracking-wider art-text-muted">Open status</div>
+                            <div class="text-base font-bold art-text mt-1">@selected.DetailNote</div>
                         </div>
                     }
 
-                    <div class="art-subtle rounded-xl p-2 flex flex-col min-w-0">
-                        <div class="flex items-center justify-between gap-2 pb-1 border-b art-border">
-                            <span class="text-[9px] font-bold uppercase tracking-wider art-text-muted">@selected.DisplayCode today's slots</span>
-                            <span class="text-[9px] font-bold tabular-nums art-text-sec">@selected.Schedule.Count total</span>
+                    <div class="bp-slot-list art-subtle rounded-xl px-3 py-2.5 flex flex-col min-w-0">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b art-border">
+                            <span class="text-sm font-bold uppercase tracking-wider art-text-muted">@selected.DisplayCode @Model.SelectedDayFullName slots</span>
+                            <span class="text-sm font-bold tabular-nums art-text-sec">@selected.Schedule.Count total</span>
                         </div>
-                        <div class="pt-1 space-y-1">
+                        <div class="pt-2 space-y-1.5">
                             @if (selected.Schedule.Count == 0)
                             {
-                                <div class="text-[11px] art-text-muted py-2 text-center">No scheduled classes</div>
+                                <div class="text-sm art-text-muted py-2 text-center">No scheduled classes</div>
                             }
                             else
                             {
                                 foreach (var slot in selected.Schedule)
                                 {
-                                    <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[10px] @(slot.IsNow ? "status-inuse font-bold" : "art-card")">
+                                    <div class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg text-sm @(slot.IsNow ? "status-inuse font-bold" : "art-card")">
                                         <span class="truncate">@slot.Section · @slot.Subject</span>
                                         <span class="tabular-nums shrink-0 font-semibold">@slot.TimeLabel</span>
                                     </div>
@@ -402,8 +406,8 @@
             </div>
         </div>
 
-        <div class="bp-hall-lower blueprint-hallway rounded-lg py-1 text-center">
-            <span class="text-[9px] font-bold uppercase tracking-widest art-text-muted">5th Floor Hallway</span>
+        <div class="bp-hall-lower blueprint-hallway rounded-lg text-center">
+            <span class="text-xs font-bold uppercase tracking-widest art-text-muted">5th Floor Hallway</span>
         </div>
 
         <div class="bp-bottom">
