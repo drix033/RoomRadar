@@ -230,10 +230,14 @@ public class RoomAvailabilityService
             {
                 status = "available";
                 statusLabel = "Available";
-                shortSub = upcoming is not null ? $"Next: {upcoming.Professor}" : "Open all day";
+                shortSub = upcoming is not null
+                    ? $"Next: {upcoming.Professor}"
+                    : daySchedules.Count == 0 ? "Open all day" : "Free now";
                 detailNote = upcoming is not null
                     ? $"Free until {FormatTime(upcoming.StartTime)}."
-                    : "No more section classes today.";
+                    : daySchedules.Count == 0
+                        ? "No section is scheduled in this room on this day."
+                        : "No more section classes today.";
                 nextBanner = upcoming is not null
                     ? $"Next: {FormatTime(upcoming.StartTime)}–{FormatTime(upcoming.EndTime)} · {upcoming.YearSection} ({upcoming.Professor})"
                     : "No more classes today";

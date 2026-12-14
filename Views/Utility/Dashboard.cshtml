@@ -169,29 +169,29 @@
                         }
                         else
                         {
-                            <div class="art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                            <div class="bp-class-detail art-subtle rounded-xl px-4 py-3 grid grid-cols-2 text-base">
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Professor</div>
                                     <div class="font-bold art-text truncate">@chosen.Faculty</div>
                                 </div>
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Section</div>
                                     <div class="font-bold art-text truncate">@chosen.Section</div>
                                 </div>
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Subject</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Subject</div>
                                     <div class="font-bold art-text truncate">@chosen.Subject</div>
                                     @if (!string.IsNullOrWhiteSpace(chosen.CourseCode))
                                     {
-                                        <div class="text-[10px] art-text-muted">@chosen.CourseCode</div>
+                                        <div class="text-sm art-text-muted mt-0.5">@chosen.CourseCode</div>
                                     }
                                 </div>
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Time</div>
                                     <div class="font-bold art-text tabular-nums truncate">@chosen.TimeLabel</div>
                                 </div>
                             </div>
-                            <div class="flex justify-between text-xs px-1"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@chosen.Room</span></div>
+                            <div class="flex justify-between text-sm px-1"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@chosen.Room</span></div>
                             @if (chosen.Id.StartsWith("sql-"))
                             {
                                 <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this class from the Friday timetable?">
@@ -321,7 +321,7 @@
                 <h2 class="text-sm font-bold art-text">Invite Faculty Instructor</h2>
                 <form method="post" asp-action="InviteFaculty" data-confirm="Send instructor invitation?" class="space-y-2">
                     @Html.AntiForgeryToken()
-                    <input type="email" name="FacultyEmail" required placeholder="faculty@pup.edu.ph" class="art-input w-full rounded-xl p-2.5 text-xs" />
+                    <input type="email" name="FacultyEmail" required placeholder="name@email.com" class="art-input w-full rounded-xl p-2.5 text-xs" />
                     <button class="btn-crimson w-full rounded-full py-2.5 text-sm font-semibold" type="submit">Send Faculty Invite</button>
                 </form>
             </section>

@@ -125,29 +125,29 @@
                         }
                         else
                         {
-                            <div class="art-subtle rounded-xl p-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                            <div class="bp-class-detail art-subtle rounded-xl px-4 py-3 grid grid-cols-2 text-base">
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Professor</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Professor</div>
                                     <div class="font-bold art-text truncate">@selected.Faculty</div>
                                 </div>
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Section</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Section</div>
                                     <div class="font-bold art-text truncate">@selected.Section</div>
                                 </div>
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Subject</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Subject</div>
                                     <div class="font-bold art-text truncate">@selected.Subject</div>
                                     @if (!string.IsNullOrWhiteSpace(selected.CourseCode))
                                     {
-                                        <div class="text-[10px] art-text-muted">@selected.CourseCode</div>
+                                        <div class="text-sm art-text-muted mt-0.5">@selected.CourseCode</div>
                                     }
                                 </div>
                                 <div>
-                                    <div class="text-[9px] font-bold uppercase tracking-wider art-text-muted">Time</div>
+                                    <div class="text-sm font-bold uppercase tracking-wider art-text-muted mb-1">Time</div>
                                     <div class="font-bold art-text tabular-nums truncate">@selected.TimeLabel</div>
                                 </div>
                             </div>
-                            <div class="flex justify-between text-xs px-1"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@selected.Room</span></div>
+                            <div class="flex justify-between text-sm px-1"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@selected.Room</span></div>
                             @if (selected.IsMine && !selected.IsPending)
                             {
                                 <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this class from the Friday timetable?">
@@ -321,7 +321,7 @@
                 {
                 <form method="post" asp-action="InviteBeadle" data-confirm="Send beadle invitation?" class="space-y-2.5">
                     @Html.AntiForgeryToken()
-                    <input type="email" name="Email" required placeholder="student@iskolarngbayan.pup.edu.ph" class="art-input w-full rounded-xl px-3 py-2 text-xs" />
+                    <input type="email" name="Email" required placeholder="name@email.com" class="art-input w-full rounded-xl px-3 py-2 text-xs" />
                     <label class="block text-[10px] font-bold uppercase art-text-muted">Subject
                         <select name="AssignmentKey" required class="art-input mt-1 w-full rounded-xl px-3 py-2 text-xs">
                             @foreach (var subject in Model.OwnedSubjects)

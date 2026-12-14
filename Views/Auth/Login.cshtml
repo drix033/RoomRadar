@@ -1,9 +1,9 @@
 @model LoginViewModel
 @{
     ViewData["Title"] = Model.Step == 2 ? "2FA Verification" : "Staff Login";
-    ViewData["HeaderEyebrow"] = "PUP WEBMAIL AUTHENTICATION";
+    ViewData["HeaderEyebrow"] = "ACCOUNT SIGN IN";
     ViewData["HeaderTitle"] = "PUP RoomRadar";
-    ViewData["HeaderSubtitle"] = "Sign in with your PUP Faculty, Utility Admin, or Class Beadle account";
+    ViewData["HeaderSubtitle"] = "Sign in with your professor, utility, or beadle account";
 
     var hasErrors = !ViewData.ModelState.IsValid;
     var otpDigits = (Model.OtpCode ?? string.Empty).PadRight(6).Substring(0, 6);
@@ -56,7 +56,7 @@
                             </div>
 
                             <button type="submit" class="btn-crimson w-full py-3 rounded-full text-sm font-semibold shadow-sm cursor-pointer">
-                                Continue with PUP Webmail
+                                Continue
                             </button>
                         </form>
 
@@ -86,7 +86,7 @@
                             <div class="status-info rounded-xl p-3 text-xs">Development mailbox code: <strong>@Model.DevMailboxCode</strong></div>
                         }
                             <div class="status-broken rounded-xl p-3 text-xs leading-relaxed">
-                            Strict session policy: closing this browser session expires <strong>@(Model.PendingDisplayName ?? Model.Email)</strong> access automatically.
+                            This code expires in 10 minutes. A signed-in session for <strong>@(Model.PendingDisplayName ?? Model.Email)</strong> lasts 6 hours.
                         </div>
 
                         @if (hasErrors)

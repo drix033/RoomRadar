@@ -166,7 +166,7 @@
     {
         <section class="art-card rounded-3xl max-w-md mx-auto p-6 space-y-3">
             <h2 class="text-base font-bold art-text">Transfer Section Beadle Role</h2>
-            <p class="text-xs art-text-sec">Transfer @Model.Section room booking privileges to another classmate’s official PUP webmail. Requires instructor approval.</p>
+            <p class="text-xs art-text-sec">Transfer @Model.Section room booking privileges to another classmate’s email. Requires instructor approval.</p>
             @if (Model.AssignedSubjects.Count == 0)
             {
                 <p class="text-xs art-text-sec">No subject is assigned to this account, so the role cannot be transferred.</p>
@@ -190,7 +190,7 @@
                         </select>
                     </label>
                 }
-                <input type="email" name="RecipientEmail" required placeholder="classmate@iskolarngbayan.pup.edu.ph" class="art-input w-full rounded-xl p-3 text-sm" />
+                <input type="email" name="RecipientEmail" required placeholder="classmate@email.com" class="art-input w-full rounded-xl p-3 text-sm" />
                 <button class="btn-crimson w-full rounded-full py-3 text-sm font-semibold" type="submit">Request Beadle Handover</button>
             </form>
             }
