@@ -7,7 +7,7 @@
 ## What the MVC app does now
 
 - A beadle session is required.
-- Submit checks both options against the SQL schedule for that weekday. A shared endpoint is not an overlap.
+- Submit checks both options against the SQL schedule for that weekday. A shared endpoint is not an overlap. Option 2 is stored only when its date, room, start, and end are all filled. A partial backup is rejected.
 - The request is stored apart from the published schedule until a professor approves it and utility confirms it.
 - There is no Stale state. The request remains pending until Approve, Decline, or Withdraw.
 - The beadle can withdraw their own request. Removing that beadle removes their pending requests.

@@ -43,7 +43,21 @@ public class SmtpEmailSender : IEmailSender
             Credentials = new NetworkCredential(_mail.Username.Trim(), _mail.Password)
         };
 
-        await client.SendMailAsync(message, cancellationToken);
+        try
+        {
+            await client.SendMailAsync(message, cancellationToken);
+        }
+        catch (SmtpException ex)
+        {
+            var rejected = ex.Message.Contains("5.7.8", StringComparison.Ordinal)
+                || ex.Message.Contains("Username and Password not accepted", StringComparison.OrdinalIgnoreCase)
+                || ex.StatusCode == SmtpStatusCode.ClientNotPermitted;
+            throw new InvalidOperationException(
+                rejected
+                    ? "Gmail refused the RoomRadar mailbox sign-in. Create an app password for the sending account, then restart the app."
+                    : "The verification email could not be sent. Check the address and try again.",
+                ex);
+        }
 #pragma warning restore SYSLIB0014
 
         _db.EmailMessages.Add(new EmailMessage

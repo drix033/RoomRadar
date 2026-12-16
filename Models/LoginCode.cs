@@ -9,6 +9,9 @@ public class LoginCode
     [Required, StringLength(200)]
     public string Email { get; set; } = string.Empty;
 
+    [Required, StringLength(20)]
+    public string Purpose { get; set; } = "signin";
+
     [Required, StringLength(200)]
     public string CodeHash { get; set; } = string.Empty;
 

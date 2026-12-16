@@ -11,6 +11,7 @@
 - A staff session cookie lets the header show a name. It is not ASP.NET Core Identity.
 - Each staff controller checks its own role on the server before rendering or posting.
 - A new professor stays inactive until utility approval. The first utility account is active.
+- Forgot password stores a separate reset code. It expires in 10 minutes, allows 3 tries, and replaces the password hash only after the code matches. The reset code cannot be used as a sign-in code.
 
 ## Still not done
 
@@ -22,6 +23,7 @@
 - [x] Database accounts require a password and then an emailed code.
 - [x] Passwords are hashed.
 - [x] A later utility account stays inactive until a main utility admin or a representative approves it. The first utility account is active.
+- [x] A password reset uses a separate hashed code and writes a history row without storing the new password.
 
 ## Depends on
 

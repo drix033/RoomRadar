@@ -6,8 +6,8 @@
 
 ## What the MVC app does now
 
-- Schedule & Request shows the section timetable beside a month calendar. Hovering a date fills the request date.
-- The request form posts a primary option and a backup option.
+- Schedule & Request shows the section timetable beside a month calendar. Hovering a date fills Option 1.
+- Option 1 and Option 2 each have the same calendar, room, start, and end. Option 2 starts on None. A day there is chosen by click, so moving across the calendar does not start a backup. Leaving Option 2 on None sends one room only.
 - My Requests lists that beadle's requests. The tab count is the pending count.
 - Handover keeps its tabs at the top left and centers the transfer card.
 - A request stays on the card until it is approved or declined. There is no Stale label.

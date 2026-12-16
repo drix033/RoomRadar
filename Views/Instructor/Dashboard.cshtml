@@ -218,7 +218,7 @@
         </div>
         @if (Model.InboxRequests.Count == 0)
         {
-            <div class="art-card rounded-2xl p-8 text-center text-xs art-text-muted">No pending beadle requests in your inbox.</div>
+            <div class="art-card rounded-2xl p-6 text-center text-sm art-text-muted">No pending beadle requests in your inbox.</div>
         }
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             @foreach (var req in Model.InboxRequests)

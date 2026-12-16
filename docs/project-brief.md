@@ -73,6 +73,7 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 | 2026-12-14 | Room-use requests stay out of this release. | Chosen by project owner | A room is used for a lecture or a related class. A separate request to borrow a room for a meeting or an activity is not part of the handoff. |
 | 2026-12-14 | The section and subject on a schedule are the list a professor uses. | Chosen by project owner | No separate year-and-section directory. A course code fills the subject name. That professor owns the section and subject on their schedule. |
 | 2026-12-14 | A verification code is emailed to the person's inbox. | Chosen by project owner | The message is a standard sign-in code that expires in 10 minutes. Demo accounts still show the code on the verify screen. |
+| 2026-12-16 | Forgot password sends a separate 10-minute code to the account email, then saves a new password of at least 8 characters. | Chosen by project owner | The reset code is not a sign-in code. Demo accounts show the code on the reset screen. A declined account cannot reset. |
 
 ## Open questions
 

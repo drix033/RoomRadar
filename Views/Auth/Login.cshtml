@@ -60,7 +60,10 @@
                             </button>
                         </form>
 
-                        <a asp-action="Register" class="block text-center text-xs font-semibold no-underline" style="color:var(--art-crimson-text)">Create an account</a>
+                        <div class="flex items-center justify-between gap-3 text-xs">
+                            <a asp-action="ForgotPassword" class="font-semibold no-underline" style="color:var(--art-crimson-text)">Forgot password</a>
+                            <a asp-action="Register" class="font-semibold no-underline" style="color:var(--art-crimson-text)">Create an account</a>
+                        </div>
                         <div class="pt-3 border-t art-border space-y-2">
                             <div class="text-[10px] font-bold uppercase tracking-wider art-text-muted">Quick demo role access</div>
                             <div class="grid grid-cols-3 gap-2">

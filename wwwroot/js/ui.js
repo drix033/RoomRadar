@@ -451,18 +451,48 @@
   }
 
   function applyPickedDate(button) {
-    var select = document.querySelector("[data-date-target]");
+    var panel = button.closest("[data-option-panel]") || document;
+    var select = panel.querySelector("[data-date-target]");
     if (!select || !button) return;
     select.value = button.getAttribute("data-pick-date");
-    document.querySelectorAll("[data-pick-date]").forEach(function (item) { item.classList.remove("is-picked"); });
+    panel.querySelectorAll("[data-pick-date]").forEach(function (item) { item.classList.remove("is-picked"); });
     button.classList.add("is-picked");
+  }
+
+  function initRequestOptions() {
+    document.querySelectorAll("[data-option-switch]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var form = button.closest("form");
+        if (!form) return;
+        var which = button.getAttribute("data-option-switch");
+        form.querySelectorAll("[data-option-switch]").forEach(function (item) {
+          var on = item.getAttribute("data-option-switch") === which;
+          item.classList.toggle("btn-crimson", on);
+          item.classList.toggle("art-text-muted", !on);
+        });
+        form.querySelectorAll("[data-option-panel]").forEach(function (panel) {
+          panel.classList.toggle("hidden", panel.getAttribute("data-option-panel") !== which);
+        });
+      });
+    });
   }
 
   function initDatePicker() {
     document.querySelectorAll("[data-pick-date]").forEach(function (button) {
-      button.addEventListener("pointerenter", function () { applyPickedDate(button); });
-      button.addEventListener("focus", function () { applyPickedDate(button); });
+      var backup = button.closest("[data-option-panel]") && button.closest("[data-option-panel]").getAttribute("data-option-panel") === "2";
+      if (!backup) {
+        button.addEventListener("pointerenter", function () { applyPickedDate(button); });
+        button.addEventListener("focus", function () { applyPickedDate(button); });
+      }
       button.addEventListener("click", function () { applyPickedDate(button); });
+    });
+    document.querySelectorAll("[data-date-target]").forEach(function (select) {
+      select.addEventListener("change", function () {
+        var panel = select.closest("[data-option-panel]") || document;
+        panel.querySelectorAll("[data-pick-date]").forEach(function (item) {
+          item.classList.toggle("is-picked", item.getAttribute("data-pick-date") === select.value);
+        });
+      });
     });
   }
 
@@ -479,6 +509,7 @@
     initConfirmModal();
     initWorkspaceGuide();
     initDatePicker();
+    initRequestOptions();
     initCourseCodes();
   }
 

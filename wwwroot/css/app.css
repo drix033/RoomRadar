@@ -592,6 +592,18 @@ button,
   text-align: left;
 }
 
+.bp-class-detail > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bp-class-detail .truncate {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 .floor-canvas .bp-inspector-grid > .art-subtle,
 .floor-canvas .bp-inspector-grid > .status-broken,
 .floor-canvas .bp-inspector-grid > .status-unusable,
