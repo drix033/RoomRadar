@@ -27,4 +27,4 @@ BE-002, and the writes from BE-003, BE-006, BE-007, and BE-008. Those writes do 
 
 ## Handoff evidence
 
-`ChangeLogs` in SQL Server. The in-memory audit list is still appended for the current utility session and shown with the SQL rows.
+`ChangeLogs` in SQL Server is the stored history. The utility audit screen also shows lines kept for the current utility session.

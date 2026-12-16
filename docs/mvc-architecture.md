@@ -1,6 +1,6 @@
 # RoomRadar MVC architecture
 
-**Status:** Implemented setup for the MVC final project. RoomRadar uses **ASP.NET Core MVC (C#, .NET 11)** with Razor views, EF Core and SQLite for local data, and xUnit tests. The layering, folder layout, and rules below match the code in this repository; update this document together with any structural change.
+**Status:** RoomRadar uses **ASP.NET Core MVC (C#, .NET 11)** with Razor views, EF Core on SQL Server Express, and xUnit tests. The layering rules below still apply. The folder list and the status section describe the app that is in the repository.
 
 This document defines how RoomRadar is organised as a Model-View-Controller application. It complements the [product specification](product-spec.md), the [API contract](api-contract.md), and the [implementation plan](implementation-plan.md); it does not add product scope. If a rule here conflicts with a confirmed requirement, the requirement wins and this document is corrected.
 
@@ -29,25 +29,15 @@ This keeps RoomRadar's hard rules (overlap rejection, `Asia/Manila` schedule win
 ASP.NET Core MVC conventions are used directly; there is no separate `routes/` or `public/` folder because `Program.cs` holds routing and `wwwroot/` holds public assets.
 
 ```text
-Controllers/                HomeController, RoomsController
-Data/                       AppDbContext, SeedData
-  Migrations/               EF Core migrations
-Models/                     Room, Schedule, ErrorViewModel
-  ViewModels/               Page-specific view models (RoomCardViewModel, RoomDetailsViewModel)
-Services/                   RoomAvailabilityService, RoomStatusRules
-Views/                      Razor views
-  Home/                     Index, Privacy
-  Rooms/                    Index, Details
-  Shared/                   _Layout, Error, validation partial
-  _ViewImports.cshtml
-  _ViewStart.cshtml
-wwwroot/                    CSS, JS, Bootstrap/jQuery, favicon
-tests/RoomRadar.Tests/      xUnit test project
-Program.cs                  DI, middleware pipeline, conventional route
-appsettings.json            Configuration, including DefaultConnection
-RoomRadar.csproj            Project file and package references
-RoomRadar.slnx              Solution tying the web app and tests together
-Properties/launchSettings.json
+Controllers/                Home, Auth, Instructor, Beadle, Utility, Rooms, Student
+Data/                       AppDbContext, SeedData, migrations
+Models/                     Room, Schedule, AppUser, LoginCode, ChangeLog, and view models
+Services/                   RoomAvailabilityService, AccountService, SmtpEmailSender, CampusDatabase
+Views/                      Razor views for the floor map, sign-in, and the three workspaces
+wwwroot/                    CSS, JavaScript, and local Poppins font files
+tests/RoomRadar.Tests/      xUnit tests
+Program.cs                  DI, SQL Server, mail settings, startup migration
+appsettings.json            Connection string and mailbox host, without the mailbox password
 ```
 
 Add folders only when their first real file is needed; do not create empty placeholders.
@@ -60,8 +50,8 @@ Add folders only when their first real file is needed; do not create empty place
 ## Request lifecycle
 
 1. **Routing** in `Program.cs` matches the conventional pattern `{controller=Home}/{action=Index}/{id?}`.
-2. **Middleware** runs in pipeline order: HTTPS redirection, static assets, authorization, then endpoint execution. Authentication and role gates will attach here when built.
-3. **Controller action** validates input and `ModelState`, then calls the service. It never trusts a role, professor ID, or beadle ID supplied by the browser; identity must come from the server-side session once authentication exists.
+2. **Middleware** runs in pipeline order: HTTPS redirection, static assets, then endpoint execution. Staff actions read the `rr_staff_session` cookie and refuse the wrong role.
+3. **Controller action** validates input and `ModelState`, then calls the service. It does not trust a role supplied by the browser. The signed-in email and role come from the session cookie.
 4. **Service/Model** applies business rules - time window, overlap, maintenance precedence, approval state, history entry - inside a transaction where writes are involved, and returns data or a typed failure.
 5. **Controller** maps the outcome to a response: `View(viewModel)`, `NotFound()`, redirect, or an error status.
 6. **Razor view** renders exactly the typed view model it is given.
@@ -92,16 +82,15 @@ If a controller grows past request parsing and response selection, move the rule
 
 | Concern | Home | Current state |
 |---|---|---|
-| Public room availability | `RoomAvailabilityService`, `RoomsController`, `Views/Rooms` | Implemented, backed by sample seed data. |
-| Room status precedence and `Asia/Manila` boundaries | `RoomStatusRules` | Implemented with unit tests; boundary inclusivity still a product decision. |
-| Authentication (email + password, then email code) | Middleware + auth service | Not built. |
-| Role permissions | Middleware/authorization policy + service scoping | Not built. |
-| Input validation | Controller (`ModelState`) + entity attributes | Available; no write forms yet. |
-| Same-room overlap rejection | Service + database constraint | Not built; only the schedule read model exists. |
-| Maintenance override of status | `RoomStatusRules` | Implemented for display; setting Broken/Unusable is not built. |
-| Approval state transitions | Service | Not built. |
-| History recording | Service, same transaction as the change | Not built. |
-| Red maintenance alert and reschedule path | Controller supplies state; View presents it | Only the static Broken notice exists. |
+| Public room availability | `RoomAvailabilityService`, floor-map views | Implemented from SQL Server. |
+| Room status and `Asia/Manila` boundaries | `RoomStatusRules` | Implemented. A class counts from its start until, but not including, its end. |
+| Authentication | `AccountService`, `AuthController` | Implemented. Password, then a 10-minute code. Forgot password uses a separate code. |
+| Role permissions | `StaffSession` on each staff controller | Implemented. A wrong role returns to the sign-in card. |
+| Same-room overlap rejection | `CampusDatabase` and the schedule services | Implemented. Touching endpoints are allowed. |
+| Maintenance override | Utility room status and the public map | Implemented. Broken and Unusable win. Repaired returns the room to usable. |
+| Approval state transitions | Instructor inbox and utility requests | Implemented. A request stays pending until Approve or Decline. Utility confirmation publishes the class. |
+| History recording | `ChangeLogs` | Implemented. Professors see their own rows. Utility sees the combined list. |
+| Maintenance alert | Floor tile and inspector | Implemented. No email or banner. |
 
 ## Naming conventions
 
@@ -144,16 +133,13 @@ Each Must task in the [implementation plan](implementation-plan.md) should produ
 
 ## Current implementation status
 
-- **Implemented:** standard MVC project setup, EF Core SQLite data layer with an initial migration, sample seed data, the public room list/detail flow, and unit tests for status rules.
-- **Not implemented:** authentication, role authorization, schedule create/edit/delete, overlap enforcement, beadle proposals, approvals, history, and semester clearing.
-- **Verification available:** `dotnet build`, `dotnet test` (8 passing rule tests), and manual/HTTP checks of the public pages. There are no integration or browser tests yet.
+- **Implemented:** SQL Server Express for rooms, schedules, accounts, codes, and history; the public floor map; sign-in, forgot password, and role workspaces; schedule edits, overlap checks, beadle requests, approvals, maintenance locks, and semester reset.
+- **Left out:** room-use requests, permanent beadle replacement outside handover, schedule-change emails, and undoing a semester reset. There is no JSON API.
+- **Verification available:** `dotnet build` and `dotnet test`. The last recorded test run was 18 passing tests. Browser checks are manual.
 
 ## Decisions still required
 
-- Hosted database provider and connection configuration for anything beyond local SQLite.
-- Authentication mechanism and session policy for the password-plus-email-code flow.
-- Whether the service layer stays the home for cross-entity rules as more workflows are added.
-- Schedule boundary inclusivity, which `RoomStatusRules` currently implements as start-inclusive and end-exclusive.
-- Whether to add integration tests with `WebApplicationFactory` once write workflows exist.
+- The deployment target.
+- The mailbox password on the machine that sends mail. Development reads it from user secrets. A server should set `Mail__Password`.
 
 Record the answers in the [project brief](project-brief.md) decision log when confirmed, and update this document so the setup stays accurate.

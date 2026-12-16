@@ -23,16 +23,16 @@ For the project summary and unresolved details, see the [project brief](project-
 
 ## Product scope to keep in view
 
-The proposal’s first release is a **web application** for the South Wing, 5th floor, Main Building, PUP Santa Mesa. It describes these main capabilities:
+The running app is a **web application** for the South Wing, 5th floor, Main Building, PUP Santa Mesa. These are the capabilities in this release:
 
-- Students browse rooms and view status and, when a room is in use, its professor, year/section, subject, and time range without signing in.
-- Professors, beadles, and utility personnel sign in with email and password, then verify a code sent to their registered PUP email. The proposal specifies a 5-to-10-minute code lifetime, at most three failed entries per code without account lockout, and a 12-hour session.
-- Utility personnel manage all room schedules, mark rooms Broken or Unusable, approve professor accounts and room-use requests, review change history, and clear schedules at semester start.
-- Professors manage their own class schedules, assign or remove beadles for selected subjects, and approve or reject beadle-submitted changes.
-- Beadles may propose one-time changes only for subjects assigned by their professor. A proposal stays pending until approved; rejection leaves the existing schedule in place and is recorded.
-- The system prevents overlapping schedules for the same room and derives In Use/Available status from schedule and current time. Maintenance statuses are Broken and Unusable.
+- Students browse the seven lecture labs and, when a room is in use, its professor, section, subject, course code, and time without signing in.
+- Professors, beadles, and utility personnel sign in with a personal email and password, then a 6-digit code. The code lasts 10 minutes and allows 3 tries. A session lasts 6 hours. Forgot password uses a separate code. Demo accounts show `482901`.
+- Utility personnel manage lab schedules, mark rooms Broken or Unusable, approve waiting accounts, review change history, and clear schedules at semester start. Room-use requests are not in this release.
+- Professors manage the section and subject on their own schedule, assign or remove beadles, and approve or reject beadle requests.
+- Beadles request a room only for an assigned subject, with an optional Option 2 calendar. A request stays pending until the professor approves it and utility confirms it. Rejection leaves the published class in place and is recorded. A handover moves the subject to a classmate and cannot use the beadle’s own email.
+- Overlapping bookings in the same room are rejected. A class that ends when the next one starts is allowed. Times run 7:30 AM–9:00 PM in `Asia/Manila`, in hourly steps. Broken and Unusable override a class on the tile and in the inspector. Repaired returns the room to usable.
 
-The proposal excludes other wings/floors and a mobile application. The owner approved a Must-first release; Should/Could items remain future scope. Utility staff/admins maintain room/class data, and the FSD room/schedule details are public. Schedules use `Asia/Manila`, 7:30 AM–9:00 PM. Broken/Unusable overrides schedule status and triggers a red alert to the affected scheduler with a reschedule path if unrepaired. Alert timing/channel and repair transitions remain open; see the [project brief](project-brief.md).
+Other wings, floors, and a mobile application stay out. Schedule-change emails, permanent beadle replacement outside handover, and undoing a semester reset also stay out. See the [project brief](project-brief.md).
 
 ## How to work together
 

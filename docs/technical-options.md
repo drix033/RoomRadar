@@ -1,6 +1,6 @@
 # Technical options for team discussion
 
-**Status:** Recommendation only. No framework, database, email provider, or hosting choice is approved. The team should compare this proposal with member experience, time, cost, and any PUP requirements before selecting a stack.
+**Status:** Historical discussion. The app that was built is ASP.NET Core MVC on .NET 11, with Razor views, Entity Framework Core, and SQL Server Express. Sign-in and password reset use SMTP. Hosting is still undecided. The Next.js, PostgreSQL, and Better Auth options below were not selected.
 
 ## Recommended starting option
 
