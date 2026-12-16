@@ -13,9 +13,9 @@
 - Broken or Unusable overrides schedule-derived room status. The affected scheduler receives a red alert and a reschedule path if the room remains unrepaired; exact trigger timing and notification channel remain open.
 - The team will implement FSD Must requirements first. Should and Could requirements remain recorded for future updates.
 - The team has four role owners: you handle backend, Harvey handles UI/UX, John Rafael handles frontend, and Lowen handles pitching.
-- The current implementation is an ASP.NET Core MVC application targeting .NET 11, with Razor views and C# view models. Authentication, invitations, schedules, requests, maintenance state, and audit entries use in-memory placeholder stores.
-- Role dashboards are available for instructors, beadles, and utility staff. Role sessions and invitation acceptance remain placeholder flows and are not backed by persistent identity or storage.
-- The public landing page is the South Wing floor map for S501–S504, S508, S510, and S511. Students do not need to sign in to view room status. Staff and beadles use the login flow.
+- The current implementation is an ASP.NET Core MVC application targeting .NET 11, with Razor views, C# view models, and Entity Framework Core. Rooms, confirmed schedules, accounts, login codes, email notes, and change history are stored in SQL Server Express (`localhost\SQLEXPRESS`, database `RoomRadar`). Pending requests, beadle assignments, and invitations reload from a workflow snapshot.
+- Professors, beadles, and utility staff sign in with a personal email and password, then a 6-digit code. A session lasts 6 hours. Demo accounts show the code on the page. Real accounts receive it by email. Forgot password uses a separate code.
+- The public landing page is the South Wing floor map for S511, S510, S508, and S501–S504. Students do not need to sign in. S505, S506, and the faculty areas are not lecture labs.
 
 Treat the supplied proposal as the working functional scope. Confirm any ambiguity or change with the team and record the decision before changing downstream requirements.
 
@@ -31,12 +31,10 @@ Capture concise answers here as they are confirmed:
 
 ## Technical direction to establish
 
-- Supported platform: web application for a modern browser, per the proposal. Deployment target is not yet confirmed.
-- Language, framework, and data storage: not yet confirmed.
-- External services and integrations: not yet confirmed.
-- Development, build, and verification commands: not yet available in this checkout.
-
-See [technical options](technical-options.md) for a proposal to discuss. No stack has been approved. Document the settled architecture after the team chooses it.
+- Supported platform: a web application for a modern browser. The deployment target is still open.
+- Language, framework, and data storage: ASP.NET Core MVC on .NET 11, Razor, Entity Framework Core, and SQL Server Express. Run with `dotnet run --launch-profile http`. Tests run with `dotnet test`.
+- External services: verification and password-reset email use SMTP. Local settings point at `smtp.gmail.com` port 587 and `roomradar812@gmail.com`. The mailbox password is a Development user secret or the `Mail__Password` environment variable. It is not in the repository.
+- The earlier stack discussion in [technical options](technical-options.md) was not the path that was built.
 
 ## Decision log
 
@@ -77,4 +75,4 @@ See [technical options](technical-options.md) for a proposal to discuss. No stac
 
 ## Open questions
 
-- Which deployment target will the team approve? The app is ASP.NET Core MVC and Razor on SQL Server Express. Staff flows do not have a separate JSON API. Verification email uses SMTP. The mailbox host, address, and password still have to be set on the machine.
+- Which deployment target will the team approve? The app is ASP.NET Core MVC and Razor on SQL Server Express. Staff flows do not have a separate JSON API. The mailbox host and address are in `appsettings.json`. The password is supplied on the machine that sends mail.

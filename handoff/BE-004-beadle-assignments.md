@@ -2,7 +2,7 @@
 
 **Status:** Partial. Invite, remove, and the pending-request cleanup reload from the workflow snapshot. A professor can assign or remove a beadle only for a section and subject on their own schedule.
 
-**Where it lives:** `InstructorController.InviteBeadle` and `RemoveBeadle`. `AuthController.Invite` accepts the in-memory token.
+**Where it lives:** `InstructorController.InviteBeadle` and `RemoveBeadle`. The invitation is stored in the workflow snapshot and reloads on startup. `AuthController.Invite` accepts that token.
 
 ## What the MVC app does now
 

@@ -2,7 +2,7 @@
 
 **Status:** Partial. Room locks are stored on the SQL Server room and reloaded from the workflow snapshot. Each change is written to history.
 
-**Where it lives:** `UtilityController.SetRoomStatus`. The utility schedule tab reads the in-memory schedule list. `AddSchedule` also exists on this controller.
+**Where it lives:** `UtilityController.SetRoomStatus`. The utility schedule tab shows the SQL Server classes plus pending requests. `AddSchedule` writes a confirmed class into that same table.
 
 ## What the MVC app does now
 

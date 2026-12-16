@@ -90,10 +90,9 @@ dotnet ef database update   # usually unnecessary; the app migrates on startup
 
 Migrations and sample seed data are applied automatically when the app starts, so a fresh checkout runs without manual database setup.
 
-## Known gaps to close with the team
+## Current capability
 
-- Authentication and role authorization do not exist yet.
-- Schedule writes, overlap enforcement, approvals, and history are not implemented.
-- The sample seed inventory is placeholder data, not the confirmed room list.
-- Schedule boundary inclusivity (start/end) remains a product decision; the code currently treats the start as inclusive and the end as exclusive.
-- No integration tests or browser tests exist yet.
+- Authentication, role checks, schedule writes, overlap enforcement, approvals, and history are in the app.
+- The lecture labs are S511, S510, S508, and S501 through S504. Sample schedules may still be present until a utility account runs semester reset.
+- A class counts from its start until, but not including, its end. Touching endpoints are allowed.
+- Automated coverage is the xUnit project. Browser checks are manual.

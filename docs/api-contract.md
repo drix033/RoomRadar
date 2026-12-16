@@ -1,13 +1,12 @@
 # RoomRadar API contract
 
-**Status:** Draft for team review. This is a logical contract derived from the FSD and owner-approved clarifications. It is not an approved endpoint list or implementation evidence. Marked `TBD` behavior must be agreed before implementation.
+**Status:** The running app does not expose a JSON API. Controllers return Razor views. This page records the behavior those MVC actions follow. Items marked left out are not in this release.
 
 ## Conventions
 
-- **Transport:** HTTP with JSON is a proposal; confirm it with the selected architecture.
-- **Base path/versioning:** TBD.
-- **Time values:** Interpret schedules in `Asia/Manila`; exact wire format and inclusivity of schedule boundaries are TBD.
-- **Error envelope and status codes:** TBD. A same-room schedule overlap must be rejected; suggested conflict response `409` is illustrative only.
+- **Transport:** Server-rendered MVC. There is no versioned JSON base path.
+- **Time values:** Schedules use `Asia/Manila`, from 7:30 AM through 9:00 PM, in hourly steps. A class is in use from its start until, but not including, its end. Touching endpoints are allowed.
+- **Errors:** A same-room overlap is rejected on the form. The public map stays available when a staff page refuses the role.
 - **Authentication:** Protected operations require a verified session. Do not trust role or owner IDs supplied by the browser; derive authority from the server-side identity and assignments.
 - **Public responses:** Room/schedule information in the FSD is public, including professor, subject, year/section, and scheduled time. Do not include authentication credentials or verification codes.
 
@@ -25,12 +24,12 @@ Utility staff and administrators supply and maintain room/class records. The act
 
 ## Authentication flow
 
-1. Professor, beadle, or utility personnel submit email and password.
-2. After valid credentials, send a verification code to the registered PUP email.
-3. Do not create an authenticated application session until the code is verified.
-4. The FSD requires a 5–10 minute code validity range and at most three failed entries per code; after the third failure, invalidate that code and allow a new request without locking the account. Exact lifetime and delivery provider are TBD.
-5. Professor accounts remain inactive until utility approval. Utility personnel remain inactive until system-administrator/project-team verification; define that actor and flow.
-6. Twelve-hour session expiration is FSD Should priority and is future scope under the Must-first plan.
+1. Professor, beadle, or utility personnel submit a personal email and password.
+2. After valid credentials, send a 6-digit code to that email. Demo accounts show `482901` on the page.
+3. Do not create a session until the code is verified.
+4. The code lasts 10 minutes and allows 3 wrong entries. After the third failure, that code is dead. A new code can be requested. The account is not locked. Forgot password uses a separate code.
+5. A new professor stays inactive until a utility account approves them. The first utility account is active. A later utility account waits for an active utility account.
+6. A session lasts 6 hours.
 
 ## Logical operations (endpoint paths and methods TBD)
 
@@ -46,22 +45,17 @@ Utility staff and administrators supply and maintain room/class records. The act
 | Approve/reject beadle proposal | Responsible professor | Only one valid decision; approval applies the one-time change; rejection preserves active schedule and is recorded. Stale/concurrent decisions TBD. |
 | Set/clear maintenance state | Utility personnel | Only utility personnel may set Broken/Unusable. Maintenance status overrides derived schedule status. Notify affected scheduler with red alert and provide reschedule path if unrepaired; trigger/status details TBD. |
 | View schedule history | Professor and utility personnel | Include actor, timestamp, affected schedule, old/new values, and rejected attempts. Students and beadles cannot view it. Exact fields/filters TBD. |
-| Room-use request and semester clearing | Future scope | Both are Should requirements and are outside the Must-first release; define workflows before implementation. |
+| Semester clearing | Utility personnel | Deletes the SQL Server schedules the public map reads, then clears workflow requests and locks. There is no undo. Room-use requests are left out. |
 
 ## Conflict and approval behavior
 
-- Reject any overlapping schedules for the same room. Exact treatment of touching endpoints and recurring-week comparisons is TBD.
+- Reject any overlapping schedules for the same room. Touching endpoints are allowed.
 - Beadle proposals do not change the active schedule while pending.
 - Approval must revalidate the current schedule and conflicts before applying.
 - Rejection leaves the existing schedule active and records the attempt.
-- When a room becomes Broken/Unusable, that state overrides Available/In Use. The affected scheduler gets a red alert and a reschedule path if repair remains pending. Email versus in-app alert, timing, repair completion, and cancellation behavior need agreement.
+- When a room becomes Broken or Unusable, that state overrides Available and In Use on the tile and in the inspector. Repaired returns the room to usable. No email is sent.
 
-## Decisions required before implementation
+## Still open
 
-- Base path, versioning, request/response envelope, error schema, pagination, and timestamp serialization.
-- Exact schedule fields, recurrence rules, increments, boundary inclusivity, and conflict error response.
-- Exact OTP lifetime/provider, account-verification actor, resend limits, and session policy.
-- Public read fields and initial inventory source.
-- Maintenance-alert channel/timing, repaired/unrepaired states, and reschedule transitions.
-- Beadle assignment-removal effect on pending proposals; stale approval and duplicate request behavior.
-- API/database design after the team selects the technical stack.
+- The deployment target.
+- The mailbox password on the machine that sends mail.

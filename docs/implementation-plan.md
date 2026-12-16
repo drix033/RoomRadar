@@ -4,19 +4,16 @@
 
 **Design review (2026-12-13):** The public floor map, sign-in card, and instructor, beadle, and utility workspaces match the supplied layout set. Light and Dark stay in the menu. Night stays omitted. The invitation page is the current two-step form.
 
-**Status note (2026-12-14):** Confirmed Friday classes, maintenance locks, accounts, and history use SQL Server. Pending requests, beadles, and invites reload from the workflow snapshot. The tracker rows below are Partial only where an acceptance box is still open. Those open boxes need a product decision and are not treated as done.
+**Status note (2026-12-16):** The tracker behaviors below are in the MVC app: SQL Server for rooms, schedules, accounts, codes, and history; workflow snapshot for pending requests, beadles, and invitations; personal-email sign-in; a 10-minute code; a 6-hour session; forgot password; the seven lecture labs; hourly times; and the Option 2 calendar. Room-use requests, schedule-change emails, permanent beadle replacement outside handover, and undoing a semester reset stay out. Deployment is still open.
 
 **Integration note (2026-12-14):** The public floor map reads SQL Server through `RoomAvailabilityService`. Staff requests, beadle assignments, and maintenance flags reload from a workflow snapshot. The instructor, utility, and beadle Friday boards show the SQL Server classes plus pending requests. A newly added schedule, a utility-confirmed request, and later edits or removals of those rows update the SQL schedule the map reads. Unpublished sample classes stay off that board.
 
 ## Working sequence
 
-1. Confirm remaining product rules listed in the [project brief](project-brief.md).
-2. Select a stack after reviewing [technical options](technical-options.md); agree UI and API contracts.
-3. Build and verify the public room availability slice.
-4. Add protected Must workflows and role checks.
-5. Revisit Should/Could work after the Must scope is complete.
-
-The app is already ASP.NET Core MVC on .NET 11. Do not reopen the stack choice for this phase. Fill the tasks marked Layout accepted and Partial, then the Not started backend tasks that those screens call.
+1. The stack is ASP.NET Core MVC on .NET 11 with SQL Server Express. Do not reopen that choice for this release. [Technical options](technical-options.md) records the discussion that was not selected.
+2. The public map and the staff workflows in the tracker are in the app. A task marked Partial still has a named leftover, such as the demo sign-in path or the workflow snapshot.
+3. Deployment is still open. The mailbox password stays on the machine that sends mail.
+4. Room-use requests, schedule-change emails, permanent beadle replacement outside handover, and undoing a semester reset stay out.
 
 ## Task tracker
 
@@ -24,8 +21,8 @@ The app is already ASP.NET Core MVC on .NET 11. Do not reopen the stack choice f
 |---|---|---|---|---|---|
 | FE-001 | Public room browser | Must (FR-008–012); maintenance alert addition | John Rafael | Lecture labs and drawn order are confirmed | — |
 | BE-001 | Room availability read model | Must (FR-008–012); maintenance alert addition | Backend lead | Public read returns the seven lecture labs | — |
-| FE-002 | Sign-in and session screens | Must (FR-001–004, 006–007); Should (FR-005) future | John Rafael | Sign-in session ends after 6 hours | — |
-| BE-002 | Authentication and role authorization | Must (FR-001–004, 006–007); Should (FR-005) future | Backend lead | Hashed passwords, email codes, and a main utility approves later utility accounts | — |
+| FE-002 | Sign-in and session screens | Must (FR-001–004, 006–007); session is 6 hours | John Rafael | Sign-in session ends after 6 hours | — |
+| BE-002 | Authentication and role authorization | Must (FR-001–004, 006–007); session is 6 hours | Backend lead | Hashed passwords, email codes, and a main utility approves later utility accounts | — |
 | FE-003 | Professor schedule management | Must (FR-015–019); maintenance alert addition | John Rafael | Friday board and own-class edits are in place | — |
 | BE-003 | Professor schedule API | Must (FR-015–019); maintenance alert addition | Backend lead | Confirmed Friday writes use the public schedule table | — |
 | FE-004 | Beadle assignment screens | Must (FR-020–021, 025) | John Rafael | List, removal, and invitation reload | — |
@@ -40,8 +37,8 @@ The app is already ASP.NET Core MVC on .NET 11. Do not reopen the stack choice f
 | BE-008 | Utility account approvals (Must); room-use requests left out | Must FR-007; FR-028 left out | Backend lead | Professors and later utility accounts wait for an active utility decision | — |
 | FE-009 | Schedule change history view | Must (FR-029–030) | John Rafael | Professor history and utility audit list every stored row | — |
 | BE-009 | Schedule change history | Must (FR-023, 029–030) | Backend lead | Changes and rejected attempts are stored, with no 50-line cap | — |
-| FE-010 | Semester schedule clearing flow | Should (FR-032–033), future | John Rafael | Menu action clears the map so the new semester's schedules can be added | — |
-| BE-010 | Semester schedule clearing operation | Should (FR-032–033), future | Backend lead | Clear deletes the public schedules. A second clear leaves the map empty | — |
+| FE-010 | Semester schedule clearing flow | Should (FR-032); FR-033 left out | John Rafael | Menu action clears the map so the new semester's schedules can be added | — |
+| BE-010 | Semester schedule clearing operation | Should (FR-032); FR-033 left out | Backend lead | Clear deletes the public schedules. A second clear leaves the map empty | — |
 
 Handoff details and acceptance notes live in the linked [`handoff/`](../handoff/) briefs. The [traceability matrix](requirements-traceability.md) maps every FSD ID and calls out partial coverage. Keep implementation status here; add a dated evidence link when work is verified.
 
