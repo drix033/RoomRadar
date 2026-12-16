@@ -39,7 +39,7 @@ public sealed class BeadleController : Controller
             await _campus.RecordAsync(staff.Email, staff.DisplayName, "rejected", result.Message, cancellationToken);
         }
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
-        return RedirectToAction(nameof(Dashboard), new { tab = "request" });
+        return RedirectToAction(nameof(Dashboard), new { tab = "schedule" });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -49,7 +49,7 @@ public sealed class BeadleController : Controller
         var staff = StaffSession.Read(Request)!;
         var result = PlaceholderFloorData.TrySubmitBeadleHandover(form.RecipientEmail, staff.DisplayName, form.AssignmentKey);
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
-        return RedirectToAction(nameof(Dashboard), new { tab = "status" });
+        return RedirectToAction(nameof(Dashboard), new { tab = "handover" });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

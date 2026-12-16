@@ -42,3 +42,24 @@ public class RegisterViewModel
     [Required]
     public string Role { get; set; } = "professor";
 }
+
+public class ForgotPasswordViewModel
+{
+    public int Step { get; set; } = 1;
+
+    [Required(ErrorMessage = "Enter your personal email address.")]
+    [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+    public string Email { get; set; } = string.Empty;
+
+    public string Code { get; set; } = string.Empty;
+
+    [DataType(DataType.Password)]
+    public string Password { get; set; } = string.Empty;
+
+    [DataType(DataType.Password)]
+    public string ConfirmPassword { get; set; } = string.Empty;
+
+    public int RemainingAttempts { get; set; } = 3;
+    public bool CodeInvalidated { get; set; }
+    public string? DevMailboxCode { get; set; }
+}

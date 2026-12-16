@@ -45,6 +45,103 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Register() => View(new RegisterViewModel());
 
+    [HttpGet]
+    public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel input, CancellationToken cancellationToken)
+    {
+        var email = (input.Email ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+        {
+            ModelState.AddModelError(nameof(ForgotPasswordViewModel.Email), "Enter a valid personal email address.");
+            return View(new ForgotPasswordViewModel { Step = 1, Email = email });
+        }
+
+        var result = await _accounts.RequestPasswordResetAsync(email, cancellationToken);
+        if (!result.Ok)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            return View(new ForgotPasswordViewModel { Step = 1, Email = email });
+        }
+
+        var user = await _accounts.FindAsync(email, cancellationToken);
+        TempData["Notice"] = user?.IsDemo == true
+            ? "A reset code is ready on this screen."
+            : $"A 6-digit reset code was sent to {email}.";
+        return View(new ForgotPasswordViewModel
+        {
+            Step = 2,
+            Email = email,
+            RemainingAttempts = 3,
+            DevMailboxCode = user?.IsDemo == true && _environment.IsDevelopment() ? result.Code : null
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResendReset(string? email, CancellationToken cancellationToken)
+    {
+        var lookupEmail = (email ?? string.Empty).Trim().ToLowerInvariant();
+        var result = await _accounts.RequestPasswordResetAsync(lookupEmail, cancellationToken);
+        if (!result.Ok)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            return View("ForgotPassword", new ForgotPasswordViewModel { Step = 1, Email = lookupEmail });
+        }
+
+        var user = await _accounts.FindAsync(lookupEmail, cancellationToken);
+        TempData["Notice"] = user?.IsDemo == true
+            ? "A new reset code is ready on this screen."
+            : $"A new 6-digit reset code was sent to {lookupEmail}.";
+        return View("ForgotPassword", new ForgotPasswordViewModel
+        {
+            Step = 2,
+            Email = lookupEmail,
+            RemainingAttempts = 3,
+            DevMailboxCode = user?.IsDemo == true && _environment.IsDevelopment() ? result.Code : null
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ForgotPasswordViewModel input, CancellationToken cancellationToken)
+    {
+        var email = (input.Email ?? string.Empty).Trim().ToLowerInvariant();
+        var password = input.Password ?? string.Empty;
+        var confirm = input.ConfirmPassword ?? string.Empty;
+        var model = new ForgotPasswordViewModel
+        {
+            Step = 2,
+            Email = email,
+            Code = input.Code,
+            RemainingAttempts = 3
+        };
+
+        if (password.Length < 8)
+            ModelState.AddModelError(nameof(ForgotPasswordViewModel.Password), "Use a password of at least 8 characters.");
+        if (!string.Equals(password, confirm, StringComparison.Ordinal))
+            ModelState.AddModelError(nameof(ForgotPasswordViewModel.ConfirmPassword), "Those passwords do not match.");
+        if (!ModelState.IsValid)
+        {
+            var user = await _accounts.FindAsync(email, cancellationToken);
+            model.DevMailboxCode = user?.IsDemo == true && _environment.IsDevelopment() ? AccountService.DemoCode : null;
+            return View("ForgotPassword", model);
+        }
+
+        var result = await _accounts.ResetPasswordAsync(email, input.Code, password, cancellationToken);
+        if (!result.Ok)
+        {
+            model.RemainingAttempts = result.Remaining;
+            model.CodeInvalidated = result.Remaining == 0;
+            var user = await _accounts.FindAsync(email, cancellationToken);
+            model.DevMailboxCode = user?.IsDemo == true && _environment.IsDevelopment() ? AccountService.DemoCode : null;
+            ModelState.AddModelError(string.Empty, result.Message);
+            return View("ForgotPassword", model);
+        }
+
+        TempData["Notice"] = result.Message;
+        return RedirectToAction(nameof(Login));
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel input, CancellationToken cancellationToken)
     {
@@ -109,7 +206,7 @@ public class AuthController : Controller
         var badge = invite.Role switch { "utility" => "UTILITY ADMIN", "beadle" => "BEADLE (INVITE-ASSIGNED)", _ => "INSTRUCTOR (INVITE-ASSIGNED)" };
         var target = invite.Role switch { "utility" => "/Utility/Dashboard", "beadle" => "/Beadle/Dashboard", _ => "/Instructor/Dashboard" };
         StaffDirectory[invite.Email] = (invite.Role, badge, displayName, target);
-        TempData["Success"] = "Invitation accepted. You can now log in with your PUP account.";
+        TempData["Success"] = "Invitation accepted. You can now sign in with your personal email.";
         return RedirectToAction(nameof(Login));
     }
 
@@ -125,9 +222,9 @@ public class AuthController : Controller
             ModelState.AddModelError(nameof(LoginViewModel.Email), "Enter a valid personal email address.");
         }
 
-        if (string.IsNullOrWhiteSpace(password) || password.Length < 4)
+        if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
         {
-            ModelState.AddModelError(nameof(LoginViewModel.Password), "Enter your password (minimum 4 characters).");
+            ModelState.AddModelError(nameof(LoginViewModel.Password), "Enter your password (at least 8 characters).");
         }
 
         if (!ModelState.IsValid)

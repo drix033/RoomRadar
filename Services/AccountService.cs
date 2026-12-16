@@ -95,7 +95,7 @@ public class AccountService
         if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
         if (!PasswordHasher.Verify(password, user.PasswordHash)) return (false, "The email or password is incorrect.", null);
 
-        var issued = await IssueCodeAsync(user, cancellationToken);
+        var issued = await IssueCodeAsync(user, "signin", cancellationToken);
         return issued;
     }
 
@@ -106,18 +106,54 @@ public class AccountService
         if (user is null) return (false, "missing", null);
         if (user.IsRejected) return (false, "This account was declined.", null);
         if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
-        return await IssueCodeAsync(user, cancellationToken);
+        return await IssueCodeAsync(user, "signin", cancellationToken);
     }
 
-    private async Task<(bool Ok, string Message, string? Code)> IssueCodeAsync(AppUser user, CancellationToken cancellationToken)
+    public async Task<(bool Ok, string Message, string? Code)> RequestPasswordResetAsync(string email, CancellationToken cancellationToken = default)
+    {
+        email = email.Trim().ToLowerInvariant();
+        if (!email.Contains('@') || email.StartsWith('@') || email.EndsWith('@'))
+            return (false, "Enter a personal email address.", null);
+
+        var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
+        if (user is null) return (false, "No RoomRadar account uses that email.", null);
+        if (user.IsRejected) return (false, "This account was declined.", null);
+        return await IssueCodeAsync(user, "reset", cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Message, int Remaining)> ResetPasswordAsync(string email, string code, string password, CancellationToken cancellationToken = default)
+    {
+        var check = await VerifyCodeAsync(email, code, "reset", cancellationToken);
+        if (!check.Ok) return check;
+
+        email = email.Trim().ToLowerInvariant();
+        var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
+        if (user is null || user.IsRejected) return (false, "No RoomRadar account uses that email.", 0);
+
+        user.PasswordHash = PasswordHasher.Hash(password);
+        _db.ChangeLogs.Add(new ChangeLog
+        {
+            ActorEmail = user.Email,
+            ActorName = user.DisplayName,
+            Area = "account",
+            Summary = $"Password reset for {user.Email}.",
+            OldValue = "password",
+            NewValue = "reset"
+        });
+        await _db.SaveChangesAsync(cancellationToken);
+        return (true, "Password updated. Sign in with the new password.", 3);
+    }
+
+    private async Task<(bool Ok, string Message, string? Code)> IssueCodeAsync(AppUser user, string purpose, CancellationToken cancellationToken)
     {
         var email = user.Email;
         var code = user.IsDemo ? DemoCode : RandomCode();
-        var stale = await _db.LoginCodes.Where(item => item.Email == email && !item.Used).ToListAsync(cancellationToken);
+        var stale = await _db.LoginCodes.Where(item => item.Email == email && item.Purpose == purpose && !item.Used).ToListAsync(cancellationToken);
         _db.LoginCodes.RemoveRange(stale);
         _db.LoginCodes.Add(new LoginCode
         {
             Email = email,
+            Purpose = purpose,
             CodeHash = PasswordHasher.Hash(code),
             ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10)
         });
@@ -126,13 +162,23 @@ public class AccountService
         if (user.IsDemo)
             return (true, "sent", code);
 
+        var subject = purpose == "reset"
+            ? "Your RoomRadar password reset code"
+            : "Your RoomRadar verification code";
+        var body = purpose == "reset" ? ResetMessage(code) : VerificationMessage(code);
         try
         {
-            await _email.SendAsync(email, "Your RoomRadar verification code", VerificationMessage(code), cancellationToken);
+            await _email.SendAsync(email, subject, body, cancellationToken);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return (false, ex.Message, null);
         }
         catch (Exception)
         {
-            return (false, "The verification email could not be sent. Check the address and try again.", null);
+            return (false, purpose == "reset"
+                ? "The password reset email could not be sent. Check the address and try again."
+                : "The verification email could not be sent. Check the address and try again.", null);
         }
 
         return (true, "sent", null);
@@ -151,11 +197,27 @@ public class AccountService
         RoomRadar
         """;
 
-    public async Task<(bool Ok, string Message, int Remaining)> VerifyCodeAsync(string email, string code, CancellationToken cancellationToken = default)
+    private static string ResetMessage(string code) =>
+        $"""
+        Hello,
+
+        Use this code to choose a new RoomRadar password:
+
+        {code}
+
+        This code expires in 10 minutes. If you did not ask to reset your password, you can ignore this email.
+
+        RoomRadar
+        """;
+
+    public Task<(bool Ok, string Message, int Remaining)> VerifyCodeAsync(string email, string code, CancellationToken cancellationToken = default) =>
+        VerifyCodeAsync(email, code, "signin", cancellationToken);
+
+    public async Task<(bool Ok, string Message, int Remaining)> VerifyCodeAsync(string email, string code, string purpose, CancellationToken cancellationToken = default)
     {
         email = email.Trim().ToLowerInvariant();
         var row = await _db.LoginCodes
-            .Where(item => item.Email == email && !item.Used)
+            .Where(item => item.Email == email && item.Purpose == purpose && !item.Used)
             .OrderByDescending(item => item.Id)
             .FirstOrDefaultAsync(cancellationToken);
         if (row is null) return (false, "Request a new code.", 0);

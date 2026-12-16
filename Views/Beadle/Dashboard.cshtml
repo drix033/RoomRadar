@@ -68,66 +68,70 @@
                         </label>
                     }
                     <div class="grid grid-cols-2 gap-1 text-xs font-semibold">
-                        <span class="rounded-full px-2 py-1 text-center btn-crimson">Option 1 (Required)</span>
-                        <span class="rounded-full px-2 py-1 text-center art-text-muted">Option 2 (Backup)</span>
+                        <button type="button" data-option-switch="1" class="rounded-full px-2 py-1 text-center btn-crimson cursor-pointer">Option 1 (Required)</button>
+                        <button type="button" data-option-switch="2" class="rounded-full px-2 py-1 text-center art-text-muted cursor-pointer">Option 2 (Backup)</button>
                     </div>
-                    <div>
-                        <div class="flex items-center justify-between text-xs font-bold art-text mb-2">
-                            <span>@today.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
-                        </div>
-                        <div class="cal-grid cal-weekdays text-[10px] font-bold art-text-muted mb-1">
-                            @foreach (var name in new[] { "S", "M", "T", "W", "T", "F", "S" }) { <span>@name</span> }
-                        </div>
-                        <div class="cal-grid">
-                            @for (var blank = 0; blank < leading; blank++) { <span></span> }
-                            @for (var day = 1; day <= daysInMonth; day++)
+                    @for (var option = 1; option <= 2; option++)
+                    {
+                        var backup = option == 2;
+                        <div data-option-panel="@option" class="space-y-3 @(backup ? "hidden" : "")">
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-bold art-text mb-2">
+                                    <span>@today.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
+                                </div>
+                                <div class="cal-grid cal-weekdays text-[10px] font-bold art-text-muted mb-1">
+                                    @foreach (var name in new[] { "S", "M", "T", "W", "T", "F", "S" }) { <span>@name</span> }
+                                </div>
+                                <div class="cal-grid">
+                                    @for (var blank = 0; blank < leading; blank++) { <span></span> }
+                                    @for (var day = 1; day <= daysInMonth; day++)
+                                    {
+                                        var date = new DateTime(today.Year, today.Month, day);
+                                        var key = date.ToString("ddd, MMM d", CultureInfo.InvariantCulture);
+                                        var choice = Model.DateChoices.FirstOrDefault(item => item.Key == key);
+                                        if (choice is null || date.DayOfWeek == DayOfWeek.Sunday)
+                                        {
+                                            <span class="@(!backup && date.Date == today.Date ? "btn-crimson" : "")">@day</span>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" data-pick-date="@choice.Key" class="@(!backup && date.Date == today.Date ? "is-picked" : "")">@day</button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="text-[10px] font-bold uppercase art-text-muted">Room
+                                    <select name="Opt@(option)Room" @(backup ? null : "required") class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                        @if (backup) { <option value="">None</option> }
+                                        @foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code</option> }
+                                    </select>
+                                </label>
+                                <label class="text-[10px] font-bold uppercase art-text-muted">Start
+                                    <select name="Opt@(option)StartMinutes" @(backup ? null : "required") class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                        @if (backup) { <option value="">None</option> }
+                                        @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes" selected="@(!backup && time.Minutes == 600)">@time.Label</option> }
+                                    </select>
+                                </label>
+                                <label class="text-[10px] font-bold uppercase art-text-muted">End
+                                    <select name="Opt@(option)EndMinutes" @(backup ? null : "required") class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                        @if (backup) { <option value="">None</option> }
+                                        @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes" selected="@(!backup && time.Minutes == 720)">@time.Label</option> }
+                                    </select>
+                                </label>
+                            </div>
+                            <label class="block text-[10px] font-bold uppercase art-text-muted">Date
+                                <select name="Opt@(option)Date" data-date-target @(backup ? null : "required") class="art-input mt-1 w-full rounded-lg p-2 text-xs">
+                                    @if (backup) { <option value="">None</option> }
+                                    @foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum</option> }
+                                </select>
+                            </label>
+                            @if (backup)
                             {
-                                var date = new DateTime(today.Year, today.Month, day);
-                                var key = date.ToString("ddd, MMM d", CultureInfo.InvariantCulture);
-                                var choice = Model.DateChoices.FirstOrDefault(item => item.Key == key);
-                                if (choice is null || date.DayOfWeek == DayOfWeek.Sunday)
-                                {
-                                    <span class="@(date.Date == today.Date ? "btn-crimson" : "")">@day</span>
-                                }
-                                else
-                                {
-                                    <button type="button" data-pick-date="@choice.Key" class="@(date.Date == today.Date ? "is-picked" : "")">@day</button>
-                                }
+                                <p class="text-[11px] art-text-muted">Option 2 is optional. Leave it on None if you only need one room.</p>
                             }
                         </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <label class="text-[10px] font-bold uppercase art-text-muted">Room
-                            <select name="Opt1Room" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
-                                @foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code</option> }
-                            </select>
-                        </label>
-                        <label class="text-[10px] font-bold uppercase art-text-muted">Start
-                            <select name="Opt1StartMinutes" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
-                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes" selected="@(time.Minutes == 600)">@time.Label</option> }
-                            </select>
-                        </label>
-                        <label class="text-[10px] font-bold uppercase art-text-muted">End
-                            <select name="Opt1EndMinutes" required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
-                                @foreach (var time in Model.TimeOptions) { <option value="@time.Minutes" selected="@(time.Minutes == 720)">@time.Label</option> }
-                            </select>
-                        </label>
-                    </div>
-                    <label class="block text-[10px] font-bold uppercase art-text-muted">Date
-                        <select name="Opt1Date" data-date-target required class="art-input mt-1 w-full rounded-lg p-2 text-xs">
-                            @foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.DayShort, @day.DayNum</option> }
-                        </select>
-                    </label>
-                    <p class="text-[11px] art-text-muted">Opt 2 is optional. Leave the backup blank if you only need one room.</p>
-                    <details class="text-xs">
-                        <summary class="cursor-pointer font-semibold art-text">Add Option 2 backup</summary>
-                        <div class="grid grid-cols-2 gap-2 mt-2">
-                            <select name="Opt2Date" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var day in Model.DateChoices) { <option value="@day.Key">@day.Key</option> }</select>
-                            <select name="Opt2Room" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var room in Model.RoomChoices) { <option value="@room.Code" disabled="@room.IsLocked">@room.Code</option> }</select>
-                            <select name="Opt2StartMinutes" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select>
-                            <select name="Opt2EndMinutes" class="art-input rounded-lg p-2"><option value="">No backup</option>@foreach (var time in Model.TimeOptions) { <option value="@time.Minutes">@time.Label</option> }</select>
-                        </div>
-                    </details>
+                    }
                     <button class="btn-crimson w-full rounded-full py-2.5 text-sm font-semibold" type="submit">Submit Room Request</button>
                 </form>
                     }
