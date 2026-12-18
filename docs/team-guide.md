@@ -26,9 +26,10 @@ For the project summary and unresolved details, see the [project brief](project-
 The running app is a **web application** for the South Wing, 5th floor, Main Building, PUP Santa Mesa. These are the capabilities in this release:
 
 - Students browse the seven lecture labs and, when a room is in use, its professor, section, subject, course code, and time without signing in.
-- Professors, beadles, and utility personnel sign in with a personal email and password, then a 6-digit code. The code lasts 10 minutes and allows 3 tries. A session lasts 6 hours. Forgot password uses a separate code. Demo accounts show `482901`.
-- Utility personnel manage lab schedules, mark rooms Broken or Unusable, approve waiting accounts, review change history, and clear schedules at semester start. Room-use requests are not in this release.
-- Professors manage the section and subject on their own schedule, assign or remove beadles, and approve or reject beadle requests.
+- Professors, beadles, and utility personnel sign in with a personal email and password, then a 6-digit code. The code lasts 10 minutes and allows 3 tries. A session lasts 6 hours. Forgot password uses a separate code. Demo accounts show `482901`. There is no public registration.
+- The seeded `r.bautista@pup.edu.ph` account is the System Administrator. That account invites utility personnel. A utility account invites professors by email. A professor invites a beadle for one class. Invitations last 7 days. There is no account-approval queue. Demo sign-in also includes utility `l.santos@pup.edu.ph` and professors Prof. D. Reyes and Prof. J. Navarro.
+- Utility personnel manage lab schedules for the selected weekday, mark rooms Broken or Unusable, confirm instructor-approved room requests, review change history, and clear schedules at semester start. The system administrator does not see the Requests tab. Room-use requests are not in this release.
+- Professors see every class for the selected weekday. Their own classes are highlighted in light and dark mode. They edit only those classes, book on that day, assign or remove beadles, and approve or reject beadle requests.
 - Beadles request a room only for an assigned subject, with an optional Option 2 calendar. A request stays pending until the professor approves it and utility confirms it. Rejection leaves the published class in place and is recorded. A handover moves the subject to a classmate and cannot use the beadle’s own email.
 - Overlapping bookings in the same room are rejected. A class that ends when the next one starts is allowed. Times run 7:30 AM–9:00 PM in `Asia/Manila`, in hourly steps. Broken and Unusable override a class on the tile and in the inspector. Repaired returns the room to usable.
 

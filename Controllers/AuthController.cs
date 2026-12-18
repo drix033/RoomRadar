@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Mvc;
+using Room_Radar_App.Models;
 using Room_Radar_App.Models.ViewModels;
 using RoomRadar.Services;
 
@@ -25,9 +26,9 @@ public class AuthController : Controller
     private static readonly ConcurrentDictionary<string, (string Role, string Badge, string DisplayName, string TargetUrl)> StaffDirectory =
         new(StringComparer.OrdinalIgnoreCase)
         {
-            ["r.bautista@pup.edu.ph"] = ("utility", "UTILITY ADMIN", "R. Bautista · Facilities", "/Utility/Dashboard"),
-            ["facilities.admin@pup.edu.ph"] = ("utility", "UTILITY ADMIN", "Facilities Admin", "/Utility/Dashboard"),
-            ["d.reyes@pup.edu.ph"] = ("professor", "INSTRUCTOR (INVITE-ASSIGNED)", "Prof. D. Reyes", "/Instructor/Dashboard"),
+            ["r.bautista@pup.edu.ph"] = ("systemadmin", "SYSTEM ADMINISTRATOR", "R. Bautista · System Administrator", "/Utility/Dashboard"),
+            ["d.reyes@pup.edu.ph"] = ("professor", "PROFESSOR", "Prof. D. Reyes", "/Instructor/Dashboard"),
+            ["j.navarro@pup.edu.ph"] = ("professor", "PROFESSOR", "Prof. J. Navarro", "/Instructor/Dashboard"),
             ["p.garcia@pup.edu.ph"] = ("professor", "INSTRUCTOR (INVITE-ASSIGNED)", "Prof. P. Garcia", "/Instructor/Dashboard"),
             ["e.villanueva@pup.edu.ph"] = ("professor", "INSTRUCTOR (INVITE-ASSIGNED)", "Prof. E. Villanueva", "/Instructor/Dashboard"),
             ["m.santos@pup.edu.ph"] = ("professor", "INSTRUCTOR (INVITE-ASSIGNED)", "Prof. M. Santos", "/Instructor/Dashboard"),
@@ -41,9 +42,6 @@ public class AuthController : Controller
     {
         return View(new LoginViewModel { Step = 1 });
     }
-
-    [HttpGet]
-    public IActionResult Register() => View(new RegisterViewModel());
 
     [HttpGet]
     public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
@@ -142,73 +140,86 @@ public class AuthController : Controller
         return RedirectToAction(nameof(Login));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel input, CancellationToken cancellationToken)
+    [HttpGet]
+    public IActionResult Register()
     {
-        if (!ModelState.IsValid) return View(input);
-        var result = await _accounts.RegisterAsync(input.Email, input.Password, input.DisplayName, input.Role, cancellationToken);
-        if (!result.Ok)
-        {
-            ModelState.AddModelError(string.Empty, result.Message);
-            return View(input);
-        }
+        TempData["Notice"] = "RoomRadar accounts are created from an invitation. Sign in if you already have one.";
+        return RedirectToAction(nameof(Login));
+    }
 
-        TempData["Success"] = result.Message;
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Register(RegisterViewModel input)
+    {
+        TempData["Notice"] = "RoomRadar accounts are created from an invitation. Sign in if you already have one.";
         return RedirectToAction(nameof(Login));
     }
 
     [HttpGet]
     public IActionResult Invite(string? token)
     {
-        if (string.IsNullOrWhiteSpace(token) || !InvitationRegistry.TryGet(token, out var invite) || invite is null)
+        if (!InvitationRegistry.TryGet(token, out var invite) || invite is null)
             return View("Invite", new AuthInviteViewModel { Token = token ?? string.Empty, Step = 0 });
-        return View("Invite", new AuthInviteViewModel { Token = token, Email = invite.Email, Role = invite.Role, DisplayName = invite.DisplayName });
+        return View("Invite", InviteForm(token!, invite));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Invite(AuthInviteViewModel input)
+    public async Task<IActionResult> Invite(AuthInviteViewModel input, CancellationToken cancellationToken)
     {
         if (!InvitationRegistry.TryGet(input.Token, out var invite) || invite is null)
         {
-            ModelState.AddModelError(string.Empty, "This invitation is invalid or expired.");
-            input.Step = 0;
-            return View(input);
-        }
-        if (string.Equals(input.Decision, "decline", StringComparison.OrdinalIgnoreCase))
-        {
-            InvitationRegistry.Consume(input.Token, out _);
-            TempData["Notice"] = "The invitation was declined.";
-            return RedirectToAction(nameof(Login));
-        }
-        if (!string.Equals(input.Decision, "accept", StringComparison.OrdinalIgnoreCase))
-        {
-            ModelState.AddModelError(nameof(input.Decision), "Choose whether to accept or decline.");
-            input.Step = 1;
-            input.Email = invite.Email;
-            input.Role = invite.Role;
-            return View(input);
-        }
-        if (string.IsNullOrWhiteSpace(input.DisplayName))
-        {
-            input.Step = 2;
-            input.Email = invite.Email;
-            input.Role = invite.Role;
-            return View(input);
-        }
-        if (!InvitationRegistry.Consume(input.Token, out invite) || invite is null)
-        {
-            ModelState.AddModelError(string.Empty, "This invitation has already been used or expired.");
+            ModelState.AddModelError(string.Empty, "This invitation is invalid, expired, revoked, or already used.");
             input.Step = 0;
             return View(input);
         }
 
-        var displayName = input.DisplayName.Trim();
-        var badge = invite.Role switch { "utility" => "UTILITY ADMIN", "beadle" => "BEADLE (INVITE-ASSIGNED)", _ => "INSTRUCTOR (INVITE-ASSIGNED)" };
-        var target = invite.Role switch { "utility" => "/Utility/Dashboard", "beadle" => "/Beadle/Dashboard", _ => "/Instructor/Dashboard" };
-        StaffDirectory[invite.Email] = (invite.Role, badge, displayName, target);
-        TempData["Success"] = "Invitation accepted. You can now sign in with your personal email.";
+        var form = InviteForm(input.Token, invite);
+        form.DisplayName = input.DisplayName;
+        if (string.IsNullOrWhiteSpace(input.DisplayName) || input.DisplayName.Trim().Length < 2)
+            ModelState.AddModelError(nameof(input.DisplayName), "Enter the name to show in RoomRadar.");
+        if (string.IsNullOrWhiteSpace(input.Password) || input.Password.Length < 8)
+            ModelState.AddModelError(nameof(input.Password), "Use a password of at least 8 characters.");
+        if (!string.Equals(input.Password, input.ConfirmPassword, StringComparison.Ordinal))
+            ModelState.AddModelError(nameof(input.ConfirmPassword), "The passwords do not match.");
+        if (!ModelState.IsValid) return View(form);
+
+        var created = await _accounts.CreateInvitedAccountAsync(invite.Email, input.DisplayName, input.Password, invite.Role, cancellationToken);
+        if (created.Outcome == "rejected")
+        {
+            ModelState.AddModelError(string.Empty, created.Message);
+            return View(form);
+        }
+
+        if (!InvitationRegistry.Consume(input.Token, out invite) || invite is null)
+        {
+            ModelState.AddModelError(string.Empty, "This invitation has already been used or expired.");
+            form.Step = 0;
+            return View(form);
+        }
+
+        if (invite.Role == "beadle")
+            PlaceholderFloorData.ActivateBeadleInvite(invite.Email, invite.Section, invite.Subject, input.DisplayName.Trim());
+
+        TempData["Success"] = created.Outcome == "same-role"
+            ? "This email already has an account. Sign in with it. The invitation is now closed."
+            : "Invitation accepted. You can now sign in with your personal email.";
         return RedirectToAction(nameof(Login));
     }
+
+    private static AuthInviteViewModel InviteForm(string token, Invitation invite) => new()
+    {
+        Token = token,
+        Email = invite.Email,
+        Role = invite.Role,
+        RoleLabel = invite.Role switch
+        {
+            "utility" => "Utility",
+            "beadle" => "Beadle",
+            _ => "Professor"
+        },
+        Section = invite.Section,
+        Subject = invite.Subject,
+        Step = 1
+    };
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -248,14 +259,9 @@ public class AuthController : Controller
             {
                 Email = email,
                 Role = user!.Role,
-                Badge = user.Role.ToUpperInvariant(),
+                Badge = StaffSession.BadgeFor(user.Role),
                 DisplayName = user.DisplayName,
-                TargetUrl = user.Role switch
-                {
-                    "utility" => "/Utility/Dashboard",
-                    "beadle" => "/Beadle/Dashboard",
-                    _ => "/Instructor/Dashboard"
-                },
+                TargetUrl = StaffSession.HomeFor(user.Role),
                 ExpiresAtUtc = DateTimeOffset.UtcNow.AddMinutes(10),
                 RemainingAttempts = 3,
                 DatabaseAccount = true
@@ -445,14 +451,9 @@ public class AuthController : Controller
             {
                 Email = lookupEmail,
                 Role = user!.Role,
-                Badge = user.Role.ToUpperInvariant(),
+                Badge = StaffSession.BadgeFor(user.Role),
                 DisplayName = user.DisplayName,
-                TargetUrl = user.Role switch
-                {
-                    "utility" => "/Utility/Dashboard",
-                    "beadle" => "/Beadle/Dashboard",
-                    _ => "/Instructor/Dashboard"
-                },
+                TargetUrl = StaffSession.HomeFor(user.Role),
                 ExpiresAtUtc = DateTimeOffset.UtcNow.AddMinutes(10),
                 RemainingAttempts = 3
             };

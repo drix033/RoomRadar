@@ -133,9 +133,9 @@ Each Must task in the [implementation plan](implementation-plan.md) should produ
 
 ## Current implementation status
 
-- **Implemented:** SQL Server Express for rooms, schedules, accounts, codes, and history; the public floor map; sign-in, forgot password, and role workspaces; schedule edits, overlap checks, beadle requests, approvals, maintenance locks, and semester reset.
-- **Left out:** room-use requests, permanent beadle replacement outside handover, schedule-change emails, and undoing a semester reset. There is no JSON API.
-- **Verification available:** `dotnet build` and `dotnet test`. The last recorded test run was 18 passing tests. Browser checks are manual.
+- **Implemented:** EF Core code-first on SQL Server Express for rooms, schedules, accounts, codes, history, and the workflow snapshot. Also implemented: the public floor map; invitation-only sign-in, forgot password, and role workspaces; weekday schedule boards; overlap checks; beadle requests; professor approval and utility confirmation; maintenance locks; and semester reset.
+- **Left out:** room-use requests, permanent beadle replacement outside handover, schedule-change emails, and undoing a semester reset. There is no JSON API. The beadle timetable still reads Friday.
+- **Verification available:** `dotnet build` and `dotnet test`. The last recorded test run was 32 passing tests. Browser checks are manual.
 
 ## Decisions still required
 

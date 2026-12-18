@@ -1,6 +1,6 @@
 # FE-007: Utility room administration
 
-**Status:** Layout accepted. A lock set here is written to the SQL Server room and shown on the public map. The utility Friday board can add, edit, and remove a published class.
+**Status:** Layout accepted. A lock set here is written to the SQL Server room and shown on the public map. The schedule board follows the selected weekday and can add, edit, and remove a published class for that day. The system administrator sees this board. The Requests tab does not.
 
 **Where it lives:** `Utility/Dashboard` tabs `rooms` and `schedules`. Post: `SetRoomStatus`.
 
@@ -15,7 +15,7 @@
 
 ## Still not done
 
-- The Friday editor can change a published class. A preview of every field utility may edit beyond room and time is not a separate spec.
+- The editor can change a published class on its stored weekday. A preview of every field utility may edit beyond room and time is not a separate spec.
 
 ## Acceptance still open
 

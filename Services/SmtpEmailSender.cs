@@ -21,7 +21,7 @@ public class SmtpEmailSender : IEmailSender
         _mail = mail.Value;
     }
 
-    public async Task SendAsync(string toAddress, string subject, string body, CancellationToken cancellationToken = default)
+    public async Task SendAsync(string toAddress, string subject, string body, CancellationToken cancellationToken = default, bool isHtml = false)
     {
         if (!_mail.IsConfigured)
             throw new InvalidOperationException("Mail is not configured. Set Mail:Host, Mail:FromAddress, Mail:Username, and Mail:Password.");
@@ -32,7 +32,7 @@ public class SmtpEmailSender : IEmailSender
             From = new MailAddress(_mail.FromAddress.Trim(), _mail.FromName),
             Subject = subject,
             Body = body,
-            IsBodyHtml = false
+            IsBodyHtml = isHtml
         };
         message.To.Add(new MailAddress(to));
 
@@ -55,7 +55,7 @@ public class SmtpEmailSender : IEmailSender
             throw new InvalidOperationException(
                 rejected
                     ? "Gmail refused the RoomRadar mailbox sign-in. Create an app password for the sending account, then restart the app."
-                    : "The verification email could not be sent. Check the address and try again.",
+                    : "The email could not be sent. Check the address and try again.",
                 ex);
         }
 #pragma warning restore SYSLIB0014
@@ -64,7 +64,9 @@ public class SmtpEmailSender : IEmailSender
         {
             ToAddress = to.ToLowerInvariant(),
             Subject = subject,
-            Body = "Verification code sent.",
+            Body = subject.Contains("invitation", StringComparison.OrdinalIgnoreCase)
+                ? "Invitation sent."
+                : "Verification code sent.",
             CreatedAtUtc = DateTime.UtcNow
         });
         await _db.SaveChangesAsync(cancellationToken);

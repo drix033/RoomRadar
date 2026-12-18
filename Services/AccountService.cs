@@ -22,8 +22,10 @@ public class AccountService
     {
         var demos = new (string Email, string Name, string Role)[]
         {
-            ("r.bautista@pup.edu.ph", "R. Bautista · Facilities", "utility"),
+            ("r.bautista@pup.edu.ph", "R. Bautista · System Administrator", "systemadmin"),
+            ("l.santos@pup.edu.ph", "L. Santos · Utility", "utility"),
             ("d.reyes@pup.edu.ph", "Prof. D. Reyes", "professor"),
+            ("j.navarro@pup.edu.ph", "Prof. J. Navarro", "professor"),
             ("maria.lopez@iskolarngbayan.pup.edu.ph", "Maria Lopez · BSIT31D", "beadle")
         };
 
@@ -41,7 +43,61 @@ public class AccountService
             });
         }
 
+        var seededAdmin = await _db.Users.FirstOrDefaultAsync(user => user.Email == "r.bautista@pup.edu.ph", cancellationToken);
+        if (seededAdmin is { IsDemo: true, Role: "utility" })
+        {
+            seededAdmin.Role = "systemadmin";
+            seededAdmin.DisplayName = "R. Bautista · System Administrator";
+        }
+
         await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<(string Outcome, string Message)> CreateInvitedAccountAsync(
+        string email,
+        string displayName,
+        string password,
+        string role,
+        CancellationToken cancellationToken = default)
+    {
+        email = email.Trim().ToLowerInvariant();
+        displayName = displayName.Trim();
+        role = role.Trim().ToLowerInvariant();
+        if (role is not ("utility" or "professor" or "beadle"))
+            return ("rejected", "This invitation does not grant an account.");
+        if (displayName.Length < 2)
+            return ("rejected", "Enter the name to show in RoomRadar.");
+        if (password.Length < 8)
+            return ("rejected", "Use a password of at least 8 characters.");
+
+        var existing = await _db.Users.FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
+        if (existing is not null)
+        {
+            return string.Equals(existing.Role, role, StringComparison.OrdinalIgnoreCase)
+                ? ("same-role", "This email already has a RoomRadar account. Sign in with it.")
+                : ("rejected", "This email already has a RoomRadar account with a different role.");
+        }
+
+        _db.Users.Add(new AppUser
+        {
+            Email = email,
+            DisplayName = displayName,
+            Role = role,
+            PasswordHash = PasswordHasher.Hash(password),
+            IsActive = true,
+            IsDemo = false
+        });
+        _db.ChangeLogs.Add(new ChangeLog
+        {
+            ActorEmail = email,
+            ActorName = displayName,
+            Area = "account",
+            Summary = $"Accepted a {role} invitation.",
+            OldValue = "invited",
+            NewValue = "active"
+        });
+        await _db.SaveChangesAsync(cancellationToken);
+        return ("created", "Account created. Sign in with your email to receive a verification code.");
     }
 
     public async Task<(bool Ok, string Message)> RegisterAsync(string email, string password, string displayName, string role, CancellationToken cancellationToken = default)
@@ -92,7 +148,7 @@ public class AccountService
         var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
         if (user is null) return (false, "missing", null);
         if (user.IsRejected) return (false, "This account was declined.", null);
-        if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
+        if (!user.IsActive) return (false, "This account is not active.", null);
         if (!PasswordHasher.Verify(password, user.PasswordHash)) return (false, "The email or password is incorrect.", null);
 
         var issued = await IssueCodeAsync(user, "signin", cancellationToken);
@@ -105,7 +161,7 @@ public class AccountService
         var user = await _db.Users.FirstOrDefaultAsync(item => item.Email == email, cancellationToken);
         if (user is null) return (false, "missing", null);
         if (user.IsRejected) return (false, "This account was declined.", null);
-        if (!user.IsActive) return (false, "This account is waiting for utility approval.", null);
+        if (!user.IsActive) return (false, "This account is not active.", null);
         return await IssueCodeAsync(user, "signin", cancellationToken);
     }
 
@@ -248,31 +304,6 @@ public class AccountService
 
     public async Task<AppUser?> FindAsync(string email, CancellationToken cancellationToken = default) =>
         await _db.Users.FirstOrDefaultAsync(user => user.Email == email.Trim().ToLowerInvariant(), cancellationToken);
-
-    public async Task<IReadOnlyList<AppUser>> PendingAccountsAsync(CancellationToken cancellationToken = default) =>
-        await _db.Users.AsNoTracking()
-            .Where(user => !user.IsActive && !user.IsRejected)
-            .OrderBy(user => user.CreatedAtUtc)
-            .ToListAsync(cancellationToken);
-
-    public async Task<(bool Ok, string Message)> DecideAccountAsync(int userId, bool approve, string actorEmail, string actorName, CancellationToken cancellationToken = default)
-    {
-        var user = await _db.Users.FirstOrDefaultAsync(item => item.Id == userId, cancellationToken);
-        if (user is null || user.IsActive || user.IsRejected) return (false, "That account is no longer waiting.");
-        user.IsActive = approve;
-        user.IsRejected = !approve;
-        _db.ChangeLogs.Add(new ChangeLog
-        {
-            ActorEmail = actorEmail,
-            ActorName = actorName,
-            Area = "account",
-            Summary = approve ? $"Approved {user.Email}." : $"Declined {user.Email}.",
-            OldValue = "pending",
-            NewValue = approve ? "active" : "declined"
-        });
-        await _db.SaveChangesAsync(cancellationToken);
-        return (true, approve ? $"Approved {user.DisplayName}." : $"Declined {user.DisplayName}.");
-    }
 
     private static string RandomCode() => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
 }

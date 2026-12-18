@@ -15,7 +15,7 @@
 
 ## Still not done
 
-- Nothing further on the lock itself. Utility schedule writes use the same hourly slots and touching rule as professor writes.
+- Nothing further on the lock itself. Utility schedule writes use the same hourly slots and touching rule as professor writes, and a new class is stored on the weekday selected on the board.
 
 ## Acceptance still open
 

@@ -8,7 +8,7 @@
 
 - A professor session is required for invite and remove.
 - The invite is stored in the workflow snapshot and reloads on startup.
-- The invitation page accepts or declines that token and can set a display name.
+- The invitation page creates the beadle account when that email has none. The email is locked, the class comes from the invitation, and the link expires in 7 days. A used, revoked, or expired link is rejected. The raw token is not stored.
 - Removing a beadle also removes that beadle's pending requests.
 
 ## Still not done

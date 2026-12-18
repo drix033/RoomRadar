@@ -989,6 +989,27 @@ main > section.max-w-6xl {
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+.tt-block.is-own {
+  z-index: 1;
+  background: var(--tt-own-bg);
+  color: var(--tt-own-text);
+  border: 2px solid var(--tt-own-border);
+}
+.tt-block.is-own > span { opacity: 0.92; }
+.tt-block.is-own.status-broken {
+  background: var(--st-broken-bg);
+  color: var(--st-broken-text);
+  border: 2px solid var(--st-broken-border);
+}
+.tt-block.is-background {
+  z-index: 0;
+  background: var(--tt-back-bg);
+  color: var(--tt-back-text);
+  border: 1px solid var(--tt-back-border);
+  opacity: 1;
+}
+.tt-block.is-background strong,
+.tt-block.is-background > span { font-weight: 500; opacity: 0.8; }
 .tt-block.is-selected { box-shadow: 0 0 0 2px #df0139; }
 .tab-count {
   display: inline-flex;

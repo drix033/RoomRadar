@@ -109,6 +109,18 @@ public class SubjectAssignmentTests
     }
 
     [Fact]
+    public void ProfessorBeadleListHidesOtherProfessorsSections()
+    {
+        var beadles = PlaceholderFloorData
+            .BuildInstructorDashboard("Prof. D. Reyes", "beadles", null, null, null, null)
+            .Beadles;
+
+        Assert.Contains(beadles, item => item.Section == "BSIT31D" && item.Subject == "Web Development" && item.CourseCode == "COMP-018");
+        Assert.DoesNotContain(beadles, item => item.Section == "BSCS21N");
+        Assert.All(beadles, item => Assert.True(PlaceholderFloorData.OwnsSubject("Prof. D. Reyes", item.Section, item.Subject)));
+    }
+
+    [Fact]
     public void ProfessorCannotRemoveAnotherProfessorsBeadle()
     {
         var result = PlaceholderFloorData.TryRemoveBeadle(2, "Prof. D. Reyes");

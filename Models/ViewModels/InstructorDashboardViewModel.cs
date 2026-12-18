@@ -22,12 +22,19 @@ public class InstructorDashboardViewModel
     public IReadOnlyList<SubjectChoiceViewModel> OwnedSubjects { get; set; } = Array.Empty<SubjectChoiceViewModel>();
     public IReadOnlyList<string> History { get; set; } = Array.Empty<string>();
     public InviteBeadleForm InviteBeadleForm { get; set; } = new();
+    public IReadOnlyList<InvitationRow> SentInvitations { get; set; } = Array.Empty<InvitationRow>();
 }
 
 public class TimeOptionViewModel
 {
     public int Minutes { get; set; }
     public string Label { get; set; } = string.Empty;
+}
+
+public class WeekdayChipsViewModel
+{
+    public string SelectedDay { get; set; } = "Fri";
+    public string Tab { get; set; } = "schedules";
 }
 
 public class TimetableBoardViewModel
@@ -37,7 +44,9 @@ public class TimetableBoardViewModel
     public string? SelectedSlotId { get; set; }
     public string? Controller { get; set; }
     public string? Tab { get; set; }
+    public string? Day { get; set; }
     public string StatusFilter { get; set; } = "all";
+    public bool HighlightOwn { get; set; }
 }
 
 public class TimetableSlotViewModel
@@ -50,6 +59,7 @@ public class TimetableSlotViewModel
     public int EndMinutes { get; set; }
     public string TimeLabel { get; set; } = string.Empty;
     public string DateLabel { get; set; } = string.Empty;
+    public DayOfWeek Day { get; set; } = DayOfWeek.Friday;
     public string Section { get; set; } = string.Empty;
     public string Subject { get; set; } = string.Empty;
     public string? CourseCode { get; set; }
@@ -71,6 +81,7 @@ public class InstructorAddScheduleForm
     public string Subject { get; set; } = "Web Development";
     public string Professor { get; set; } = "Prof. D. Reyes";
     public string ScheduleType { get; set; } = "onetime";
+    public string Day { get; set; } = "Fri";
 }
 
 public class InstructorEditScheduleForm
@@ -113,6 +124,7 @@ public class BeadleAssignmentViewModel
     public string Email { get; set; } = string.Empty;
     public string Section { get; set; } = string.Empty;
     public string Subject { get; set; } = string.Empty;
+    public string CourseCode { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public string StatusClass { get; set; } = "status-available";
     public string ActionLabel { get; set; } = "Remove";

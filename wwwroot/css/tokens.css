@@ -90,6 +90,13 @@
   --st-info-text: #1D4ED8;
   --st-info-border: #BFDBFE;
 
+  --tt-own-bg: #F8D0D8;
+  --tt-own-text: #5C0816;
+  --tt-own-border: #7B0D1E;
+  --tt-back-bg: rgba(24, 24, 27, 0.035);
+  --tt-back-text: #8A847C;
+  --tt-back-border: rgba(24, 24, 27, 0.10);
+
   --btn-approve-bg: #047857;
   --btn-approve-hover: #065F46;
 }
@@ -143,6 +150,13 @@
   --st-info-text: #93C5FD;
   --st-info-border: rgba(59, 130, 246, 0.36);
 
+  --tt-own-bg: rgba(223, 1, 57, 0.42);
+  --tt-own-text: #FFE4EA;
+  --tt-own-border: #ff5c82;
+  --tt-back-bg: rgba(255, 255, 255, 0.035);
+  --tt-back-text: rgba(226, 226, 226, 0.42);
+  --tt-back-border: rgba(255, 255, 255, 0.10);
+
   --btn-approve-bg: #059669;
   --btn-approve-hover: #047857;
 }
@@ -194,6 +208,13 @@
   --st-info-bg: rgba(59, 130, 246, 0.15);
   --st-info-text: #93C5FD;
   --st-info-border: rgba(59, 130, 246, 0.30);
+
+  --tt-own-bg: rgba(255, 26, 83, 0.40);
+  --tt-own-text: #FFE4EA;
+  --tt-own-border: #ff6b8f;
+  --tt-back-bg: rgba(255, 255, 255, 0.03);
+  --tt-back-text: rgba(242, 242, 247, 0.38);
+  --tt-back-border: rgba(255, 255, 255, 0.08);
 
   --btn-approve-bg: #059669;
   --btn-approve-hover: #047857;

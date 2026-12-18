@@ -222,6 +222,9 @@ public static class PlaceholderFloorData
     private static string FormatClock(DateTime now) =>
         now.ToString("h:mm:ss tt", CultureInfo.InvariantCulture);
 
+    public static (string Short, string Full, DayOfWeek Day) SelectedDay(string? day) =>
+        ResolveSelectedDay(day, NowInManila());
+
     private static (string Short, string Full, DayOfWeek Day) ResolveSelectedDay(string? day, DateTime now)
     {
         var requested = day?.Trim();
@@ -584,6 +587,7 @@ public static class PlaceholderFloorData
                     Email = b.Email,
                     Section = b.Section,
                     Subject = b.Subject,
+                    CourseCode = CourseCodeFor(null, b.Subject) ?? string.Empty,
                     Status = b.Status,
                     StatusClass = b.StatusClass,
                     ActionLabel = b.ActionLabel
@@ -717,11 +721,17 @@ public static class PlaceholderFloorData
 
     public static IReadOnlyList<TimetableSlotViewModel> WithFridayClasses(
         IReadOnlyList<TimetableSlotViewModel> memorySlots,
-        IReadOnlyList<TimetableSlotViewModel> fridaySlots)
+        IReadOnlyList<TimetableSlotViewModel> fridaySlots) =>
+        WithDayClasses(memorySlots, fridaySlots, DayOfWeek.Friday);
+
+    public static IReadOnlyList<TimetableSlotViewModel> WithDayClasses(
+        IReadOnlyList<TimetableSlotViewModel> memorySlots,
+        IReadOnlyList<TimetableSlotViewModel> daySlots,
+        DayOfWeek day)
     {
-        var pending = memorySlots.Where(slot => slot.IsPending);
+        var pending = memorySlots.Where(slot => slot.IsPending && DayOfLabel(slot.DateLabel) == day);
         return pending
-            .Concat(fridaySlots)
+            .Concat(daySlots)
             .OrderBy(slot => slot.Room)
             .ThenBy(slot => slot.StartMinutes)
             .ToList();
@@ -769,9 +779,7 @@ public static class PlaceholderFloorData
         Subject = schedule.Subject,
         CourseCode = schedule.CourseCode,
         Faculty = schedule.Faculty,
-        Day = string.Equals(schedule.Kind, "permanent", StringComparison.OrdinalIgnoreCase)
-            ? DayOfWeek.Friday
-            : WeekdayOfLabel(schedule.DateLabel) ?? DayOfWeek.Friday,
+        Day = WeekdayOfLabel(schedule.DateLabel) ?? DayOfWeek.Friday,
         IsPending = schedule.IsPending
     };
 
@@ -789,9 +797,10 @@ public static class PlaceholderFloorData
         var startCol = MinutesToGridCol(form.StartMinutes);
         var endCol = MinutesToGridCol(form.EndMinutes);
 
+        var selected = SelectedDay(form.Day);
         lock (SyncRoot)
         {
-            var conflict = CheckConflictUnlocked(room, UpcomingFridayLabel(NowInManila()), form.StartMinutes, form.EndMinutes, null);
+            var conflict = CheckConflictUnlocked(room, selected.Short, form.StartMinutes, form.EndMinutes, null);
             if (conflict is not null) return (false, conflict, null);
 
             var startLabel = FormatMinutesToTimeLabel(form.StartMinutes);
@@ -813,10 +822,10 @@ public static class PlaceholderFloorData
                 CourseCode = form.CourseCode.Trim().ToUpperInvariant(),
                 Faculty = professor,
                 Kind = form.ScheduleType == "permanent" ? "permanent" : "onetime",
-                DateLabel = UpcomingFridayLabel(NowInManila())
+                DateLabel = selected.Short
             });
 
-            return (true, $"Scheduled {section} in {room} ({startLabel}–{endLabel}).", scheduleId);
+            return (true, $"Scheduled {section} in {room} on {selected.Full} ({startLabel}–{endLabel}).", scheduleId);
         }
     }
 
@@ -986,6 +995,36 @@ public static class PlaceholderFloorData
                 ActionLabel = "Cancel"
             });
             return (true, $"Beadle invitation sent to {email}.");
+        }
+    }
+
+    public static void RemovePendingBeadle(string email, string? section, string? subject)
+    {
+        lock (SyncRoot)
+        {
+            Beadles.RemoveAll(beadle =>
+                string.Equals(beadle.Email, email, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(beadle.Section, section, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(beadle.Subject, subject, StringComparison.OrdinalIgnoreCase)
+                && beadle.Status == "Invite pending");
+        }
+    }
+
+    public static void ActivateBeadleInvite(string email, string? section, string? subject, string displayName)
+    {
+        lock (SyncRoot)
+        {
+            foreach (var beadle in Beadles.Where(item =>
+                string.Equals(item.Email, email, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(item.Section, section, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(item.Subject, subject, StringComparison.OrdinalIgnoreCase)
+                && item.Status == "Invite pending"))
+            {
+                beadle.Name = displayName;
+                beadle.Status = "Active";
+                beadle.StatusClass = "status-available";
+                beadle.ActionLabel = "Remove";
+            }
         }
     }
 
@@ -1432,7 +1471,8 @@ public static class PlaceholderFloorData
             {
                 Key = SubjectKey(normalizedSection, normalizedSubject),
                 Section = normalizedSection,
-                Subject = normalizedSubject
+                Subject = normalizedSubject,
+                CourseCode = CourseCodeFor(null, normalizedSubject) ?? string.Empty
             });
         }
 
