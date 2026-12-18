@@ -28,7 +28,7 @@ Utility staff and administrators supply and maintain room/class records. The act
 2. After valid credentials, send a 6-digit code to that email. Demo accounts show `482901` on the page.
 3. Do not create a session until the code is verified.
 4. The code lasts 10 minutes and allows 3 wrong entries. After the third failure, that code is dead. A new code can be requested. The account is not locked. Forgot password uses a separate code.
-5. A new professor stays inactive until a utility account approves them. The first utility account is active. A later utility account waits for an active utility account.
+5. There is no public registration and no account-approval queue. The seeded system administrator invites utility personnel. A utility account invites professors by email. A professor invites a beadle for one class. The invitation lasts 7 days. Expired, revoked, and used invitations are rejected. The role is taken from the invitation, not from a registration form. Accepting the invitation creates an active account.
 6. A session lasts 6 hours.
 
 ## Logical operations (endpoint paths and methods TBD)
@@ -39,7 +39,7 @@ Utility staff and administrators supply and maintain room/class records. The act
 | View a room and its schedule | Public | Return public room/schedule fields only. Use Philippine time and 7:30 AM–9:00 PM schedule window. |
 | Submit credentials and request code | Professor, beadle, utility | Validate credentials, deliver verification code, and do not issue an app session yet. Account activation must be checked. |
 | Verify code and establish session | Professor, beadle, utility | Enforce expiry and attempt rules; create a session only after successful verification and account activation. |
-| Create/update/delete schedule | Professor for own classes; utility for all rooms | Validate actor permissions, schedule type, allowed time window, and same-room overlap. Exact fields and recurrence model TBD. |
+| Create/update/delete schedule | Professor for own classes; utility and the system administrator for all rooms | Validate the actor, the selected weekday, the hourly window, and same-room overlap. A professor can see every class that day and can change only their own. |
 | Assign/revoke beadle | Professor for own class; utility revocation per FSD | Scope assignment by subject/year/section using approved source lists. Assignment removal disables future actions; pending-request handling TBD. |
 | Submit one-time change proposal | Beadle for assigned subject; professor/utility for permitted changes | Keep proposal separate from active schedule while pending. No overlap may be introduced. |
 | Approve/reject beadle proposal | Responsible professor | Only one valid decision; approval applies the one-time change; rejection preserves active schedule and is recorded. Stale/concurrent decisions TBD. |

@@ -22,7 +22,7 @@
 
 - [x] The three tabs, calendar fill, and handover card exist.
 - [x] The form only offers subjects assigned to that beadle.
-- [x] Pending requests stay marked pending and reload after a restart, separate from published Friday classes.
+- [x] Pending requests stay marked pending and reload after a restart, separate from published classes.
 
 ## Depends on
 

@@ -21,17 +21,17 @@ RoomRadar is the web application for room availability and schedule management i
 - Professors, beadles, and utility personnel sign in with a personal email and password, then a 6-digit code. Real accounts receive the code by email. Demo accounts show `482901` on the page. Forgot password uses a separate code and then saves a password of at least 8 characters.
 - The code lasts 10 minutes and allows 3 wrong entries. After the third wrong entry the code is dead and a new one can be requested. The account is not locked.
 - A signed-in session lasts 6 hours. The FSD's 12-hour session was not used.
-- Professor accounts require utility approval. A later utility account stays inactive until a main utility admin or a representative approves it. The first utility account is active.
+- There is no public registration. The seeded `r.bautista@pup.edu.ph` account is the System Administrator and invites utility personnel. A utility account invites professors. A professor invites a beadle for one class. The invitation lasts 7 days, the email is locked, and the role comes from the invitation. There is no account-approval queue. Utility personnel confirm instructor-approved room requests.
 - Passwords must never be stored in plain text.
 - The application enforces permissions by role for professors, beadles, and utility personnel.
 
 ### Schedule and approval workflows
 
 - A schedule change cannot create an overlapping schedule for the same room. Times step by the hour from 7:30 AM through 9:00 PM. Touching endpoints are allowed. The lecture labs are S511, S510, S508, and S501 through S504. A course code fills the subject name. COMP-018 is Web Development.
-- Professors manage their own class schedules and assign or remove beadles for selected subjects.
+- The professor timetable follows the selected weekday and shows every class that day. That professor's classes are highlighted. Only those classes can be edited or removed. A new booking uses the selected day. Professors assign or remove beadles for their own sections and subjects.
 - A beadle can propose one-time changes only for subjects assigned by that professor. The existing schedule remains in effect while pending; rejection leaves it unchanged, and the decision is recorded.
 - Professors can approve or reject beadle-submitted changes.
-- Utility personnel can create, edit, and delete schedules for all rooms, set/clear Broken or Unusable, approve professor accounts, and review schedule history.
+- Utility personnel can create, edit, and delete schedules for all rooms on the selected weekday, set or clear Broken or Unusable, invite professors by email, confirm instructor-approved room requests, and review schedule history. The system administrator uses that workspace except the Requests tab, and is the only account that can invite utility personnel.
 - Professors may change their own fixed weekly schedules; professors, utility personnel, and beadles may make permitted one-time changes. All same-room overlaps are blocked.
 - Pending beadle proposals are visible only to beadles, professors, and utility personnel. Every proposal requires professor approval; rejection preserves the active schedule and records the attempt.
 - Professors and utility personnel can remove beadle access. Beadle permission transfer is Should; permanent beadle changes with approval are Could.

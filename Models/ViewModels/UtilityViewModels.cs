@@ -11,10 +11,11 @@ public sealed class UtilityViewModels
     public IReadOnlyList<TimetableSlotViewModel> Schedules { get; set; } = Array.Empty<TimetableSlotViewModel>();
     public TimetableSlotViewModel? SelectedSchedule { get; set; }
     public string? EditingScheduleId { get; set; }
-    public IReadOnlyList<string> FacultyInvites { get; set; } = Array.Empty<string>();
+    public bool CanInviteUtility { get; set; }
+    public bool CanInviteProfessors { get; set; }
+    public IReadOnlyList<InvitationRow> SentInvitations { get; set; } = Array.Empty<InvitationRow>();
     public IReadOnlyList<BeadleAssignmentViewModel> Beadles { get; set; } = Array.Empty<BeadleAssignmentViewModel>();
     public IReadOnlyList<string> AuditLogs { get; set; } = Array.Empty<string>();
-    public IReadOnlyList<AccountApprovalItem> PendingAccounts { get; set; } = Array.Empty<AccountApprovalItem>();
     public IReadOnlyList<string> RoomCodes { get; set; } = Array.Empty<string>();
     public IReadOnlyList<TimeOptionViewModel> TimeOptions { get; set; } = Array.Empty<TimeOptionViewModel>();
     public InstructorAddScheduleForm ScheduleForm { get; set; } = new();
@@ -34,15 +35,20 @@ public sealed class UtilityRoomActionViewModel
     [Required] public string Status { get; set; } = string.Empty;
 }
 
-public sealed class AccountApprovalItem
-{
-    public int Id { get; set; }
-    public string Email { get; set; } = string.Empty;
-    public string DisplayName { get; set; } = string.Empty;
-    public string Role { get; set; } = string.Empty;
-}
-
 public sealed class UtilityFacultyInviteViewModel
 {
     [Required, EmailAddress] public string FacultyEmail { get; set; } = string.Empty;
+}
+
+public sealed class InvitationRow
+{
+    public string Id { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Section { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
+    public string RoleLabel { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string ExpiresLabel { get; set; } = string.Empty;
+    public bool CanRevoke { get; set; }
+    public bool CanResend { get; set; }
 }

@@ -3,7 +3,7 @@
     ViewData["Title"] = Model.Step == 2 ? "2FA Verification" : "Staff Login";
     ViewData["HeaderEyebrow"] = "ACCOUNT SIGN IN";
     ViewData["HeaderTitle"] = "PUP RoomRadar";
-    ViewData["HeaderSubtitle"] = "Sign in with your professor, utility, or beadle account";
+    ViewData["HeaderSubtitle"] = "Sign in with your invited RoomRadar account";
 
     var hasErrors = !ViewData.ModelState.IsValid;
     var otpDigits = (Model.OtpCode ?? string.Empty).PadRight(6).Substring(0, 6);
@@ -60,15 +60,16 @@
                             </button>
                         </form>
 
-                        <div class="flex items-center justify-between gap-3 text-xs">
+                        <div class="text-xs">
                             <a asp-action="ForgotPassword" class="font-semibold no-underline" style="color:var(--art-crimson-text)">Forgot password</a>
-                            <a asp-action="Register" class="font-semibold no-underline" style="color:var(--art-crimson-text)">Create an account</a>
                         </div>
                         <div class="pt-3 border-t art-border space-y-2">
                             <div class="text-[10px] font-bold uppercase tracking-wider art-text-muted">Quick demo role access</div>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button type="submit" form="demo-instructor" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Instructor</button>
-                                <button type="submit" form="demo-utility" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Utility Admin</button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="submit" form="demo-systemadmin" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">System Admin</button>
+                                <button type="submit" form="demo-utility" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Utility</button>
+                                <button type="submit" form="demo-instructor" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">D. Reyes</button>
+                                <button type="submit" form="demo-instructor-2" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">J. Navarro</button>
                                 <button type="submit" form="demo-beadle" class="btn-outline py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer">Class Beadle</button>
                             </div>
                         </div>
@@ -176,6 +177,8 @@
                 }
     </div>
 </section>
+<form id="demo-systemadmin" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="r.bautista@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
+<form id="demo-utility" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="l.santos@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
 <form id="demo-instructor" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="d.reyes@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
-<form id="demo-utility" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="r.bautista@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
+<form id="demo-instructor-2" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="j.navarro@pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>
 <form id="demo-beadle" method="post" asp-action="Login" class="hidden">@Html.AntiForgeryToken()<input type="hidden" name="Email" value="maria.lopez@iskolarngbayan.pup.edu.ph" /><input type="hidden" name="Password" value="test1234" /></form>

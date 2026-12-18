@@ -1,6 +1,6 @@
 # BE-008: Utility account and room-use approvals
 
-**Status:** Partial. Professor accounts stay inactive until a utility decision. A main utility admin or a representative approves a later utility account. Faculty invite links reload with the workflow snapshot.
+**Status:** Partial. The system administrator invites utility personnel. A utility account invites professors by email. Utility personnel confirm instructor-approved room requests. There is no account-approval queue. Faculty invitations reload from the workflow snapshot.
 
 **Where it lives:** `UtilityController.FinalizeRequest` and `InviteFaculty`.
 
@@ -8,24 +8,23 @@
 
 - A utility session is required.
 - Finalize confirms or declines a professor-approved request. Confirmation publishes the class when it does not clash.
-- Invite faculty is stored in the workflow snapshot.
-- A professor account stays inactive until a utility decision on the Accounts tab.
-- The first utility account is active. Later utility accounts stay inactive until a named verifier exists. This brief does not name that person.
+- A utility account sends a professor invitation. The system administrator sends a utility invitation. The email contains the registration link. The raw token is not stored.
+- New accounts are active when the invitation is accepted. There is no account-approval queue.
 
 ## Still not done
 
-- Room-use requests stay out. The owner limited rooms to a lecture or a related class. A main utility admin or a representative approves a later utility account.
+- Room-use requests stay out. The owner limited rooms to a lecture or a related class.
 
 ## Acceptance still open
 
 - [x] Utility can confirm or decline a professor-approved request, and confirmation publishes the class.
-- [x] Professor accounts stay inactive until a utility decision.
-- [x] Later utility accounts stay inactive until a main utility admin or a representative approves them. The first utility account is active.
+- [x] A utility account can invite a professor, and cannot invite another utility account.
+- [x] Only the seeded system administrator can invite a utility account.
 
 ## Depends on
 
-BE-002 and the open verifier question. The room-request card does not block or replace account approval.
+BE-002. Utility personnel confirm instructor-approved room requests. Account creation stays on the invitation.
 
 ## Handoff evidence
 
-`AccountService` and `UtilityController.DecideAccount`. Users are rows in SQL Server.
+`UtilityController.FinalizeRequest` and `InviteFaculty`. Users are rows in SQL Server.

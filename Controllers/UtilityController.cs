@@ -10,15 +10,16 @@ public sealed class UtilityController : Controller
     private readonly CampusDatabase _campus;
     private readonly AccountService _accounts;
     private readonly RoomAvailabilityService _availability;
+    private readonly IEmailSender _mail;
     private static readonly object AuditLock = new();
     private static readonly List<string> Audit = new();
-    private static readonly List<string> FacultyInvites = new();
 
-    public UtilityController(CampusDatabase campus, AccountService accounts, RoomAvailabilityService availability)
+    public UtilityController(CampusDatabase campus, AccountService accounts, RoomAvailabilityService availability, IEmailSender mail)
     {
         _campus = campus;
         _accounts = accounts;
         _availability = availability;
+        _mail = mail;
     }
 
     [HttpGet]
@@ -26,35 +27,33 @@ public sealed class UtilityController : Controller
     {
         if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
+        var selectedDay = PlaceholderFloorData.SelectedDay(day);
         var floor = PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, "schedules", filter, room, null, null);
-        var friday = await _campus.FridaySlotsAsync(staff.DisplayName, cancellationToken);
-        floor.FloorSchedules = PlaceholderFloorData.WithFridayClasses(floor.FloorSchedules, friday);
+        var classes = await _campus.SlotsForDayAsync(selectedDay.Day, staff.DisplayName, cancellationToken);
+        floor.FloorSchedules = PlaceholderFloorData.WithDayClasses(floor.FloorSchedules, classes, selectedDay.Day);
         var selectedSchedule = floor.FloorSchedules.FirstOrDefault(slot => slot.Id == scheduleId);
         var editingSchedule = selectedSchedule is not null
             && string.Equals(selectedSchedule.Id, editId, StringComparison.Ordinal)
             && selectedSchedule.Id.StartsWith("sql-", StringComparison.Ordinal)
             && !selectedSchedule.IsPending;
         var history = await _campus.HistoryAsync(null, cancellationToken);
-        var pending = await _accounts.PendingAccountsAsync(cancellationToken);
+        var activeTab = NormalizeTab(tab);
+        var isUtility = string.Equals(staff.Role, "utility", StringComparison.OrdinalIgnoreCase);
+        if (activeTab == "approvals" && !isUtility) activeTab = "rooms";
         return View(new UtilityViewModels
         {
-            ActiveTab = NormalizeTab(tab),
-            FloorMap = await _availability.GetFloorMapAsync(room, filter, day ?? "Fri", staff.DisplayName, cancellationToken),
+            ActiveTab = activeTab,
+            FloorMap = await _availability.GetFloorMapAsync(room, filter, selectedDay.Short, staff.DisplayName, cancellationToken),
             Rooms = PlaceholderFloorData.GetUtilityRooms(),
             FinalApprovals = PlaceholderFloorData.GetFinalApprovalRequests(),
             Schedules = floor.FloorSchedules,
             SelectedSchedule = selectedSchedule,
             EditingScheduleId = editingSchedule ? editId : null,
-            FacultyInvites = FacultyInvites.ToArray(),
+            CanInviteUtility = string.Equals(staff.Role, "systemadmin", StringComparison.OrdinalIgnoreCase),
+            CanInviteProfessors = string.Equals(staff.Role, "utility", StringComparison.OrdinalIgnoreCase),
+            SentInvitations = InvitationWorkflow.RowsFor(staff.Email),
             Beadles = PlaceholderFloorData.ListBeadles(),
             AuditLogs = history.Concat(Audit).ToArray(),
-            PendingAccounts = pending.Select(user => new AccountApprovalItem
-            {
-                Id = user.Id,
-                Email = user.Email,
-                DisplayName = user.DisplayName,
-                Role = user.Role
-            }).ToArray(),
             RoomCodes = PlaceholderFloorData.RoomCodes,
             TimeOptions = PlaceholderFloorData.GetThirtyMinuteTimeOptions()
         });
@@ -82,21 +81,15 @@ public sealed class UtilityController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> DecideAccount(int userId, bool approve, CancellationToken cancellationToken)
-    {
-        if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
-        var staff = StaffSession.Read(Request)!;
-        var result = await _accounts.DecideAccountAsync(userId, approve, staff.Email, staff.DisplayName, cancellationToken);
-        RecordAudit(result.Message);
-        TempData[result.Ok ? "Success" : "Error"] = result.Message;
-        return RedirectToAction(nameof(Dashboard), new { tab = "accounts" });
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> FinalizeRequest(string requestId, bool approve, CancellationToken cancellationToken)
     {
         if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
+        if (!string.Equals(staff.Role, "utility", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["Error"] = "Only utility personnel can confirm a room request.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "rooms" });
+        }
         var linkedBefore = PlaceholderFloorData.FindSchedule(PlaceholderFloorData.LinkedScheduleId(requestId));
         if (approve && linkedBefore is not null)
         {
@@ -141,11 +134,11 @@ public sealed class UtilityController : Controller
         var staff = StaffSession.Read(Request)!;
         if (!TryParseSqlId(form.ScheduleId, out var sqlId))
         {
-            TempData["Error"] = "Only a published Friday class can be changed here.";
+            TempData["Error"] = "Only a published class can be changed here.";
             return RedirectToAction(nameof(Dashboard), new { tab = "schedules" });
         }
 
-        var slot = (await _campus.FridaySlotsAsync(staff.DisplayName, cancellationToken)).FirstOrDefault(item => item.Id == form.ScheduleId);
+        var slot = await _campus.FindSqlSlotAsync(sqlId, staff.DisplayName, cancellationToken);
         var roomCode = form.Room ?? string.Empty;
         var roomProblem = PlaceholderFloorData.RoomCodes.Contains(roomCode, StringComparer.OrdinalIgnoreCase)
             ? null
@@ -155,10 +148,10 @@ public sealed class UtilityController : Controller
             : roomProblem
                 ?? PlaceholderFloorData.DescribeTimeProblem(form.StartMinutes, form.EndMinutes)
                 ?? PlaceholderFloorData.DescribeBookingConflict(roomCode, form.StartMinutes, form.EndMinutes, null)
-                ?? await _campus.FindFridayClashAsync(roomCode, form.StartMinutes, form.EndMinutes, sqlId, cancellationToken);
+                ?? await _campus.FindClashAsync(roomCode, slot?.Day ?? DayOfWeek.Friday, form.StartMinutes, form.EndMinutes, sqlId, cancellationToken);
         if (problem is null && slot is not null)
         {
-            await _campus.UpdateScheduleAsync(sqlId, roomCode, form.StartMinutes, form.EndMinutes, slot.Section, slot.Subject, slot.Faculty, DayOfWeek.Friday, staff.Email, cancellationToken);
+            await _campus.UpdateScheduleAsync(sqlId, roomCode, form.StartMinutes, form.EndMinutes, slot.Section, slot.Subject, slot.Faculty, slot.Day, staff.Email, cancellationToken);
             TempData["Success"] = $"Updated {slot.Section} to {roomCode}.";
         }
         else
@@ -176,11 +169,11 @@ public sealed class UtilityController : Controller
         var staff = StaffSession.Read(Request)!;
         if (!TryParseSqlId(scheduleId, out var sqlId))
         {
-            TempData["Error"] = "Only a published Friday class can be removed here.";
+            TempData["Error"] = "Only a published class can be removed here.";
             return RedirectToAction(nameof(Dashboard), new { tab = "schedules" });
         }
 
-        var slot = (await _campus.FridaySlotsAsync(staff.DisplayName, cancellationToken)).FirstOrDefault(item => item.Id == scheduleId);
+        var slot = await _campus.FindSqlSlotAsync(sqlId, staff.DisplayName, cancellationToken);
         if (slot is null)
         {
             TempData["Error"] = "Schedule entry not found.";
@@ -198,8 +191,9 @@ public sealed class UtilityController : Controller
     {
         if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
+        var selected = PlaceholderFloorData.SelectedDay(form.Day);
         var clash = ModelState.IsValid
-            ? await _campus.FindFridayClashAsync(form.Room, form.StartMinutes, form.EndMinutes, null, cancellationToken)
+            ? await _campus.FindClashAsync(form.Room, selected.Day, form.StartMinutes, form.EndMinutes, null, cancellationToken)
             : null;
         var result = clash is not null
             ? (Ok: false, Message: clash, ScheduleId: (string?)null)
@@ -212,7 +206,7 @@ public sealed class UtilityController : Controller
         }
         RecordAudit(result.Message);
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
-        return RedirectToAction(nameof(Dashboard), new { tab = "schedules" });
+        return RedirectToAction(nameof(Dashboard), new { tab = "schedules", day = selected.Short });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -220,25 +214,81 @@ public sealed class UtilityController : Controller
     {
         if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
-        if (!ModelState.IsValid)
+        if (!string.Equals(staff.Role, "utility", StringComparison.OrdinalIgnoreCase))
         {
-            TempData["Error"] = "Enter a valid faculty email.";
+            TempData["Error"] = "Only a utility account can invite a professor.";
             return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
         }
-        var display = input.FacultyEmail.Split('@')[0].Replace('.', ' ');
-        var result = PlaceholderFloorData.TryInviteFaculty(input.FacultyEmail, display);
-        if (result.Ok)
-        {
-            var token = InvitationRegistry.Create(input.FacultyEmail, "professor", display);
-            FacultyInvites.Insert(0, Url.Action("Invite", "Auth", new { token }, Request.Scheme) ?? $"Invitation token {token}");
-        }
-        if (result.Ok)
-        {
-            await _campus.RecordAsync(staff.Email, staff.DisplayName, "faculty", result.Message, cancellationToken);
-        }
-        RecordAudit(result.Message);
+        var result = await SendRoleInviteAsync(staff, "professor", input.FacultyEmail, null, null, cancellationToken);
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
         return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> InviteUtility(UtilityFacultyInviteViewModel input, CancellationToken cancellationToken)
+    {
+        if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
+        var staff = StaffSession.Read(Request)!;
+        if (!string.Equals(staff.Role, "systemadmin", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["Error"] = "Only the system administrator can invite a utility account.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
+        }
+        var result = await SendRoleInviteAsync(staff, "utility", input.FacultyEmail, null, null, cancellationToken);
+        TempData[result.Ok ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RevokeInvitation(string id, CancellationToken cancellationToken)
+    {
+        if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
+        var staff = StaffSession.Read(Request)!;
+        var result = InvitationWorkflow.Revoke(id, staff.Email);
+        if (result.Ok)
+            await _campus.RecordAsync(staff.Email, staff.DisplayName, "faculty", result.Message, cancellationToken);
+        TempData[result.Ok ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResendInvitation(string id, CancellationToken cancellationToken)
+    {
+        if (!StaffSession.HasRole(Request, "utility")) return RedirectToAction("Login", "Auth");
+        var staff = StaffSession.Read(Request)!;
+        var result = await InvitationWorkflow.ResendAsync(_mail, Url, Request, id, staff.Email, cancellationToken);
+        TempData[result.Ok ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Dashboard), new { tab = "faculty" });
+    }
+
+    private async Task<(bool Ok, string Message)> SendRoleInviteAsync(
+        AuthController.StaffSessionInfo staff,
+        string role,
+        string? email,
+        string? section,
+        string? subject,
+        CancellationToken cancellationToken)
+    {
+        email = (email ?? string.Empty).Trim().ToLowerInvariant();
+        if (!email.Contains('@') || email.StartsWith('@') || email.EndsWith('@'))
+            return (false, "Enter a personal email address.");
+        if (string.Equals(email, staff.Email, StringComparison.OrdinalIgnoreCase))
+            return (false, "Enter someone else's email.");
+        if (!InvitationRegistry.CanInvite(staff.Role, role))
+            return (false, "You cannot invite that role.");
+        if (await _accounts.FindAsync(email, cancellationToken) is not null)
+            return (false, "An account with that email already exists.");
+
+        var issued = InvitationRegistry.Create(email, role, staff.Email, staff.DisplayName, section, subject);
+        if (issued is null)
+            return (false, "An open invitation already exists for that email.");
+
+        var acceptUrl = Url.Action("Invite", "Auth", new { token = issued.RawToken }, Request.Scheme);
+        var result = await InvitationWorkflow.DeliverAsync(_mail, issued, acceptUrl, cancellationToken);
+        if (result.Ok)
+            await _campus.RecordAsync(staff.Email, staff.DisplayName, "faculty", result.Message, cancellationToken);
+        RecordAudit(result.Message);
+        return result;
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -288,7 +338,7 @@ public sealed class UtilityController : Controller
 
     private static string NormalizeTab(string? tab) => tab?.ToLowerInvariant() switch
     {
-        "approvals" or "schedules" or "faculty" or "audit" or "accounts" => tab.ToLowerInvariant(),
+        "approvals" or "schedules" or "faculty" or "audit" => tab.ToLowerInvariant(),
         _ => "rooms"
     };
 }

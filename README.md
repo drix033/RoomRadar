@@ -8,9 +8,10 @@ The app is ASP.NET Core MVC on .NET 11, with Razor views and Entity Framework Co
 
 - The public floor map shows the lecture labs in this order: S511, S510, S508, and S501 through S504. S505, S506, and the faculty areas are not lecture labs.
 - A room shows its code, name, seats, and status. A selected class shows the professor, subject, course code, section, and time. Broken and Unusable override a scheduled class. The alert is the room tile and the inspector note.
-- Professors manage their own section and subject, review beadle requests, and read their own history. A new professor stays inactive until a utility account approves them.
+- There is no public registration. The seeded account `r.bautista@pup.edu.ph` is the System Administrator. That account invites utility personnel. A utility account invites professors. A professor invites a beadle for one class on their own schedule. The invitation email contains a link that expires in 7 days. The invited email is locked, and the role comes from the invitation.
+- A professor's timetable follows the same weekday as the room-status map and shows every class that day. That professor's classes are highlighted. Other classes stay visible so a room is not booked twice, and they cannot be edited. A new booking uses the selected day. Professors review beadle requests and read their own history.
 - Beadles request a room for an assigned subject, with an optional second date on the same calendar, and can hand the role to a classmate. A beadle cannot hand the role to their own email.
-- Utility staff confirm or decline professor-approved requests, approve later accounts, mark a room Broken or Unusable, and can clear the semester schedules. The first utility account is active. A later utility account waits for approval.
+- Utility staff confirm or decline professor-approved room requests, mark a room Broken or Unusable, edit the selected weekday's schedule, and can clear the semester schedules. The system administrator uses the same workspace except the Requests tab, and is the only account that can invite utility personnel. There is no account-approval queue.
 - Sign-in uses a personal email and a password, then a 6-digit code. The code expires in 10 minutes and allows 3 tries. A session lasts 6 hours. Forgot password sends a separate code and then saves a new password of at least 8 characters.
 
 Room-use requests, permanent beadle replacement outside handover, schedule-change emails, and undoing a semester reset are not part of this release.
@@ -41,8 +42,10 @@ These accounts are created if they are missing. The password is `test1234`. In D
 
 | Role | Email |
 |---|---|
-| Utility | r.bautista@pup.edu.ph |
+| System Administrator | r.bautista@pup.edu.ph |
+| Utility | l.santos@pup.edu.ph |
 | Professor | d.reyes@pup.edu.ph |
+| Professor | j.navarro@pup.edu.ph |
 | Beadle | maria.lopez@iskolarngbayan.pup.edu.ph |
 
 ## Verification email

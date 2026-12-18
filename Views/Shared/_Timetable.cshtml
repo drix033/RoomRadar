@@ -63,13 +63,16 @@
                     var start = Math.Clamp(slot.StartMinutes, dayStart, dayEnd);
                     var end = Math.Clamp(slot.EndMinutes, start + 15, dayEnd);
                     var box = $"left:{Place(start)}%;width:{Place(end - start + dayStart)}%";
-                    var tone = slot.IsPending ? "status-broken" : slot.IsMine ? "status-info" : "art-subtle";
+                    var tone = !Model.HighlightOwn
+                        ? slot.IsPending ? "status-broken" : slot.IsMine ? "status-info" : "art-subtle"
+                        : slot.IsPending ? "status-broken is-own" : slot.IsMine ? "status-info is-own" : "is-background";
                     var badge = slot.IsNow ? "NOW" : slot.Badge;
                     if (!string.IsNullOrWhiteSpace(Model.Controller))
                     {
                         <a asp-controller="@Model.Controller"
                            asp-action="Dashboard"
                            asp-route-tab="@Model.Tab"
+                           asp-route-day="@Model.Day"
                            asp-route-scheduleId="@slot.Id"
                            class="tt-block @tone @(slot.Id == Model.SelectedSlotId ? "is-selected" : "")"
                            style="@box">

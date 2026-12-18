@@ -55,7 +55,10 @@ public sealed class SubjectChoiceViewModel
     public string Key { get; set; } = string.Empty;
     public string Section { get; set; } = string.Empty;
     public string Subject { get; set; } = string.Empty;
-    public string Label => $"{Section} · {Subject}";
+    public string CourseCode { get; set; } = string.Empty;
+    public string Label => string.IsNullOrWhiteSpace(CourseCode)
+        ? $"{Section} · {Subject}"
+        : $"{Section} · {CourseCode} · {Subject}";
 }
 
 public class BeadleDualRequestForm

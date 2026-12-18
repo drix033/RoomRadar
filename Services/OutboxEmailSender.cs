@@ -15,13 +15,16 @@ public class OutboxEmailSender : IEmailSender
         _db = db;
     }
 
-    public async Task SendAsync(string toAddress, string subject, string body, CancellationToken cancellationToken = default)
+    public async Task SendAsync(string toAddress, string subject, string body, CancellationToken cancellationToken = default, bool isHtml = false)
     {
+        var stored = subject.Contains("invitation", StringComparison.OrdinalIgnoreCase)
+            ? "Invitation sent."
+            : body;
         _db.EmailMessages.Add(new EmailMessage
         {
             ToAddress = toAddress.Trim().ToLowerInvariant(),
             Subject = subject,
-            Body = body,
+            Body = stored,
             CreatedAtUtc = DateTime.UtcNow
         });
         await _db.SaveChangesAsync(cancellationToken);

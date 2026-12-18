@@ -9,11 +9,15 @@ public sealed class InstructorController : Controller
 {
     private readonly CampusDatabase _campus;
     private readonly RoomAvailabilityService _availability;
+    private readonly AccountService _accounts;
+    private readonly IEmailSender _mail;
 
-    public InstructorController(CampusDatabase campus, RoomAvailabilityService availability)
+    public InstructorController(CampusDatabase campus, RoomAvailabilityService availability, AccountService accounts, IEmailSender mail)
     {
         _campus = campus;
         _availability = availability;
+        _accounts = accounts;
+        _mail = mail;
     }
 
     [HttpGet]
@@ -23,9 +27,14 @@ public sealed class InstructorController : Controller
         var staff = StaffSession.Read(Request)!;
         var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
         var model = PlaceholderFloorData.BuildInstructorDashboard(staff.DisplayName, tab, filter, room, scheduleId, editId, day: day, storedSubjects: storedSubjects);
-        model.FloorMap = await _availability.GetFloorMapAsync(room, filter, day, staff.DisplayName, cancellationToken);
+        var selectedDay = PlaceholderFloorData.SelectedDay(day);
+        model.FloorMap = await _availability.GetFloorMapAsync(room, filter, selectedDay.Short, staff.DisplayName, cancellationToken);
         model.History = await _campus.HistoryAsync(staff.Email, cancellationToken);
-        await ApplyFridayBoardAsync(model, staff.DisplayName, scheduleId, editId, cancellationToken);
+        model.SentInvitations = InvitationWorkflow.RowsFor(staff.Email)
+            .Where(invite => string.IsNullOrWhiteSpace(invite.Section)
+                || PlaceholderFloorData.OwnsSubject(staff.DisplayName, invite.Section, invite.Subject, storedSubjects))
+            .ToList();
+        await ApplyDayBoardAsync(model, staff.DisplayName, selectedDay.Day, scheduleId, editId, cancellationToken);
         return View(model);
     }
 
@@ -35,8 +44,9 @@ public sealed class InstructorController : Controller
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
         form.Professor = staff.DisplayName;
+        var selected = PlaceholderFloorData.SelectedDay(form.Day);
         var clash = ModelState.IsValid
-            ? await _campus.FindFridayClashAsync(form.Room, form.StartMinutes, form.EndMinutes, null, cancellationToken)
+            ? await _campus.FindClashAsync(form.Room, selected.Day, form.StartMinutes, form.EndMinutes, null, cancellationToken)
             : null;
         var result = clash is not null
             ? (Ok: false, Message: clash, ScheduleId: (string?)null)
@@ -52,7 +62,7 @@ public sealed class InstructorController : Controller
             await _campus.RecordAsync(staff.Email, staff.DisplayName, "rejected", result.Message, cancellationToken);
         }
         TempData[result.Ok ? "Success" : "Error"] = result.Message;
-        return RedirectToAction(nameof(Dashboard), new { tab = "schedules" });
+        return RedirectToAction(nameof(Dashboard), new { tab = "schedules", day = selected.Short });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -62,8 +72,7 @@ public sealed class InstructorController : Controller
         var staff = StaffSession.Read(Request)!;
         if (TryParseSqlId(form.ScheduleId, out var sqlId))
         {
-            var owned = await _campus.FridaySlotsAsync(staff.DisplayName, cancellationToken);
-            var slot = owned.FirstOrDefault(item => item.Id == form.ScheduleId);
+            var slot = await _campus.FindSqlSlotAsync(sqlId, staff.DisplayName, cancellationToken);
             var timeProblem = PlaceholderFloorData.DescribeTimeProblem(form.StartMinutes, form.EndMinutes);
             var roomProblem = PlaceholderFloorData.RoomCodes.Contains(form.Room ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 ? null
@@ -71,11 +80,11 @@ public sealed class InstructorController : Controller
             var roomCode = form.Room ?? string.Empty;
             var bookingProblem = roomProblem ?? timeProblem
                 ?? PlaceholderFloorData.DescribeBookingConflict(roomCode, form.StartMinutes, form.EndMinutes, null)
-                ?? await _campus.FindFridayClashAsync(roomCode, form.StartMinutes, form.EndMinutes, sqlId, cancellationToken);
+                ?? await _campus.FindClashAsync(roomCode, slot?.Day ?? DayOfWeek.Friday, form.StartMinutes, form.EndMinutes, sqlId, cancellationToken);
             var allowed = slot?.IsMine == true && bookingProblem is null;
             if (allowed)
             {
-                await _campus.UpdateScheduleAsync(sqlId, roomCode, form.StartMinutes, form.EndMinutes, slot!.Section, slot.Subject, slot.Faculty, DayOfWeek.Friday, staff.Email, cancellationToken);
+                await _campus.UpdateScheduleAsync(sqlId, roomCode, form.StartMinutes, form.EndMinutes, slot!.Section, slot.Subject, slot.Faculty, slot.Day, staff.Email, cancellationToken);
             }
             var editMessage = allowed
                 ? $"Updated {slot!.Section} to {roomCode}."
@@ -117,8 +126,7 @@ public sealed class InstructorController : Controller
         var staff = StaffSession.Read(Request)!;
         if (TryParseSqlId(scheduleId, out var sqlId))
         {
-            var owned = await _campus.FridaySlotsAsync(staff.DisplayName, cancellationToken);
-            var slot = owned.FirstOrDefault(item => item.Id == scheduleId);
+            var slot = await _campus.FindSqlSlotAsync(sqlId, staff.DisplayName, cancellationToken);
             if (slot?.IsMine == true)
             {
                 await _campus.RemoveScheduleAsync(sqlId, staff.Email, staff.DisplayName, $"Removed {slot.Section} from {slot.Room} ({slot.TimeLabel}).", cancellationToken);
@@ -206,16 +214,97 @@ public sealed class InstructorController : Controller
         if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
         var staff = StaffSession.Read(Request)!;
         var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
-        var result = PlaceholderFloorData.TryInviteBeadle(form, staff.DisplayName, storedSubjects);
-        var inviteMessage = result.Message;
-        if (result.Ok)
+        var email = (form.Email ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.Equals(email, staff.Email, StringComparison.OrdinalIgnoreCase))
         {
-            var token = InvitationRegistry.Create(form.Email, "beadle", form.Email.Split('@')[0]);
-            inviteMessage += $" Invitation link: {Url.Action("Invite", "Auth", new { token }, Request.Scheme)}";
-            await _campus.RecordAsync(staff.Email, staff.DisplayName, "beadle", result.Message, cancellationToken);
+            TempData["Error"] = "Enter a classmate's email. This address already holds the role.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
         }
-        TempData[result.Ok ? "Success" : "Error"] = inviteMessage;
+        if (await _accounts.FindAsync(email, cancellationToken) is { } existing && !string.Equals(existing.Role, "beadle", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["Error"] = "That email already has a RoomRadar account with a different role.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+        if (!InvitationRegistry.CanInvite(staff.Role, "beadle"))
+        {
+            TempData["Error"] = "You cannot invite that role.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+
+        var result = PlaceholderFloorData.TryInviteBeadle(form, staff.DisplayName, storedSubjects);
+        if (!result.Ok)
+        {
+            TempData["Error"] = result.Message;
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+
+        if (!PlaceholderFloorData.TryReadSubjectKey(form.AssignmentKey, out var section, out var subject))
+        {
+            PlaceholderFloorData.RemovePendingBeadle(email, null, null);
+            TempData["Error"] = "You can assign a beadle only for a subject on your schedule.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+
+        var issued = InvitationRegistry.Create(email, "beadle", staff.Email, staff.DisplayName, section, subject);
+        if (issued is null)
+        {
+            PlaceholderFloorData.RemovePendingBeadle(email, section, subject);
+            TempData["Error"] = "An open invitation already exists for that class.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+
+        var acceptUrl = Url.Action("Invite", "Auth", new { token = issued.RawToken }, Request.Scheme);
+        var sent = await InvitationWorkflow.DeliverAsync(_mail, issued, acceptUrl, cancellationToken);
+        if (!sent.Ok)
+        {
+            PlaceholderFloorData.RemovePendingBeadle(email, section, subject);
+            TempData["Error"] = sent.Message;
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+
+        await _campus.RecordAsync(staff.Email, staff.DisplayName, "beadle", sent.Message, cancellationToken);
+        TempData["Success"] = sent.Message;
         return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RevokeInvitation(string id, CancellationToken cancellationToken)
+    {
+        if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
+        var staff = StaffSession.Read(Request)!;
+        if (!await OwnsInvitationAsync(id, staff, cancellationToken))
+        {
+            TempData["Error"] = "You can only change an invitation for a section assigned to you.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+        var result = InvitationWorkflow.Revoke(id, staff.Email);
+        TempData[result.Ok ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResendInvitation(string id, CancellationToken cancellationToken)
+    {
+        if (!StaffSession.HasRole(Request, "professor")) return RedirectToAction("Login", "Auth");
+        var staff = StaffSession.Read(Request)!;
+        if (!await OwnsInvitationAsync(id, staff, cancellationToken))
+        {
+            TempData["Error"] = "You can only change an invitation for a section assigned to you.";
+            return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+        }
+        var result = await InvitationWorkflow.ResendAsync(_mail, Url, Request, id, staff.Email, cancellationToken);
+        TempData[result.Ok ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Dashboard), new { tab = "beadles" });
+    }
+
+    private async Task<bool> OwnsInvitationAsync(string id, AuthController.StaffSessionInfo staff, CancellationToken cancellationToken)
+    {
+        var invite = InvitationRegistry.FindById(id);
+        if (invite is null || !string.Equals(invite.InvitedByEmail, staff.Email, StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (string.IsNullOrWhiteSpace(invite.Section)) return true;
+        var storedSubjects = await _campus.StoredSubjectsAsync(staff.DisplayName, cancellationToken);
+        return PlaceholderFloorData.OwnsSubject(staff.DisplayName, invite.Section, invite.Subject ?? string.Empty, storedSubjects);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -244,15 +333,15 @@ public sealed class InstructorController : Controller
         return owns;
     }
 
-    private async Task ApplyFridayBoardAsync(InstructorViewModels model, string instructorName, string? scheduleId, string? editId, CancellationToken cancellationToken)
+    private async Task ApplyDayBoardAsync(InstructorViewModels model, string instructorName, DayOfWeek day, string? scheduleId, string? editId, CancellationToken cancellationToken)
     {
-        var friday = await _campus.FridaySlotsAsync(instructorName, cancellationToken);
-        model.FloorSchedules = PlaceholderFloorData.WithFridayClasses(model.FloorSchedules, friday);
+        var classes = await _campus.SlotsForDayAsync(day, instructorName, cancellationToken);
+        model.FloorSchedules = PlaceholderFloorData.WithDayClasses(model.FloorSchedules, classes, day).ToList();
+        var ownClasses = model.FloorSchedules.Where(slot => slot.IsMine).ToList();
         model.SelectedSchedule = !string.IsNullOrWhiteSpace(scheduleId)
             ? model.FloorSchedules.FirstOrDefault(slot => slot.Id == scheduleId)
-            : model.FloorSchedules.FirstOrDefault(slot => slot.IsMine && slot.IsNow && !slot.IsPending)
-                ?? model.FloorSchedules.FirstOrDefault(slot => slot.IsMine && !slot.IsPending)
-                ?? model.FloorSchedules.FirstOrDefault(slot => !slot.IsPending);
+            : ownClasses.FirstOrDefault(slot => slot.IsNow && !slot.IsPending)
+                ?? ownClasses.FirstOrDefault(slot => !slot.IsPending);
         var editing = model.SelectedSchedule is not null
             && string.Equals(model.SelectedSchedule.Id, editId, StringComparison.Ordinal)
             && model.SelectedSchedule.IsMine

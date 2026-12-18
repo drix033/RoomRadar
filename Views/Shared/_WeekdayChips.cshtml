@@ -1,0 +1,15 @@
+@model WeekdayChipsViewModel
+@{
+    var days = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+}
+<div class="floor-days flex items-center gap-1" role="group" aria-label="Weekday selector">
+    @foreach (var day in days)
+    {
+        var isSelected = string.Equals(day, Model.SelectedDay, StringComparison.OrdinalIgnoreCase);
+        <a asp-action="Dashboard"
+           asp-route-tab="@Model.Tab"
+           asp-route-day="@day"
+           aria-current="@(isSelected ? "page" : null)"
+           class="px-3 py-1.5 rounded-full text-xs font-semibold no-underline @(isSelected ? "btn-crimson shadow-sm" : "btn-outline")">@day</a>
+    }
+</div>

@@ -15,7 +15,7 @@
         @foreach (var tab in tabs)
         {
             var active = activeTab == tab;
-            <a asp-action="Dashboard" asp-route-tab="@tab" class="workspace-tab px-3.5 py-1.5 rounded-full text-xs font-semibold no-underline inline-flex items-center gap-1.5 @(active ? "btn-crimson" : "art-text-sec")">
+            <a asp-action="Dashboard" asp-route-tab="@tab" asp-route-day="@Model.FloorMap.SelectedDay" class="workspace-tab px-3.5 py-1.5 rounded-full text-xs font-semibold no-underline inline-flex items-center gap-1.5 @(active ? "btn-crimson" : "art-text-sec")">
                 @if (tab == "status")
                 {
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
@@ -58,12 +58,13 @@
         <div class="fill-board grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
             <section class="min-w-0 space-y-2.5">
                 <div class="flex items-center gap-2 h-7">
-                    <h2 class="text-base font-bold art-text">5th Floor Class Timetable</h2>
+                    <h2 class="text-base font-bold art-text">@Model.FloorMap.SelectedDayFullName class timetable</h2>
                     <button type="button" class="btn-outline w-6 h-6 rounded-full inline-flex items-center justify-center art-text-sec" title="Click any scheduled block to inspect or modify room and time slots (7:30 AM–9:00 PM)." aria-label="Timetable controls">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     </button>
                 </div>
-                <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.FloorSchedules, Rooms = rooms, SelectedSlotId = selected?.Id, Controller = "Instructor", Tab = "schedules" })" />
+                <partial name="_WeekdayChips" model='new WeekdayChipsViewModel { SelectedDay = Model.FloorMap.SelectedDay, Tab = "schedules" }' />
+                <partial name="_Timetable" model="@(new TimetableBoardViewModel { Slots = Model.FloorSchedules, Rooms = rooms, SelectedSlotId = selected?.Id, Controller = "Instructor", Tab = "schedules", Day = Model.FloorMap.SelectedDay, HighlightOwn = true })" />
             </section>
             <aside class="space-y-2.5">
                 <div class="flex items-center h-7">
@@ -148,9 +149,13 @@
                                 </div>
                             </div>
                             <div class="flex justify-between text-sm px-1"><span class="art-text-muted">Room</span><span class="font-bold art-text tabular-nums">@selected.Room</span></div>
+                            @if (!selected.IsMine)
+                            {
+                                <p class="text-xs art-text-sec">This class belongs to another professor. It stays on the timetable so a room is not booked twice.</p>
+                            }
                             @if (selected.IsMine && !selected.IsPending)
                             {
-                                <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this class from the Friday timetable?">
+                                <form method="post" asp-action="RemoveSchedule" data-confirm="Remove this class from the @Model.FloorMap.SelectedDayFullName timetable?">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="scheduleId" value="@selected.Id" />
                                     <button type="submit" class="btn-decline w-full rounded-full py-2 text-xs font-semibold">Remove class</button>
@@ -161,8 +166,9 @@
                 </section>
                 <section class="art-card rounded-2xl p-4 space-y-2.5">
                     <div class="text-sm font-bold art-text">Book Classroom Slot</div>
-                    <form method="post" asp-action="AddSchedule" data-confirm="Add this schedule?" data-confirm-message="Add this class to the Friday floor timetable?" class="space-y-2.5">
+                    <form method="post" asp-action="AddSchedule" data-confirm="Add this schedule?" data-confirm-message="Add this class to the @Model.FloorMap.SelectedDayFullName timetable?" class="space-y-2.5">
                         @Html.AntiForgeryToken()
+                        <input type="hidden" name="Day" value="@Model.FloorMap.SelectedDay" />
                         <div class="grid grid-cols-2 gap-2">
                             <label class="text-[10px] font-bold art-text-muted">Room
                                 <select name="Room" class="art-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-xs font-semibold">
@@ -239,14 +245,20 @@
                         }
                         else
                         {
-                            <div class="space-y-1.5">
+                            <div class="space-y-2">
                                 @if (req.Option1 is not null)
                                 {
-                                    <div class="w-full text-left rounded-xl p-2.5 text-xs border status-info font-bold">Option 1 (Primary): @req.Option1.Room · @req.Option1.DateLabel · @req.Option1.TimeLabel</div>
+                                    <div class="w-full text-left rounded-xl px-3.5 py-3 border status-info">
+                                        <div class="text-[11px] font-bold uppercase tracking-wider">Option 1 · Primary</div>
+                                        <div class="mt-1.5 text-sm font-semibold leading-snug">@req.Option1.Room · @req.Option1.DateLabel · @req.Option1.TimeLabel</div>
+                                    </div>
                                 }
                                 @if (req.Option2 is not null)
                                 {
-                                    <div class="w-full text-left rounded-xl p-2.5 text-xs border art-subtle art-text-sec">Option 2 (Backup): @req.Option2.Room · @req.Option2.DateLabel · @req.Option2.TimeLabel</div>
+                                    <div class="w-full text-left rounded-xl px-3.5 py-3 border art-subtle art-text-sec">
+                                        <div class="text-[11px] font-bold uppercase tracking-wider">Option 2 · Backup</div>
+                                        <div class="mt-1.5 text-sm font-semibold leading-snug art-text">@req.Option2.Room · @req.Option2.DateLabel · @req.Option2.TimeLabel</div>
+                                    </div>
                                 }
                             </div>
                         }
@@ -297,7 +309,7 @@
                         <div class="py-2.5 flex items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="text-xs font-bold art-text truncate">@beadle.Name</div>
-                                <div class="text-[11px] art-text-muted truncate">@beadle.Section · @beadle.Subject</div>
+                                <div class="text-[11px] art-text-muted truncate">@beadle.Section · @beadle.CourseCode · @beadle.Subject</div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold @beadle.StatusClass">@beadle.Status</span>
@@ -332,6 +344,36 @@
                     </label>
                     <button class="btn-crimson w-full py-2 rounded-full text-xs font-bold" type="submit">Send Beadle Invite</button>
                 </form>
+                }
+                @if (Model.SentInvitations.Count > 0)
+                {
+                    <div class="border-t art-border pt-3 space-y-2">
+                        <div class="text-xs font-bold art-text">Sent invitations</div>
+                        @foreach (var invite in Model.SentInvitations)
+                        {
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold art-text truncate">@invite.Email</div>
+                                        <div class="text-[11px] art-text-muted truncate">@invite.RoleLabel · @invite.Status · expires @invite.ExpiresLabel</div>
+                                    </div>
+                                </div>
+                                @if (invite.CanResend || invite.CanRevoke)
+                                {
+                                    <div class="flex justify-end gap-2">
+                                        @if (invite.CanResend)
+                                        {
+                                            <form method="post" asp-action="ResendInvitation">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@invite.Id" /><button class="btn-outline rounded-full px-2.5 py-1 text-[11px] font-semibold" type="submit">Resend</button></form>
+                                        }
+                                        @if (invite.CanRevoke)
+                                        {
+                                            <form method="post" asp-action="RevokeInvitation" data-confirm="Revoke this invitation?">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@invite.Id" /><button class="btn-decline rounded-full px-2.5 py-1 text-[11px] font-semibold" type="submit">Revoke</button></form>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
                 }
             </section>
         </div>

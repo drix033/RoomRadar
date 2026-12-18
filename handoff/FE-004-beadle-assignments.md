@@ -8,7 +8,7 @@
 
 - The Beadles tab lists assigned section beadles and keeps an invite card on the right.
 - Invite and remove ask for confirmation.
-- `Auth/Invite` is a two-step form. An invalid or used link says the invitation is unavailable and links to login. Step 1 accepts or declines. Step 2 asks for a display name.
+- `Auth/Invite` creates the account. The email is locked. The form asks for the full name, password, and password confirmation. An invalid, expired, revoked, or used link says the invitation is unavailable.
 - The prototype's faculty/beadle preview toggle is not part of this screen.
 
 ## Still not done

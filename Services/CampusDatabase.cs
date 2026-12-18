@@ -110,45 +110,58 @@ public class CampusDatabase
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Room_Radar_App.Models.ViewModels.TimetableSlotViewModel>> FridaySlotsAsync(string instructorName, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Room_Radar_App.Models.ViewModels.TimetableSlotViewModel>> FridaySlotsAsync(string instructorName, CancellationToken cancellationToken = default) =>
+        SlotsForDayAsync(DayOfWeek.Friday, instructorName, cancellationToken);
+
+    public async Task<Room_Radar_App.Models.ViewModels.TimetableSlotViewModel?> FindSqlSlotAsync(int sqlId, string instructorName, CancellationToken cancellationToken = default)
+    {
+        var schedule = await _db.Schedules.AsNoTracking()
+            .Include(item => item.Room)
+            .FirstOrDefaultAsync(item => item.Id == sqlId, cancellationToken);
+        return schedule?.Room is null ? null : MapSlot(schedule, instructorName);
+    }
+
+    public async Task<IReadOnlyList<Room_Radar_App.Models.ViewModels.TimetableSlotViewModel>> SlotsForDayAsync(DayOfWeek day, string instructorName, CancellationToken cancellationToken = default)
+    {
+        var rows = await _db.Schedules.AsNoTracking()
+            .Include(schedule => schedule.Room)
+            .Where(schedule => schedule.DayOfWeek == day && schedule.Room != null)
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(schedule => MapSlot(schedule, instructorName))
+            .Where(slot => Room_Radar_App.Models.PlaceholderFloorData.RoomCodes.Contains(slot.Room, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private static Room_Radar_App.Models.ViewModels.TimetableSlotViewModel MapSlot(Schedule schedule, string instructorName)
     {
         var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila"));
         var nowMinutes = now.Hour * 60 + now.Minute;
-        var rows = await _db.Schedules.AsNoTracking()
-            .Include(schedule => schedule.Room)
-            .Where(schedule => schedule.DayOfWeek == DayOfWeek.Friday && schedule.Room != null)
-            .ToListAsync(cancellationToken);
-
-        var slots = new List<Room_Radar_App.Models.ViewModels.TimetableSlotViewModel>();
-        foreach (var schedule in rows)
+        var room = ToDisplayCode(schedule.Room!.Code);
+        var start = (int)schedule.StartTime.ToTimeSpan().TotalMinutes;
+        var end = (int)schedule.EndTime.ToTimeSpan().TotalMinutes;
+        var occurring = now.DayOfWeek == schedule.DayOfWeek && start <= nowMinutes && nowMinutes < end;
+        return new Room_Radar_App.Models.ViewModels.TimetableSlotViewModel
         {
-            var room = ToDisplayCode(schedule.Room!.Code);
-            if (!Room_Radar_App.Models.PlaceholderFloorData.RoomCodes.Contains(room, StringComparer.OrdinalIgnoreCase)) continue;
-            var start = (int)schedule.StartTime.ToTimeSpan().TotalMinutes;
-            var end = (int)schedule.EndTime.ToTimeSpan().TotalMinutes;
-            var occurring = now.DayOfWeek == DayOfWeek.Friday && start <= nowMinutes && nowMinutes < end;
-            slots.Add(new Room_Radar_App.Models.ViewModels.TimetableSlotViewModel
-            {
-                Id = "sql-" + schedule.Id,
-                Room = room,
-                StartCol = (start - 420) / 30,
-                SpanCols = Math.Max(1, (end - 420) / 30 - (start - 420) / 30),
-                StartMinutes = start,
-                EndMinutes = end,
-                TimeLabel = $"{FormatClock(start)}–{FormatClock(end)}",
-                DateLabel = "Friday",
-                Section = schedule.YearSection,
-                Subject = schedule.Subject,
-                CourseCode = string.IsNullOrWhiteSpace(schedule.CourseCode) ? CourseCatalog.CodeFor(schedule.Subject) : schedule.CourseCode,
-                Faculty = schedule.Professor,
-                Kind = "permanent",
-                IsMine = string.Equals(schedule.Professor, instructorName, StringComparison.OrdinalIgnoreCase),
-                IsNow = occurring,
-                Badge = occurring ? "Now" : null
-            });
-        }
-
-        return slots;
+            Id = "sql-" + schedule.Id,
+            Room = room,
+            StartCol = (start - 420) / 30,
+            SpanCols = Math.Max(1, (end - 420) / 30 - (start - 420) / 30),
+            StartMinutes = start,
+            EndMinutes = end,
+            TimeLabel = $"{FormatClock(start)}–{FormatClock(end)}",
+            DateLabel = schedule.DayOfWeek.ToString(),
+            Day = schedule.DayOfWeek,
+            Section = schedule.YearSection,
+            Subject = schedule.Subject,
+            CourseCode = string.IsNullOrWhiteSpace(schedule.CourseCode) ? CourseCatalog.CodeFor(schedule.Subject) : schedule.CourseCode,
+            Faculty = schedule.Professor,
+            Kind = "permanent",
+            IsMine = string.Equals(schedule.Professor, instructorName, StringComparison.OrdinalIgnoreCase),
+            IsNow = occurring,
+            Badge = occurring ? "Now" : null
+        };
     }
 
     public Task<string?> FindFridayClashAsync(string roomCode, int startMinutes, int endMinutes, int? excludeSqlId, CancellationToken cancellationToken = default) =>

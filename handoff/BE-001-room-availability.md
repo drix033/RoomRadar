@@ -1,6 +1,6 @@
 # BE-001: Room availability read model
 
-**Status:** Partial. The public map and the staff Friday boards read SQL Server. Confirmed schedule writes and maintenance locks update those same rows. Pending requests still live in the workflow snapshot.
+**Status:** Partial. The public map and the instructor and utility boards read SQL Server for the selected weekday. The beadle timetable still reads Friday. Confirmed schedule writes and maintenance locks update those same rows. Pending requests still live in the workflow snapshot.
 
 **Where it lives:** `Services/RoomAvailabilityService.cs`, used by `StudentController.Index`. Rooms and section schedules come from SQL Server.
 
@@ -21,7 +21,7 @@
 
 - [x] The public floor map has a server-side read model on SQL Server.
 - [x] Broken and Unusable take precedence over Available and In Use.
-- [x] Staff Friday reads and confirmed writes share this model. Maintenance locks update the same rooms.
+- [x] Staff weekday reads and confirmed writes share this model. Maintenance locks update the same rooms.
 - [x] A failed database read returns the retry page.
 - [x] Inventory fields are confirmed. Hourly slots and touching times are already decided.
 
